@@ -11,22 +11,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.rooted.app.R
 
-// FontFamily objects for Literata and Figtree (loaded from res/font)
+// FontFamily objects for Literata and Figtree (loaded from res/font as static TTFs)
 val LiterataFontFamily = FontFamily(
-    Font(R.font.literata_variable, FontWeight.Normal, FontStyle.Normal),
-    Font(R.font.literata_variable, FontWeight.Normal, FontStyle.Italic),
-    Font(R.font.literata_variable, FontWeight.Medium, FontStyle.Normal),
-    Font(R.font.literata_variable, FontWeight.SemiBold, FontStyle.Normal),
+    Font(R.font.literata_regular, FontWeight.Normal, FontStyle.Normal),
+    Font(R.font.literata_italic, FontWeight.Normal, FontStyle.Italic),
+    Font(R.font.literata_medium, FontWeight.Medium, FontStyle.Normal),
+    Font(R.font.literata_semibold, FontWeight.SemiBold, FontStyle.Normal),
 )
 
 val FigtreeFontFamily = FontFamily(
-    Font(R.font.figtree_variable, FontWeight.Normal, FontStyle.Normal),
-    Font(R.font.figtree_variable, FontWeight.Medium, FontStyle.Normal),
-    Font(R.font.figtree_variable, FontWeight.SemiBold, FontStyle.Normal),
-)
-
-val LiterataItalicFontFamily = FontFamily(
-    Font(R.font.literata_italic_variable, FontWeight.Normal, FontStyle.Italic),
+    Font(R.font.figtree_regular, FontWeight.Normal, FontStyle.Normal),
+    Font(R.font.figtree_italic, FontWeight.Normal, FontStyle.Italic),
+    Font(R.font.figtree_medium, FontWeight.Medium, FontStyle.Normal),
+    Font(R.font.figtree_semibold, FontWeight.SemiBold, FontStyle.Normal),
 )
 
 // Material Typography mapped to DESIGN.md roles
