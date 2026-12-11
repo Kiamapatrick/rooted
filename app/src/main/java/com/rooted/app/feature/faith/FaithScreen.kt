@@ -13,13 +13,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.core.navigation.RootedTopBar
 
 @Composable
-fun FaithScreen(modifier: Modifier = Modifier) {
+fun FaithScreen(
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    onBack: () -> Unit
+) {
     val spacing = RootedSpacing
 
     Column(
-        modifier = modifier.fillMaxSize().padding(spacing.screenHorizontal),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(spacing.screenHorizontal),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -84,6 +90,6 @@ fun FaithScreen(modifier: Modifier = Modifier) {
 @Composable
 fun FaithScreenPreview() {
     RootedTheme {
-        FaithScreen()
+        FaithScreen(onBack = {})
     }
 }

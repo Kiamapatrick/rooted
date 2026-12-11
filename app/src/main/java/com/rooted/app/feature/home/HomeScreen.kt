@@ -7,29 +7,32 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.core.design.RootedSpacing
+import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.core.navigation.RootedTopBar
 
 @Composable
 fun HomeScreen(
-    modifier: Modifier = Modifier,
-    onFaithClick: () -> Unit,
-    onFitnessClick: () -> Unit,
-    onNutritionClick: () -> Unit,
-    onJournalClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    onSettingsClick: () -> Unit,
+    onNavigateToFaith: () -> Unit,
+    onNavigateToFitness: () -> Unit,
+    onNavigateToNutrition: () -> Unit,
+    onNavigateToJournal: () -> Unit
 ) {
     val spacing = RootedSpacing
     val type = RootedTheme.type
 
     Column(
-        modifier = modifier.fillMaxSize().padding(spacing.screenHorizontal),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(spacing.screenHorizontal),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -83,41 +86,31 @@ fun HomeScreen(
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                     Button(
-                        onClick = onFaithClick,
+                        onClick = onNavigateToFaith,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(text = "Faith \u2014 Catholic prayers, scripture, Rosary", style = type.button)
                     }
                     Button(
-                        onClick = onFitnessClick,
+                        onClick = onNavigateToFitness,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(text = "Fitness \u2014 Home workouts", style = type.button)
                     }
                     Button(
-                        onClick = onNutritionClick,
+                        onClick = onNavigateToNutrition,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(text = "Nutrition \u2014 Simple meal & protein tracking", style = type.button)
                     }
                     Button(
-                        onClick = onJournalClick,
+                        onClick = onNavigateToJournal,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(text = "Journal \u2014 Private reflections & gratitude", style = type.button)
                     }
                 }
             }
-        }
-
-        Button(
-            onClick = onSettingsClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Settings",
-                style = type.button
-            )
         }
     }
 }
@@ -126,11 +119,11 @@ fun HomeScreen(
 fun HomeScreenPreview() {
     RootedTheme {
         HomeScreen(
-            onFaithClick = { },
-            onFitnessClick = { },
-            onNutritionClick = { },
-            onJournalClick = { },
-            onSettingsClick = { }
+            onSettingsClick = { },
+            onNavigateToFaith = { },
+            onNavigateToFitness = { },
+            onNavigateToNutrition = { },
+            onNavigateToJournal = { }
         )
     }
 }
