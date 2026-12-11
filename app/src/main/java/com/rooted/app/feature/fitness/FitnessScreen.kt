@@ -1,4 +1,4 @@
-package com.example.rooted.feature.journal
+package com.rooted.app.feature.fitness
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,24 +13,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.rooted.core.design.RootedTheme
+import com.rooted.app.core.design.RootedTheme
 
 @Composable
-fun JournalScreen(modifier: Modifier = Modifier) {
+fun FitnessScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Journal",
+            text = "Fitness",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             color = androidx.compose.material3.MaterialTheme.colorScheme.primary
         )
 
         Text(
-            text = "Private reflections, gratitude, and prayer",
+            text = "Simple home workouts for strength",
             fontSize = 18.sp,
             fontWeight = FontWeight.Medium,
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
@@ -52,7 +52,7 @@ fun JournalScreen(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "\u2022 Daily free-form entry\n\u2022 Gratitude prompts (3 things)\n\u2022 Prayer intentions list\n\u2022 Examination of conscience\n\u2022 Search & filter entries\n\u2022 Export/backup (local only)\n\u2022 Passcode/biometric lock",
+                    text = "\u2022 Rotating workout split (Chest, Arms, Legs)\n\u2022 Bodyweight & minimal equipment exercises\n\u2022 Timer-based sets with rest periods\n\u2022 Progress tracking (reps, sets, difficulty)\n\u2022 Exercise demonstrations\n\u2022 Weekly schedule view",
                     fontSize = 14.sp,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -75,7 +75,7 @@ fun JournalScreen(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Your thoughts are yours alone.\nNo cloud, no analytics, no sharing.\nA safe place to be honest with yourself and God.",
+                    text = "Consistency over intensity.\nShow up, do the work, move on.\nNo shame for missed days.",
                     fontSize = 14.sp,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -85,8 +85,8 @@ fun JournalScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun JournalScreenPreview() {
+fun FitnessScreenPreview() {
     RootedTheme {
-        JournalScreen()
+        FitnessScreen()
     }
 }

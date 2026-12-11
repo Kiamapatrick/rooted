@@ -4,13 +4,13 @@
 }
 
 android {
-    namespace = "com.example.rooted"
+    namespace = "com.rooted.app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.rooted"
+        applicationId = "com.rooted.app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

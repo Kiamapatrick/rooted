@@ -1,4 +1,4 @@
-package com.example.rooted.feature.faith
+package com.rooted.app.feature.journal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,24 +13,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.rooted.core.design.RootedTheme
+import com.rooted.app.core.design.RootedTheme
 
 @Composable
-fun FaithScreen(modifier: Modifier = Modifier) {
+fun JournalScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Faith",
+            text = "Journal",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             color = androidx.compose.material3.MaterialTheme.colorScheme.primary
         )
 
         Text(
-            text = "Catholic prayers, scripture, and devotion",
+            text = "Private reflections, gratitude, and prayer",
             fontSize = 18.sp,
             fontWeight = FontWeight.Medium,
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
@@ -52,7 +52,7 @@ fun FaithScreen(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "\u2022 Daily Mass readings\n\u2022 Scripture search & bookmarks\n\u2022 Rosary with audio guidance\n\u2022 Divine Mercy Chaplet\n\u2022 Prayer library (Morning, Evening, Meals, etc.)\n\u2022 Liturgical calendar\n\u2022 Saint of the day",
+                    text = "\u2022 Daily free-form entry\n\u2022 Gratitude prompts (3 things)\n\u2022 Prayer intentions list\n\u2022 Examination of conscience\n\u2022 Search & filter entries\n\u2022 Export/backup (local only)\n\u2022 Passcode/biometric lock",
                     fontSize = 14.sp,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -75,7 +75,7 @@ fun FaithScreen(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "A peaceful space for prayer and reflection.\nNo streaks, no guilt \u2014 just an open door to grace.",
+                    text = "Your thoughts are yours alone.\nNo cloud, no analytics, no sharing.\nA safe place to be honest with yourself and God.",
                     fontSize = 14.sp,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -85,8 +85,8 @@ fun FaithScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun FaithScreenPreview() {
+fun JournalScreenPreview() {
     RootedTheme {
-        FaithScreen()
+        JournalScreen()
     }
 }

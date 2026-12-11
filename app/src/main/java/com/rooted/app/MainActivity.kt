@@ -1,4 +1,4 @@
-package com.example.rooted
+package com.rooted.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -17,13 +17,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.rooted.core.design.RootedTheme
-import com.example.rooted.feature.faith.FaithScreen
-import com.example.rooted.feature.fitness.FitnessScreen
-import com.example.rooted.feature.home.HomeScreen
-import com.example.rooted.feature.journal.JournalScreen
-import com.example.rooted.feature.nutrition.NutritionScreen
-import com.example.rooted.feature.settings.SettingsScreen
+import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.feature.faith.FaithScreen
+import com.rooted.app.feature.fitness.FitnessScreen
+import com.rooted.app.feature.home.HomeScreen
+import com.rooted.app.feature.journal.JournalScreen
+import com.rooted.app.feature.nutrition.NutritionScreen
+import com.rooted.app.feature.settings.SettingsScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

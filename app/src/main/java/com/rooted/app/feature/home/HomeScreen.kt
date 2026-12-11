@@ -1,10 +1,11 @@
-package com.example.rooted.feature.fitness
+package com.rooted.app.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,24 +14,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.rooted.core.design.RootedTheme
+import com.rooted.app.core.design.RootedTheme
 
 @Composable
-fun FitnessScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    onFaithClick: () -> Unit,
+    onFitnessClick: () -> Unit,
+    onNutritionClick: () -> Unit,
+    onJournalClick: () -> Unit,
+    onSettingsClick: () -> Unit
+) {
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Fitness",
+            text = "Home",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             color = androidx.compose.material3.MaterialTheme.colorScheme.primary
         )
 
         Text(
-            text = "Simple home workouts for strength",
+            text = "Fall. Rise. Keep growing.",
             fontSize = 18.sp,
             fontWeight = FontWeight.Medium,
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
@@ -47,12 +55,12 @@ fun FitnessScreen(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Planned Features",
+                    text = "Overview",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "\u2022 Rotating workout split (Chest, Arms, Legs)\n\u2022 Bodyweight & minimal equipment exercises\n\u2022 Timer-based sets with rest periods\n\u2022 Progress tracking (reps, sets, difficulty)\n\u2022 Exercise demonstrations\n\u2022 Weekly schedule view",
+                    text = "This screen will show your daily overview:\n\u2022 Sobriety progress\n\u2022 Daily scripture reading\n\u2022 Workout reminder\n\u2022 Meal tracking\n\u2022 Prayer reminders",
                     fontSize = 14.sp,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -70,23 +78,61 @@ fun FitnessScreen(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Philosophy",
+                    text = "Features",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Text(
-                    text = "Consistency over intensity.\nShow up, do the work, move on.\nNo shame for missed days.",
-                    fontSize = 14.sp,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = onFaithClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(text = "Faith \u2014 Catholic prayers, scripture, Rosary", fontSize = 16.sp)
+                    }
+                    Button(
+                        onClick = onFitnessClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(text = "Fitness \u2014 Home workouts", fontSize = 16.sp)
+                    }
+                    Button(
+                        onClick = onNutritionClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(text = "Nutrition \u2014 Simple meal & protein tracking", fontSize = 16.sp)
+                    }
+                    Button(
+                        onClick = onJournalClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(text = "Journal \u2014 Private reflections & gratitude", fontSize = 16.sp)
+                    }
+                }
             }
+        }
+
+        Button(
+            onClick = onSettingsClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Settings",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }
 
 @Composable
-fun FitnessScreenPreview() {
+fun HomeScreenPreview() {
     RootedTheme {
-        FitnessScreen()
+        HomeScreen(
+            onFaithClick = { },
+            onFitnessClick = { },
+            onNutritionClick = { },
+            onJournalClick = { },
+            onSettingsClick = { }
+        )
     }
 }

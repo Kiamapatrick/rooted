@@ -1,4 +1,4 @@
-package com.example.rooted
+package com.rooted.app
 
 import org.junit.Test
 
