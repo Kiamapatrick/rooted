@@ -1,5 +1,7 @@
 package com.rooted.app.core.design
 
+import androidx.compose.runtime.CompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 // Light theme colors (from DESIGN.md)
@@ -90,3 +92,27 @@ val DarkColorScheme = androidx.compose.material3.darkColorScheme(
     surfaceTint = DarkPrimary,
     scrim = Color.Black,
 )
+
+// Extra tokens not in Material 3 ColorScheme
+data class RootedColors(
+    val accent: Color,
+    val accentText: Color,
+    val textSecondary: Color,
+    val surfaceRaised: Color,
+)
+
+val LightRootedColors = RootedColors(
+    accent = LightAccent,
+    accentText = LightAccentText,
+    textSecondary = LightTextSecondary,
+    surfaceRaised = LightSurfaceRaised,
+)
+
+val DarkRootedColors = RootedColors(
+    accent = DarkAccent,
+    accentText = DarkAccentText,
+    textSecondary = DarkTextSecondary,
+    surfaceRaised = DarkSurfaceRaised,
+)
+
+val LocalRootedColors = staticCompositionLocalOf { LightRootedColors }

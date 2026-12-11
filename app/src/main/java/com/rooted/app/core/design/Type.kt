@@ -1,32 +1,51 @@
 package com.rooted.app.core.design
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.CompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.rooted.app.R
 
-// Typography tokens following DESIGN.md
-// Fonts: Literata (Regular, Italic, Medium, SemiBold) and Figtree (Regular, Medium, SemiBold)
-// These should be loaded from res/font as static TTFs when available.
-// For now using system defaults with correct sizes/weights.
+// FontFamily objects for Literata and Figtree (loaded from res/font)
+val LiterataFontFamily = FontFamily(
+    Font(R.font.literata_variable, FontWeight.Normal, FontStyle.Normal),
+    Font(R.font.literata_variable, FontWeight.Normal, FontStyle.Italic),
+    Font(R.font.literata_variable, FontWeight.Medium, FontStyle.Normal),
+    Font(R.font.literata_variable, FontWeight.SemiBold, FontStyle.Normal),
+)
 
+val FigtreeFontFamily = FontFamily(
+    Font(R.font.figtree_variable, FontWeight.Normal, FontStyle.Normal),
+    Font(R.font.figtree_variable, FontWeight.Medium, FontStyle.Normal),
+    Font(R.font.figtree_variable, FontWeight.SemiBold, FontStyle.Normal),
+)
+
+val LiterataItalicFontFamily = FontFamily(
+    Font(R.font.literata_italic_variable, FontWeight.Normal, FontStyle.Italic),
+)
+
+// Material Typography mapped to DESIGN.md roles
 val Typography = Typography(
     // display (big counters): Literata SemiBold 56/60
     displayLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = LiterataFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 56.sp,
         lineHeight = 60.sp,
     ),
     displayMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = LiterataFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 45.sp,
         lineHeight = 52.sp,
     ),
     displaySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = LiterataFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 36.sp,
         lineHeight = 44.sp,
@@ -34,19 +53,19 @@ val Typography = Typography(
 
     // headline (page titles): Literata Medium 30/38, left-aligned
     headlineLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = LiterataFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 30.sp,
         lineHeight = 38.sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = LiterataFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 28.sp,
         lineHeight = 36.sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = LiterataFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 24.sp,
         lineHeight = 32.sp,
@@ -54,19 +73,19 @@ val Typography = Typography(
 
     // title (section titles): Literata Medium 20/28
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = LiterataFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 20.sp,
         lineHeight = 28.sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = LiterataFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 18.sp,
         lineHeight = 26.sp,
     ),
     titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = LiterataFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
         lineHeight = 24.sp,
@@ -74,21 +93,21 @@ val Typography = Typography(
 
     // label (section eyebrows): Figtree SemiBold 12/16, UPPERCASE, letterSpacing 1.2sp
     labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FigtreeFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 1.2.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FigtreeFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 1.2.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FigtreeFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 16.sp,
@@ -97,28 +116,76 @@ val Typography = Typography(
 
     // body: Figtree Regular 16/24
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FigtreeFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FigtreeFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp,
     ),
     // bodySmall: Figtree Regular 14/20
     bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FigtreeFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
     ),
-
-    // Custom roles not in Material Typography - will be accessed via extension or separate tokens
-    // scripture: Literata Regular 18/30
-    // scriptureReference: Figtree Medium 13/18
-    // prayer: Literata Regular 18/30 generous paragraph spacing
-    // button: Figtree SemiBold 15/20
 )
+
+// Extra typography roles not in Material Typography
+data class RootedTypography(
+    val scripture: TextStyle,
+    val scriptureReference: TextStyle,
+    val prayer: TextStyle,
+    val label: TextStyle,
+    val displayCounter: TextStyle,
+    val button: TextStyle,
+)
+
+val LightRootedTypography = RootedTypography(
+    scripture = TextStyle(
+        fontFamily = LiterataFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 18.sp,
+        lineHeight = 30.sp,
+    ),
+    scriptureReference = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+    ),
+    prayer = TextStyle(
+        fontFamily = LiterataFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 18.sp,
+        lineHeight = 30.sp,
+    ),
+    label = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 1.2.sp,
+    ),
+    displayCounter = TextStyle(
+        fontFamily = LiterataFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 56.sp,
+        lineHeight = 60.sp,
+    ),
+    button = TextStyle(
+        fontFamily = FigtreeFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+    ),
+)
+
+val DarkRootedTypography = LightRootedTypography
+
+val LocalRootedTypography = staticCompositionLocalOf { LightRootedTypography }

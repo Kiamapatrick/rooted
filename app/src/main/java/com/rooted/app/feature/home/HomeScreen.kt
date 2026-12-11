@@ -7,14 +7,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.core.design.RootedSpacing
 
 @Composable
 fun HomeScreen(
@@ -25,44 +25,44 @@ fun HomeScreen(
     onJournalClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
+    val spacing = RootedSpacing
+    val type = RootedTheme.type
+
     Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier.fillMaxSize().padding(spacing.screenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "Home",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.primary
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.primary
         )
 
         Text(
             text = "Fall. Rise. Keep growing.",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Medium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
+                containerColor = MaterialTheme.colorScheme.primaryContainer
             )
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(spacing.xl),
+                verticalArrangement = Arrangement.spacedBy(spacing.md)
             ) {
                 Text(
                     text = "Overview",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleLarge
                 )
                 Text(
                     text = "This screen will show your daily overview:\n\u2022 Sobriety progress\n\u2022 Daily scripture reading\n\u2022 Workout reminder\n\u2022 Meal tracking\n\u2022 Prayer reminders",
-                    fontSize = 14.sp,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -70,42 +70,41 @@ fun HomeScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
             )
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(spacing.xl),
+                verticalArrangement = Arrangement.spacedBy(spacing.md)
             ) {
                 Text(
                     text = "Features",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleLarge
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                     Button(
                         onClick = onFaithClick,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(text = "Faith \u2014 Catholic prayers, scripture, Rosary", fontSize = 16.sp)
+                        Text(text = "Faith \u2014 Catholic prayers, scripture, Rosary", style = type.button)
                     }
                     Button(
                         onClick = onFitnessClick,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(text = "Fitness \u2014 Home workouts", fontSize = 16.sp)
+                        Text(text = "Fitness \u2014 Home workouts", style = type.button)
                     }
                     Button(
                         onClick = onNutritionClick,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(text = "Nutrition \u2014 Simple meal & protein tracking", fontSize = 16.sp)
+                        Text(text = "Nutrition \u2014 Simple meal & protein tracking", style = type.button)
                     }
                     Button(
                         onClick = onJournalClick,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(text = "Journal \u2014 Private reflections & gratitude", fontSize = 16.sp)
+                        Text(text = "Journal \u2014 Private reflections & gratitude", style = type.button)
                     }
                 }
             }
@@ -117,8 +116,7 @@ fun HomeScreen(
         ) {
             Text(
                 text = "Settings",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium
+                style = type.button
             )
         }
     }
