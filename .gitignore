@@ -15,3 +15,6 @@
 local.properties
 .kotlin/
 *.log
+tools/bible/eng-web-c_usfm.zip
+tools/bible/usfm_extracted/
+tools/lectionary/cache/
