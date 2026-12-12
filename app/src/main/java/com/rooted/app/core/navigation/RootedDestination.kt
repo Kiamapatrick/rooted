@@ -26,6 +26,7 @@ sealed interface RootedDestination {
             return when {
                 route == "home" -> HomeDestination
                 route == "faith" -> FaithDestination
+                route.startsWith("faith/readings") -> DailyReadingsDestination
                 route == "faith/books" -> BibleBooksDestination
                 route.startsWith("faith/chapters") -> ChapterPickerDestination
                 route.startsWith("faith/read") -> ChapterReaderDestination
@@ -57,6 +58,17 @@ object FaithDestination : RootedDestination {
     override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
 }
 
+object DailyReadingsDestination : RootedDestination {
+    override val route = "faith/readings?date={date}"
+    override val label = "Daily Readings"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_menu_book_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
+
+    fun createRoute(date: java.time.LocalDate? = null): String {
+        return if (date != null) "faith/readings?date=$date" else "faith/readings"
+    }
+}
+
 object BibleBooksDestination : RootedDestination {
     override val route = "faith/books"
     override val label = "Bible Books"
@@ -74,12 +86,21 @@ object ChapterPickerDestination : RootedDestination {
 }
 
 object ChapterReaderDestination : RootedDestination {
-    override val route = "faith/read/{bookId}/{chapter}"
+    override val route = "faith/read/{bookId}/{chapter}?startVerse={startVerse}&endVerse={endVerse}"
     override val label = "Bible Reader"
     override val outlinedIconRes = com.rooted.app.R.drawable.ic_menu_book_outlined
     override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
 
-    fun createRoute(bookId: Long, chapter: Int) = "faith/read/$bookId/$chapter"
+    fun createRoute(
+        bookId: Long,
+        chapter: Int,
+        startVerse: Int? = null,
+        endVerse: Int? = null
+    ): String {
+        val start = startVerse ?: -1
+        val end = endVerse ?: -1
+        return "faith/read/$bookId/$chapter?startVerse=$start&endVerse=$end"
+    }
 }
 
 object FitnessDestination : RootedDestination {

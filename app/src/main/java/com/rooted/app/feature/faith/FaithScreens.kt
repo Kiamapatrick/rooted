@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -25,9 +26,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -35,10 +40,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rooted.app.R
 import com.rooted.app.core.design.ContentRow
+import com.rooted.app.core.design.FigtreeFontFamily
 import com.rooted.app.core.design.Hairline
 import com.rooted.app.core.design.LiterataFontFamily
 import com.rooted.app.core.design.RootedSpacing
@@ -50,6 +55,7 @@ import com.rooted.app.domain.model.BibleBook
 fun FaithScreen(
     viewModel: FaithViewModel,
     modifier: Modifier = Modifier,
+    onDailyReadingsClick: () -> Unit = {},
     onReadBibleClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -75,11 +81,9 @@ fun FaithScreen(
 
         Text(
             text = "Daily readings, prayers, and sacred scripture",
-            style = androidx.compose.ui.text.TextStyle(
+            style = MaterialTheme.typography.titleMedium.copy(
                 fontFamily = LiterataFontFamily,
-                fontStyle = FontStyle.Italic,
-                fontSize = 18.sp,
-                lineHeight = 28.sp
+                fontStyle = FontStyle.Italic
             ),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -87,6 +91,13 @@ fun FaithScreen(
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
         Hairline()
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
+
+        ContentRow(
+            title = "Daily Mass Readings",
+            supporting = "Today's readings and responsorial psalm",
+            onClick = onDailyReadingsClick,
+            showChevron = true
+        )
 
         ContentRow(
             title = "Read the Bible",
@@ -283,88 +294,130 @@ fun ChapterReaderScreen(
     chapter: Int,
     viewModel: ChapterReaderViewModel,
     modifier: Modifier = Modifier,
+    startVerse: Int? = null,
+    endVerse: Int? = null,
     onBack: () -> Unit,
     onNavigateChapter: (Long, Int) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val book = uiState.book
+    val listState = rememberLazyListState()
 
-    Column(
+    val validStartVerse = startVerse?.takeIf { it > 0 }
+    val validEndVerse = if (validStartVerse != null) {
+        endVerse?.takeIf { it >= validStartVerse } ?: validStartVerse
+    } else {
+        null
+    }
+
+    LaunchedEffect(uiState.verses, validStartVerse) {
+        if (validStartVerse != null && uiState.verses.isNotEmpty()) {
+            val verseIndex = uiState.verses.indexOfFirst { it.verse >= validStartVerse }
+            if (verseIndex >= 0) {
+                // +1 accounts for the ScreenHeader item at index 0
+                listState.scrollToItem(verseIndex + 1)
+            }
+        }
+    }
+
+    val accentColor = RootedTheme.colors.accent
+    val markedTint = accentColor.copy(alpha = 0.10f)
+    val superscriptSize = MaterialTheme.typography.labelSmall.fontSize
+    val verseNumberColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    LazyColumn(
+        state = listState,
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = RootedSpacing.screenHorizontal)
     ) {
-        ScreenHeader(
-            overline = book?.name ?: "",
-            title = "Chapter $chapter",
-            leading = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_back),
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+        item(key = "header") {
+            ScreenHeader(
+                overline = book?.name ?: "",
+                title = "Chapter $chapter",
+                leading = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_arrow_back),
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
-            }
-        )
+            )
+        }
 
-        val annotatedString = buildAnnotatedString {
-            uiState.verses.forEach { v ->
+        items(uiState.verses, key = { "${it.chapter}:${it.verse}" }) { v ->
+            val isMarked = validStartVerse != null && validEndVerse != null &&
+                v.verse in validStartVerse..validEndVerse
+
+            val verseAnnotated = buildAnnotatedString {
                 withStyle(
                     style = SpanStyle(
-                        fontFamily = MaterialTheme.typography.bodyLarge.fontFamily,
-                        fontSize = 10.sp,
+                        fontFamily = FigtreeFontFamily,
+                        fontSize = superscriptSize,
                         baselineShift = BaselineShift.Superscript,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = verseNumberColor
                     )
                 ) {
                     append("${v.verse} ")
                 }
-                withStyle(
-                    style = SpanStyle(
-                        fontFamily = LiterataFontFamily,
-                        fontSize = 18.sp
+                append(v.text)
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (isMarked) {
+                            Modifier
+                                .background(markedTint)
+                                .drawBehind {
+                                    drawRect(
+                                        color = accentColor,
+                                        topLeft = Offset.Zero,
+                                        size = Size(width = 3.dp.toPx(), height = size.height)
+                                    )
+                                }
+                                .padding(start = RootedSpacing.md, end = RootedSpacing.sm, top = RootedSpacing.xs, bottom = RootedSpacing.xs)
+                        } else {
+                            Modifier.padding(vertical = RootedSpacing.xs)
+                        }
                     )
-                ) {
-                    append("${v.text} ")
-                }
+            ) {
+                Text(
+                    text = verseAnnotated,
+                    style = RootedTheme.type.scripture,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
         }
 
-        Text(
-            text = annotatedString,
-            style = androidx.compose.ui.text.TextStyle(
-                fontFamily = LiterataFontFamily,
-                fontSize = 18.sp,
-                lineHeight = 30.sp
-            ),
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        item(key = "footer") {
+            Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
+            Hairline()
+            Spacer(modifier = Modifier.height(RootedSpacing.md))
 
-        Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
-        Hairline()
-        Spacer(modifier = Modifier.height(RootedSpacing.md))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            if (chapter > 1) {
-                TextButton(onClick = { onNavigateChapter(bookId, chapter - 1) }) {
-                    Text("Previous Chapter", color = MaterialTheme.colorScheme.primary)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                if (chapter > 1) {
+                    TextButton(onClick = { onNavigateChapter(bookId, chapter - 1) }) {
+                        Text("Previous Chapter", color = MaterialTheme.colorScheme.primary)
+                    }
+                } else {
+                    Spacer(modifier = Modifier.width(1.dp))
                 }
-            } else {
-                Spacer(modifier = Modifier.width(1.dp))
-            }
 
-            if (book != null && chapter < book.chapterCount) {
-                TextButton(onClick = { onNavigateChapter(bookId, chapter + 1) }) {
-                    Text("Next Chapter", color = MaterialTheme.colorScheme.primary)
+                if (book != null && chapter < book.chapterCount) {
+                    TextButton(onClick = { onNavigateChapter(bookId, chapter + 1) }) {
+                        Text("Next Chapter", color = MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
+
+            Spacer(modifier = Modifier.height(RootedSpacing.xl))
         }
-
-        Spacer(modifier = Modifier.height(RootedSpacing.xl))
     }
 }

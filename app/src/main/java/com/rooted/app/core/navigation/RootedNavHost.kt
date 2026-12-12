@@ -30,8 +30,11 @@ import com.rooted.app.feature.faith.BibleBookListScreen
 import com.rooted.app.feature.faith.ChapterPickerScreen
 import com.rooted.app.feature.faith.ChapterReaderScreen
 import com.rooted.app.feature.faith.ChapterReaderViewModel
+import com.rooted.app.feature.faith.DailyReadingsScreen
+import com.rooted.app.feature.faith.DailyReadingsViewModel
 import com.rooted.app.feature.faith.FaithScreen
 import com.rooted.app.feature.faith.FaithViewModel
+import java.time.LocalDate
 import com.rooted.app.feature.fitness.FitnessScreen
 import com.rooted.app.feature.home.HomeScreen
 import com.rooted.app.feature.home.HomeViewModel
@@ -65,6 +68,7 @@ fun RootedNavHost(
         modifier = modifier.fillMaxSize(),
         enterTransition = {
             if (targetState.destination.route?.startsWith("journal/edit") == true ||
+                targetState.destination.route?.startsWith("faith/readings") == true ||
                 targetState.destination.route == BibleBooksDestination.route ||
                 targetState.destination.route?.startsWith("faith/chapters") == true ||
                 targetState.destination.route?.startsWith("faith/read") == true ||
@@ -88,6 +92,7 @@ fun RootedNavHost(
         },
         popExitTransition = {
             if (initialState.destination.route?.startsWith("journal/edit") == true ||
+                initialState.destination.route?.startsWith("faith/readings") == true ||
                 initialState.destination.route == BibleBooksDestination.route ||
                 initialState.destination.route?.startsWith("faith/chapters") == true ||
                 initialState.destination.route?.startsWith("faith/read") == true ||
@@ -136,7 +141,40 @@ fun RootedNavHost(
             )
             FaithScreen(
                 viewModel = faithViewModel,
+                onDailyReadingsClick = { navController.navigate(DailyReadingsDestination.createRoute()) },
                 onReadBibleClick = { navController.navigate(BibleBooksDestination.route) },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(
+            route = DailyReadingsDestination.route,
+            arguments = listOf(
+                navArgument("date") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val dateArg = backStackEntry.arguments?.getString("date")
+            val initialDate = dateArg?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            val readingsViewModel: DailyReadingsViewModel = viewModel(
+                factory = DailyReadingsViewModel.provideFactory(
+                    initialDate = initialDate,
+                    faithRepository = app.container.faithRepository,
+                    clockProvider = app.container.clockProvider
+                )
+            )
+            DailyReadingsScreen(
+                viewModel = readingsViewModel,
+                onBack = { navController.popBackStack() },
+                onOpenChapterReader = { bookId, chapter, startVerse, endVerse ->
+                    navController.navigate(
+                        ChapterReaderDestination.createRoute(bookId, chapter, startVerse, endVerse)
+                    )
+                },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -172,22 +210,28 @@ fun RootedNavHost(
             )
         }
         composable(
-            route = "faith/read/{bookId}/{chapter}",
+            route = ChapterReaderDestination.route,
             arguments = listOf(
                 navArgument("bookId") { type = NavType.LongType },
-                navArgument("chapter") { type = NavType.IntType }
+                navArgument("chapter") { type = NavType.IntType },
+                navArgument("startVerse") { type = NavType.IntType; defaultValue = -1 },
+                navArgument("endVerse") { type = NavType.IntType; defaultValue = -1 }
             )
         ) { backStackEntry ->
             val context = LocalContext.current
             val app = context.applicationContext as RootedApplication
             val bookId = backStackEntry.arguments?.getLong("bookId") ?: 1L
             val chapter = backStackEntry.arguments?.getInt("chapter") ?: 1
+            val startVerse = backStackEntry.arguments?.getInt("startVerse")?.takeIf { it > 0 }
+            val endVerse = backStackEntry.arguments?.getInt("endVerse")?.takeIf { it > 0 }
             val readerViewModel: ChapterReaderViewModel = viewModel(
                 factory = ChapterReaderViewModel.provideFactory(bookId, chapter, app.container.faithRepository)
             )
             ChapterReaderScreen(
                 bookId = bookId,
                 chapter = chapter,
+                startVerse = startVerse,
+                endVerse = endVerse,
                 viewModel = readerViewModel,
                 onBack = { navController.popBackStack() },
                 onNavigateChapter = { targetBookId, targetChapter ->
