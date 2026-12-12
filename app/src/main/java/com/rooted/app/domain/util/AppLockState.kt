@@ -1,35 +1,77 @@
 package com.rooted.app.domain.util
 
 import com.rooted.app.domain.model.LockTimeout
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.time.Clock
+
+sealed interface LockState {
+    object Loading : LockState
+    object Locked : LockState
+    object Unlocked : LockState
+}
 
 class AppLockState(
     private val clock: Clock = Clock.systemUTC()
 ) {
+    private val _lockState = MutableStateFlow<LockState>(LockState.Loading)
+    val lockState: StateFlow<LockState> = _lockState.asStateFlow()
+
     private var backgroundTimeMillis: Long? = null
-    var isLocked: Boolean = false
-        private set
+    var authInProgress: Boolean = false
+        set(value) {
+            field = value
+            if (value) {
+                backgroundTimeMillis = null
+            }
+        }
+
+    fun initSettings(appLockEnabled: Boolean) {
+        if (_lockState.value is LockState.Loading) {
+            if (appLockEnabled) {
+                _lockState.value = LockState.Locked
+            } else {
+                _lockState.value = LockState.Unlocked
+            }
+        }
+    }
+
+    fun onSettingsChanged(appLockEnabled: Boolean) {
+        if (!appLockEnabled) {
+            _lockState.value = LockState.Unlocked
+            backgroundTimeMillis = null
+            authInProgress = false
+        }
+    }
 
     fun onEnterBackground(appLockEnabled: Boolean) {
+        if (authInProgress) return
         if (appLockEnabled) {
             backgroundTimeMillis = clock.millis()
         }
     }
 
-    fun onEnterForeground(appLockEnabled: Boolean, timeout: LockTimeout, isColdStart: Boolean): Boolean {
+    fun onEnterForeground(appLockEnabled: Boolean, timeout: LockTimeout) {
+        if (authInProgress) return
         if (!appLockEnabled) {
-            isLocked = false
-            return false
+            _lockState.value = LockState.Unlocked
+            return
         }
 
-        if (isColdStart) {
-            isLocked = true
-            return true
+        if (_lockState.value is LockState.Loading) {
+            _lockState.value = LockState.Locked
+            return
+        }
+
+        if (_lockState.value is LockState.Locked) {
+            return
         }
 
         val bgTime = backgroundTimeMillis
         if (bgTime == null) {
-            return isLocked
+            _lockState.value = LockState.Locked
+            return
         }
 
         val elapsedMillis = clock.millis() - bgTime
@@ -41,17 +83,18 @@ class AppLockState(
         }
 
         if (shouldLock) {
-            isLocked = true
+            _lockState.value = LockState.Locked
         }
-        return isLocked
+        backgroundTimeMillis = null
     }
 
     fun unlock() {
-        isLocked = false
+        _lockState.value = LockState.Unlocked
         backgroundTimeMillis = null
+        authInProgress = false
     }
 
-    fun resetBackgroundTime() {
-        backgroundTimeMillis = null
+    fun lock() {
+        _lockState.value = LockState.Locked
     }
 }

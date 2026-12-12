@@ -1,21 +1,29 @@
 package com.rooted.app.core.di
 
 import android.content.Context
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.room.Room
 import com.rooted.app.data.local.RootedDatabase
 import com.rooted.app.data.preferences.DataStoreSettingsRepository
 import com.rooted.app.data.repository.RoomJournalRepository
 import com.rooted.app.data.repository.RoomNutritionRepository
 import com.rooted.app.data.repository.RoomSobrietyRepository
+import com.rooted.app.domain.model.LockTimeout
 import com.rooted.app.domain.repository.JournalRepository
 import com.rooted.app.domain.repository.NutritionRepository
 import com.rooted.app.domain.repository.SettingsRepository
 import com.rooted.app.domain.repository.SobrietyRepository
+import com.rooted.app.domain.util.AppLockState
 import com.rooted.app.domain.util.ClockProvider
 import com.rooted.app.domain.util.SystemClockProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 interface AppContainer {
     val settingsRepository: SettingsRepository
@@ -25,6 +33,7 @@ interface AppContainer {
     val clockProvider: ClockProvider
     val database: RootedDatabase
     val appScope: CoroutineScope
+    val appLockState: AppLockState
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -58,5 +67,37 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val clockProvider: ClockProvider by lazy {
         SystemClockProvider()
+    }
+
+    override val appLockState: AppLockState by lazy {
+        AppLockState()
+    }
+
+    private var currentAppLockEnabled: Boolean = false
+    private var currentTimeout: LockTimeout = LockTimeout.Immediate
+
+    init {
+        appScope.launch {
+            settingsRepository.appLockEnabled.collect { enabled ->
+                currentAppLockEnabled = enabled
+                appLockState.initSettings(enabled)
+                appLockState.onSettingsChanged(enabled)
+            }
+        }
+        appScope.launch {
+            settingsRepository.lockTimeout.collect { timeout ->
+                currentTimeout = timeout
+            }
+        }
+
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                appLockState.onEnterBackground(currentAppLockEnabled)
+            }
+
+            override fun onStart(owner: LifecycleOwner) {
+                appLockState.onEnterForeground(currentAppLockEnabled, currentTimeout)
+            }
+        })
     }
 }

@@ -24,7 +24,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,20 +32,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rooted.app.core.design.LiterataFontFamily
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.domain.model.ThemeMode
-import com.rooted.app.domain.util.AppLockState
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import com.rooted.app.domain.util.LockState
 
 class MainActivity : FragmentActivity() {
-    private val appLockState = AppLockState()
-    private var isColdStart = true
-
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -56,22 +48,8 @@ class MainActivity : FragmentActivity() {
         var themeModeLoaded by mutableStateOf<ThemeMode?>(null)
 
         splashScreen.setKeepOnScreenCondition {
-            themeModeLoaded == null
+            themeModeLoaded == null || app.container.appLockState.lockState.value is LockState.Loading
         }
-
-        lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStop(owner: LifecycleOwner) {
-                val appLockEnabled = runBlocking { app.container.settingsRepository.appLockEnabled.first() }
-                appLockState.onEnterBackground(appLockEnabled)
-            }
-
-            override fun onStart(owner: LifecycleOwner) {
-                val appLockEnabled = runBlocking { app.container.settingsRepository.appLockEnabled.first() }
-                val timeout = runBlocking { app.container.settingsRepository.lockTimeout.first() }
-                appLockState.onEnterForeground(appLockEnabled, timeout, isColdStart)
-                isColdStart = false
-            }
-        })
 
         setContent {
             val themeMode: ThemeMode? by app.container.settingsRepository.themeMode
@@ -79,6 +57,9 @@ class MainActivity : FragmentActivity() {
 
             val hideInRecents by app.container.settingsRepository.hideInRecents
                 .collectAsStateWithLifecycle(initialValue = false)
+
+            val lockState by app.container.appLockState.lockState
+                .collectAsStateWithLifecycle()
 
             DisposableEffect(hideInRecents) {
                 if (hideInRecents) {
@@ -90,7 +71,7 @@ class MainActivity : FragmentActivity() {
             }
 
             val loadedMode = themeMode
-            if (loadedMode != null) {
+            if (loadedMode != null && lockState !is LockState.Loading) {
                 themeModeLoaded = loadedMode
                 val darkTheme = when (loadedMode) {
                     ThemeMode.System -> isSystemInDarkTheme()
@@ -115,48 +96,40 @@ class MainActivity : FragmentActivity() {
                 }
 
                 RootedTheme(darkTheme = darkTheme) {
-                    var locked by rememberSaveable { mutableStateOf(appLockState.isLocked) }
-
-                    LaunchedEffect(Unit) {
-                        val appLockEnabled = app.container.settingsRepository.appLockEnabled.first()
-                        if (appLockEnabled) {
-                            val biometricManager = BiometricManager.from(this@MainActivity)
-                            val canAuth = biometricManager.canAuthenticate(
-                                BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                                BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                    LaunchedEffect(lockState) {
+                        if (lockState is LockState.Locked && !app.container.appLockState.authInProgress) {
+                            showBiometricPrompt(
+                                activity = this@MainActivity,
+                                onSuccess = {
+                                    app.container.appLockState.unlock()
+                                },
+                                onError = {
+                                    app.container.appLockState.authInProgress = false
+                                }
                             )
-                            if (canAuth != BiometricManager.BIOMETRIC_SUCCESS) {
-                                app.container.settingsRepository.setAppLockEnabled(false)
-                                appLockState.unlock()
-                                locked = false
-                            } else if (appLockState.isLocked) {
-                                showBiometricPrompt(
-                                    activity = this@MainActivity,
-                                    onSuccess = {
-                                        appLockState.unlock()
-                                        locked = false
-                                    },
-                                    onError = {}
-                                )
-                            }
                         }
                     }
 
-                    if (locked) {
+                    if (lockState is LockState.Locked) {
                         LockScreen(
                             onUnlockClick = {
-                                showBiometricPrompt(
-                                    activity = this@MainActivity,
-                                    onSuccess = {
-                                        appLockState.unlock()
-                                        locked = false
-                                    },
-                                    onError = {}
-                                )
+                                if (!app.container.appLockState.authInProgress) {
+                                    showBiometricPrompt(
+                                        activity = this@MainActivity,
+                                        onSuccess = {
+                                            app.container.appLockState.unlock()
+                                        },
+                                        onError = {
+                                            app.container.appLockState.authInProgress = false
+                                        }
+                                    )
+                                }
                             }
                         )
-                    } else {
+                    } else if (lockState is LockState.Unlocked) {
                         RootedApp()
+                    } else {
+                        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                     }
                 }
             }
@@ -186,6 +159,9 @@ class MainActivity : FragmentActivity() {
         onSuccess: () -> Unit,
         onError: () -> Unit
     ) {
+        val app = applicationContext as RootedApplication
+        app.container.appLockState.authInProgress = true
+
         val executor = ContextCompat.getMainExecutor(activity)
         val biometricPrompt = BiometricPrompt(
             activity,
@@ -193,10 +169,12 @@ class MainActivity : FragmentActivity() {
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
+                    app.container.appLockState.authInProgress = false
                     onSuccess()
                 }
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     super.onAuthenticationError(errorCode, errString)
+                    app.container.appLockState.authInProgress = false
                     onError()
                 }
                 override fun onAuthenticationFailed() {
@@ -216,7 +194,8 @@ class MainActivity : FragmentActivity() {
 
         try {
             biometricPrompt.authenticate(promptInfo)
-        } catch (e: Exception) {
+        } catch (exception: Exception) {
+            app.container.appLockState.authInProgress = false
             onError()
         }
     }
@@ -226,10 +205,6 @@ class MainActivity : FragmentActivity() {
 fun LockScreen(
     onUnlockClick: () -> Unit
 ) {
-    LaunchedEffect(Unit) {
-        onUnlockClick()
-    }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
