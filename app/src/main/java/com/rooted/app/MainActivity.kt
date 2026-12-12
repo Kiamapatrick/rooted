@@ -71,8 +71,13 @@ class MainActivity : FragmentActivity() {
             }
 
             val loadedMode = themeMode
+            LaunchedEffect(loadedMode, lockState) {
+                if (loadedMode != null && lockState !is LockState.Loading) {
+                    themeModeLoaded = loadedMode
+                }
+            }
+
             if (loadedMode != null && lockState !is LockState.Loading) {
-                themeModeLoaded = loadedMode
                 val darkTheme = when (loadedMode) {
                     ThemeMode.System -> isSystemInDarkTheme()
                     ThemeMode.Light -> false
@@ -176,6 +181,7 @@ class MainActivity : FragmentActivity() {
         onError: () -> Unit
     ) {
         val app = applicationContext as RootedApplication
+        if (app.container.appLockState.authInProgress) return
         app.container.appLockState.authInProgress = true
 
         val executor = ContextCompat.getMainExecutor(activity)

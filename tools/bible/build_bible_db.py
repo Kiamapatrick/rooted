@@ -190,7 +190,7 @@ def main():
 
     cursor.executescript("""
         CREATE TABLE books (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
             usfmCode TEXT NOT NULL,
             name TEXT NOT NULL,
             testament TEXT NOT NULL,
@@ -199,27 +199,30 @@ def main():
         );
 
         CREATE TABLE verses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
             bookId INTEGER NOT NULL,
             chapter INTEGER NOT NULL,
             verse INTEGER NOT NULL,
-            text TEXT NOT NULL,
-            FOREIGN KEY (bookId) REFERENCES books(id)
+            text TEXT NOT NULL
         );
 
-        CREATE INDEX idx_verses_lookup ON verses(bookId, chapter, verse);
-
         CREATE TABLE metadata (
-            key TEXT PRIMARY KEY,
-            value TEXT NOT NULL
+            key TEXT NOT NULL,
+            value TEXT NOT NULL,
+            PRIMARY KEY(key)
         );
 
         CREATE TABLE verse_of_day (
-            dayOfYear INTEGER PRIMARY KEY,
+            dayOfYear INTEGER NOT NULL,
             bookCode TEXT NOT NULL,
             chapter INTEGER NOT NULL,
             verseStart INTEGER NOT NULL,
-            verseEnd INTEGER NOT NULL
+            verseEnd INTEGER NOT NULL,
+            PRIMARY KEY(dayOfYear)
         );
+
+        CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT);
+        INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '06726bc2869dbadb47d158d7c2a0a325');
     """)
 
     usfm_files = {}
