@@ -1,5 +1,7 @@
 package com.rooted.app.core.navigation
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +15,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -23,7 +26,9 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.rooted.app.core.design.RootedMotion
 import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.core.design.rememberReducedMotion
 
 @Composable
 fun RootedBottomNavigation(
@@ -31,6 +36,9 @@ fun RootedBottomNavigation(
     destinations: List<RootedDestination> = RootedDestination.all
 ) {
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route ?: ""
+    val reducedMotion = rememberReducedMotion()
+    val duration = if (reducedMotion) 0 else RootedMotion.durationShort
+    val easing = RootedMotion.standard
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Box(
@@ -46,11 +54,22 @@ fun RootedBottomNavigation(
         ) {
             destinations.forEach { dest ->
                 val isSelected = currentRoute == dest.route
+                val iconColor by animateColorAsState(
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = tween(durationMillis = duration, easing = easing),
+                    label = "bottom_nav_icon_color"
+                )
+                val textColor by animateColorAsState(
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = tween(durationMillis = duration, easing = easing),
+                    label = "bottom_nav_text_color"
+                )
+
                 val colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    selectedIconColor = iconColor,
+                    unselectedIconColor = iconColor,
+                    selectedTextColor = textColor,
+                    unselectedTextColor = textColor,
                     indicatorColor = Color.Transparent
                 )
 
@@ -62,7 +81,7 @@ fun RootedBottomNavigation(
                         Icon(
                             painter = painterResource(id = res),
                             contentDescription = dest.label,
-                            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = iconColor,
                             modifier = Modifier.size(24.dp)
                         )
                     },
@@ -70,7 +89,7 @@ fun RootedBottomNavigation(
                         Text(
                             text = dest.label,
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = textColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
