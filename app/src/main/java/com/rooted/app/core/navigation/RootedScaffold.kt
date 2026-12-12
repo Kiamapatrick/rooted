@@ -5,16 +5,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.rooted.app.core.design.RootedSpacing
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.rooted.app.core.design.RootedShape
 import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.core.design.RootedSpacing
 
 @Composable
 fun RootedScaffold(
@@ -22,10 +27,14 @@ fun RootedScaffold(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit
 ) {
+    val navController = rememberNavController()
+    val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route ?: ""
+    val showBottomBar = RootedDestination.Companion.all.map { it.route }.contains(currentRoute)
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = topBar,
-        bottomBar = bottomBar,
+        bottomBar = { if (showBottomBar) bottomBar() },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = androidx.compose.material3.ScaffoldDefaults.contentWindowInsets
     ) { innerPadding ->
@@ -38,7 +47,7 @@ fun RootedScaffold(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = 72.dp),
+                    .padding(bottom = if (showBottomBar) 72.dp else 0.dp),
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

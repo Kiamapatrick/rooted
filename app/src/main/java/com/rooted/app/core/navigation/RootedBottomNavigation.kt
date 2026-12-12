@@ -11,19 +11,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.rooted.app.core.design.RootedSpacing
+import com.rooted.app.core.design.RootedShape
 import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.core.design.RootedSpacing
 
 @Composable
 fun RootedBottomNavigation(
@@ -35,7 +39,7 @@ fun RootedBottomNavigation(
     NavigationBar(
         modifier = Modifier.fillMaxWidth(),
         containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 0.dp,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -43,49 +47,36 @@ fun RootedBottomNavigation(
         ) {
             destinations.forEach { dest ->
                 val isSelected = currentRoute == dest.route
-                val indicatorColor = animateColorAsState(
-                    if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                    label = "indicator_${dest.route}"
-                )
-                val iconColor = animateColorAsState(
-                    if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    label = "icon_${dest.route}"
-                )
-                val labelColor = animateColorAsState(
-                    if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    label = "label_${dest.route}"
+                val colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
                 )
 
                 NavigationBarItem(
                     selected = isSelected,
                     onClick = { dest.navigate(navController) },
                     icon = {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .background(
-                                    color = indicatorColor.value,
-                                    shape = com.rooted.app.core.design.RootedShape.button
-                                )
-                                .padding(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isSelected) dest.filledIcon else dest.outlinedIcon,
-                                contentDescription = dest.label,
-                                tint = iconColor.value,
-                                modifier = Modifier.size(24.dp).align(Alignment.Center)
-                            )
-                        }
+                        val res = if (isSelected) dest.filledIconRes else dest.outlinedIconRes
+                        Icon(
+                            painter = painterResource(id = res),
+                            contentDescription = dest.label,
+                            tint = if (isSelected) colors.selectedIconColor else colors.unselectedIconColor,
+                            modifier = Modifier.size(24.dp).align(Alignment.CenterVertically)
+                        )
                     },
                     label = {
                         Text(
-                            text = dest.label.uppercase(),
+                            text = dest.label,
                             style = MaterialTheme.typography.labelMedium,
-                            color = labelColor.value,
+                            color = if (isSelected) colors.selectedTextColor else colors.unselectedTextColor,
                             overflow = TextOverflow.Ellipsis
                         )
                     },
-                    alwaysShowLabel = true
+                    alwaysShowLabel = true,
+                    colors = colors
                 )
             }
         }

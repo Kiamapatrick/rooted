@@ -1,14 +1,12 @@
 package com.rooted.app.core.navigation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 
 sealed interface RootedDestination {
     val route: String
     val label: String
-    val outlinedIcon: ImageVector
-    val filledIcon: ImageVector
+    val outlinedIconRes: Int
+    val filledIconRes: Int
 
     fun navigate(navController: NavController) {
         navController.navigate(route) {
@@ -41,41 +39,41 @@ sealed interface RootedDestination {
 object HomeDestination : RootedDestination {
     override val route = "home"
     override val label = "Home"
-    override val outlinedIcon = Icons.Outlined.Home
-    override val filledIcon = Icons.Filled.Home
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_home_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_home_filled
 }
 
 object FaithDestination : RootedDestination {
     override val route = "faith"
     override val label = "Faith"
-    override val outlinedIcon = Icons.Outlined.MenuBook
-    override val filledIcon = Icons.Filled.MenuBook
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_menu_book_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
 }
 
 object FitnessDestination : RootedDestination {
     override val route = "fitness"
     override val label = "Fitness"
-    override val outlinedIcon = Icons.Outlined.FitnessCenter
-    override val filledIcon = Icons.Filled.FitnessCenter
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_fitness_center_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_fitness_center_filled
 }
 
 object NutritionDestination : RootedDestination {
     override val route = "nutrition"
     override val label = "Nutrition"
-    override val outlinedIcon = Icons.Outlined.Restaurant
-    override val filledIcon = Icons.Filled.Restaurant
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_restaurant_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_restaurant_filled
 }
 
 object JournalDestination : RootedDestination {
     override val route = "journal"
     override val label = "Journal"
-    override val outlinedIcon = Icons.Outlined.Edit
-    override val filledIcon = Icons.Filled.Edit
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_edit_note_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_edit_note_filled
 }
 
 object SettingsDestination : RootedDestination {
     override val route = "settings"
     override val label = "Settings"
-    override val outlinedIcon = Icons.Outlined.Settings
-    override val filledIcon = Icons.Filled.Settings
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_settings_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_settings_filled
 }
