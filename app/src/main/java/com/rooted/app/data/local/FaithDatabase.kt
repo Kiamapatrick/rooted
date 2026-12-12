@@ -4,8 +4,15 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [BibleBookEntity::class, BibleVerseEntity::class, MetadataEntity::class, VerseOfTheDayEntity::class],
-    version = 1,
+    entities = [
+        BibleBookEntity::class,
+        BibleVerseEntity::class,
+        MetadataEntity::class,
+        VerseOfTheDayEntity::class,
+        ReadingEntity::class,
+        ReadingSegmentEntity::class
+    ],
+    version = 2,
     exportSchema = true
 )
 abstract class FaithDatabase : RoomDatabase() {

@@ -64,6 +64,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             FaithDatabase::class.java,
             "faith_content.db"
         ).createFromAsset("databases/faith_content.db")
+         .fallbackToDestructiveMigration()
          .build()
     }
 

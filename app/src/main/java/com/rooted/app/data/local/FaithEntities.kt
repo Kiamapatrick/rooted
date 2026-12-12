@@ -58,3 +58,32 @@ data class VerseOfTheDayEntity(
     val verseStart: Int,
     val verseEnd: Int
 )
+
+@Entity(
+    tableName = "readings",
+    primaryKeys = ["date", "position"]
+)
+data class ReadingEntity(
+    val date: String,
+    val position: Int,
+    val kind: String,
+    val displayReference: String,
+    val title: String,
+    val season: String,
+    val hasAlternates: Boolean
+)
+
+@Entity(
+    tableName = "reading_segments",
+    primaryKeys = ["date", "position", "segmentIndex"]
+)
+data class ReadingSegmentEntity(
+    val date: String,
+    val position: Int,
+    val segmentIndex: Int,
+    val bookCode: String,
+    val chapter: Int,
+    val verseStart: Int,
+    val chapterEnd: Int,
+    val verseEnd: Int
+)
