@@ -102,9 +102,7 @@ fun HomeScreen(
     onNavigateToJournal: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var today by remember { mutableStateOf(LocalDate.now()) }
     OnResumeEffect {
-        today = LocalDate.now()
         viewModel.refresh()
     }
 
@@ -113,7 +111,7 @@ fun HomeScreen(
 
     HomeScreenContent(
         uiState = uiState,
-        today = today,
+        today = uiState.today,
         modifier = modifier,
         onSettingsClick = onSettingsClick,
         onCounterClick = { showDatePicker = true },
@@ -127,7 +125,7 @@ fun HomeScreen(
     if (showDatePicker) {
         RootedDatePickerDialog(
             initialDate = uiState.startDate,
-            today = today,
+            today = uiState.today,
             onDateSelected = { date -> viewModel.setStartDate(date) },
             onDismiss = { showDatePicker = false }
         )

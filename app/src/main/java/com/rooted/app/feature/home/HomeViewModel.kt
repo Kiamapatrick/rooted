@@ -17,7 +17,8 @@ import java.time.LocalDate
 
 data class HomeUiState(
     val days: Int? = null,
-    val startDate: LocalDate? = null
+    val startDate: LocalDate? = null,
+    val today: LocalDate = LocalDate.now()
 ) : UiState
 
 class HomeViewModel(
@@ -32,11 +33,11 @@ class HomeViewModel(
         currentDate
     ) { sobriety, today ->
         if (sobriety == null) {
-            HomeUiState(days = null, startDate = null)
+            HomeUiState(days = null, startDate = null, today = today)
         } else {
             val start = LocalDate.ofEpochDay(sobriety.startDateEpochDays)
             val days = daysSince(start.toEpochDay(), today.toEpochDay())
-            HomeUiState(days = days, startDate = start)
+            HomeUiState(days = days, startDate = start, today = today)
         }
     }.stateIn(
         scope = viewModelScope,
