@@ -1,15 +1,33 @@
 package com.rooted.app.core.di
 
 import android.content.Context
+import androidx.room.Room
+import com.rooted.app.data.local.RootedDatabase
 import com.rooted.app.data.preferences.DataStoreSettingsRepository
+import com.rooted.app.data.repository.RoomSobrietyRepository
 import com.rooted.app.domain.repository.SettingsRepository
+import com.rooted.app.domain.repository.SobrietyRepository
 
 interface AppContainer {
     val settingsRepository: SettingsRepository
+    val sobrietyRepository: SobrietyRepository
+    val database: RootedDatabase
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
     override val settingsRepository: SettingsRepository by lazy {
         DataStoreSettingsRepository(context)
+    }
+
+    override val database: RootedDatabase by lazy {
+        Room.databaseBuilder(
+            context.applicationContext,
+            RootedDatabase::class.java,
+            "rooted_database"
+        ).build()
+    }
+
+    override val sobrietyRepository: SobrietyRepository by lazy {
+        RoomSobrietyRepository(database.sobrietyDao())
     }
 }

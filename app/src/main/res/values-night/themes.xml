@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Theme.Rooted.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0F1513</item>
+        <item name="postSplashScreenTheme">@style/Theme.Rooted</item>
+    </style>
+
     <style name="Theme.Rooted" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#0F1513</item>
     </style>
