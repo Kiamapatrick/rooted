@@ -99,7 +99,8 @@ fun HomeScreen(
     onNavigateToFaith: () -> Unit,
     onNavigateToFitness: () -> Unit,
     onNavigateToNutrition: () -> Unit,
-    onNavigateToJournal: () -> Unit
+    onNavigateToJournal: () -> Unit,
+    onNavigateToReader: (Long, Int) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     OnResumeEffect {
@@ -119,7 +120,8 @@ fun HomeScreen(
         onNavigateToFaith = onNavigateToFaith,
         onNavigateToFitness = onNavigateToFitness,
         onNavigateToNutrition = onNavigateToNutrition,
-        onNavigateToJournal = onNavigateToJournal
+        onNavigateToJournal = onNavigateToJournal,
+        onNavigateToReader = onNavigateToReader
     )
 
     if (showDatePicker) {
@@ -150,7 +152,8 @@ fun HomeScreenContent(
     onNavigateToFaith: () -> Unit,
     onNavigateToFitness: () -> Unit,
     onNavigateToNutrition: () -> Unit,
-    onNavigateToJournal: () -> Unit
+    onNavigateToJournal: () -> Unit,
+    onNavigateToReader: (Long, Int) -> Unit
 ) {
     val reducedMotion = rememberReducedMotion()
 
@@ -209,7 +212,13 @@ fun HomeScreenContent(
 
         // Hero block with short gold hairline
         Column(
-            modifier = Modifier.rootedEnter(1, isFirstOpen)
+            modifier = Modifier
+                .clickable(enabled = uiState.verseOfTheDay != null) {
+                    uiState.verseOfTheDay?.let { vod ->
+                        onNavigateToReader(vod.bookId, vod.chapter)
+                    }
+                }
+                .rootedEnter(1, isFirstOpen)
         ) {
             Box(
                 modifier = Modifier
@@ -218,19 +227,37 @@ fun HomeScreenContent(
                     .background(RootedTheme.colors.accent)
             )
             Spacer(modifier = Modifier.height(RootedSpacing.lg))
-            Text(
-                text = "Today's verse will appear here.",
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontStyle = FontStyle.Italic
-                ),
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(RootedSpacing.sm))
-            Text(
-                text = "Daily reading",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            val vod = uiState.verseOfTheDay
+            if (vod != null) {
+                Text(
+                    text = vod.text,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontStyle = FontStyle.Italic
+                    ),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(RootedSpacing.sm))
+                val refStr = "${vod.bookName} ${vod.chapter}:${vod.verseStart}${if (vod.verseStart != vod.verseEnd) "-${vod.verseEnd}" else ""} - World English Bible"
+                Text(
+                    text = refStr,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Text(
+                    text = "Today's verse will appear here.",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontStyle = FontStyle.Italic
+                    ),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(RootedSpacing.sm))
+                Text(
+                    text = "Daily reading",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
@@ -521,58 +548,4 @@ fun BeginAgainDialog(
             }
         }
     )
-}
-
-@Preview(name = "Home Empty Light", showBackground = true)
-@Composable
-fun HomeScreenEmptyPreview() {
-    RootedTheme(darkTheme = false) {
-        HomeScreenContent(
-            uiState = HomeUiState(),
-            today = LocalDate.of(2026, 12, 12),
-            onSettingsClick = {},
-            onCounterClick = {},
-            onBeginAgainClick = {},
-            onNavigateToFaith = {},
-            onNavigateToFitness = {},
-            onNavigateToNutrition = {},
-            onNavigateToJournal = {}
-        )
-    }
-}
-
-@Preview(name = "Home Counter Light", showBackground = true)
-@Composable
-fun HomeScreenCounterPreview() {
-    RootedTheme(darkTheme = false) {
-        HomeScreenContent(
-            uiState = HomeUiState(days = 40, startDate = LocalDate.of(2026, 11, 3)),
-            today = LocalDate.of(2026, 12, 12),
-            onSettingsClick = {},
-            onCounterClick = {},
-            onBeginAgainClick = {},
-            onNavigateToFaith = {},
-            onNavigateToFitness = {},
-            onNavigateToNutrition = {},
-            onNavigateToJournal = {}
-        )
-    }
-}
-
-@Preview(name = "Home Counter Dark", showBackground = true)
-@Composable
-fun HomeScreenDarkPreview() {
-    RootedTheme(darkTheme = true) {
-        HomeScreenContent(
-            uiState = HomeUiState(days = 40, startDate = LocalDate.of(2026, 11, 3)),
-            today = LocalDate.of(2026, 12, 12),
-            onSettingsClick = {},
-            onCounterClick = {},
-            onBeginAgainClick = {},
-            onNavigateToFaith = {},
-            onNavigateToFitness = {},
-            onNavigateToNutrition = {},
-            onNavigateToJournal = {}
-        )
-    }
 }

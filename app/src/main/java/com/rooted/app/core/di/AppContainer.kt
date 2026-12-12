@@ -5,12 +5,15 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.room.Room
+import com.rooted.app.data.local.FaithDatabase
 import com.rooted.app.data.local.RootedDatabase
 import com.rooted.app.data.preferences.DataStoreSettingsRepository
+import com.rooted.app.data.repository.RoomFaithRepository
 import com.rooted.app.data.repository.RoomJournalRepository
 import com.rooted.app.data.repository.RoomNutritionRepository
 import com.rooted.app.data.repository.RoomSobrietyRepository
 import com.rooted.app.domain.model.LockTimeout
+import com.rooted.app.domain.repository.FaithRepository
 import com.rooted.app.domain.repository.JournalRepository
 import com.rooted.app.domain.repository.NutritionRepository
 import com.rooted.app.domain.repository.SettingsRepository
@@ -30,8 +33,10 @@ interface AppContainer {
     val sobrietyRepository: SobrietyRepository
     val nutritionRepository: NutritionRepository
     val journalRepository: JournalRepository
+    val faithRepository: FaithRepository
     val clockProvider: ClockProvider
     val database: RootedDatabase
+    val faithDatabase: FaithDatabase
     val appScope: CoroutineScope
     val appLockState: AppLockState
 }
@@ -53,6 +58,15 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         ).build()
     }
 
+    override val faithDatabase: FaithDatabase by lazy {
+        Room.databaseBuilder(
+            context.applicationContext,
+            FaithDatabase::class.java,
+            "faith_content.db"
+        ).createFromAsset("databases/faith_content.db")
+         .build()
+    }
+
     override val sobrietyRepository: SobrietyRepository by lazy {
         RoomSobrietyRepository(database.sobrietyDao())
     }
@@ -63,6 +77,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val journalRepository: JournalRepository by lazy {
         RoomJournalRepository(database.journalDao())
+    }
+
+    override val faithRepository: FaithRepository by lazy {
+        RoomFaithRepository(faithDatabase.faithDao())
     }
 
     override val clockProvider: ClockProvider by lazy {

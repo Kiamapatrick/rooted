@@ -26,7 +26,12 @@ import com.rooted.app.RootedApplication
 import com.rooted.app.core.design.RootedMotion
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.core.design.rememberReducedMotion
+import com.rooted.app.feature.faith.BibleBookListScreen
+import com.rooted.app.feature.faith.ChapterPickerScreen
+import com.rooted.app.feature.faith.ChapterReaderScreen
+import com.rooted.app.feature.faith.ChapterReaderViewModel
 import com.rooted.app.feature.faith.FaithScreen
+import com.rooted.app.feature.faith.FaithViewModel
 import com.rooted.app.feature.fitness.FitnessScreen
 import com.rooted.app.feature.home.HomeScreen
 import com.rooted.app.feature.home.HomeViewModel
@@ -60,6 +65,9 @@ fun RootedNavHost(
         modifier = modifier.fillMaxSize(),
         enterTransition = {
             if (targetState.destination.route?.startsWith("journal/edit") == true ||
+                targetState.destination.route == BibleBooksDestination.route ||
+                targetState.destination.route?.startsWith("faith/chapters") == true ||
+                targetState.destination.route?.startsWith("faith/read") == true ||
                 targetState.destination.route == SettingsDestination.route ||
                 targetState.destination.route == AppearanceDestination.route ||
                 targetState.destination.route == PrivacyDestination.route ||
@@ -80,6 +88,9 @@ fun RootedNavHost(
         },
         popExitTransition = {
             if (initialState.destination.route?.startsWith("journal/edit") == true ||
+                initialState.destination.route == BibleBooksDestination.route ||
+                initialState.destination.route?.startsWith("faith/chapters") == true ||
+                initialState.destination.route?.startsWith("faith/read") == true ||
                 initialState.destination.route == SettingsDestination.route ||
                 initialState.destination.route == AppearanceDestination.route ||
                 initialState.destination.route == PrivacyDestination.route ||
@@ -100,6 +111,7 @@ fun RootedNavHost(
                 factory = HomeViewModel.provideFactory(
                     app.container.sobrietyRepository,
                     app.container.nutritionRepository,
+                    app.container.faithRepository,
                     app.container.clockProvider
                 )
             )
@@ -110,11 +122,79 @@ fun RootedNavHost(
                 onNavigateToFaith = { FaithDestination.navigate(navController) },
                 onNavigateToFitness = { FitnessDestination.navigate(navController) },
                 onNavigateToNutrition = { NutritionDestination.navigate(navController) },
-                onNavigateToJournal = { JournalDestination.navigate(navController) }
+                onNavigateToJournal = { JournalDestination.navigate(navController) },
+                onNavigateToReader = { bookId, chapter ->
+                    navController.navigate(ChapterReaderDestination.createRoute(bookId, chapter))
+                }
             )
         }
         composable(FaithDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val faithViewModel: FaithViewModel = viewModel(
+                factory = FaithViewModel.provideFactory(app.container.faithRepository)
+            )
             FaithScreen(
+                viewModel = faithViewModel,
+                onReadBibleClick = { navController.navigate(BibleBooksDestination.route) },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(BibleBooksDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val faithViewModel: FaithViewModel = viewModel(
+                factory = FaithViewModel.provideFactory(app.container.faithRepository)
+            )
+            BibleBookListScreen(
+                viewModel = faithViewModel,
+                onBack = { navController.popBackStack() },
+                onBookClick = { bookId -> navController.navigate(ChapterPickerDestination.createRoute(bookId)) },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(
+            route = "faith/chapters/{bookId}",
+            arguments = listOf(navArgument("bookId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val bookId = backStackEntry.arguments?.getLong("bookId") ?: 1L
+            val faithViewModel: FaithViewModel = viewModel(
+                factory = FaithViewModel.provideFactory(app.container.faithRepository)
+            )
+            ChapterPickerScreen(
+                bookId = bookId,
+                viewModel = faithViewModel,
+                onBack = { navController.popBackStack() },
+                onChapterClick = { chapter -> navController.navigate(ChapterReaderDestination.createRoute(bookId, chapter)) },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(
+            route = "faith/read/{bookId}/{chapter}",
+            arguments = listOf(
+                navArgument("bookId") { type = NavType.LongType },
+                navArgument("chapter") { type = NavType.IntType }
+            )
+        ) { backStackEntry ->
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val bookId = backStackEntry.arguments?.getLong("bookId") ?: 1L
+            val chapter = backStackEntry.arguments?.getInt("chapter") ?: 1
+            val readerViewModel: ChapterReaderViewModel = viewModel(
+                factory = ChapterReaderViewModel.provideFactory(bookId, chapter, app.container.faithRepository)
+            )
+            ChapterReaderScreen(
+                bookId = bookId,
+                chapter = chapter,
+                viewModel = readerViewModel,
+                onBack = { navController.popBackStack() },
+                onNavigateChapter = { targetBookId, targetChapter ->
+                    navController.navigate(ChapterReaderDestination.createRoute(targetBookId, targetChapter)) {
+                        popUpTo(ChapterReaderDestination.route) { inclusive = true }
+                    }
+                },
                 modifier = Modifier.fillMaxSize()
             )
         }

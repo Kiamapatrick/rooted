@@ -1,6 +1,10 @@
 package com.rooted.app
 
+import com.rooted.app.domain.model.BibleBook
+import com.rooted.app.domain.model.BibleVerse
 import com.rooted.app.domain.model.Sobriety
+import com.rooted.app.domain.model.VerseOfTheDayText
+import com.rooted.app.domain.repository.FaithRepository
 import com.rooted.app.domain.repository.SobrietyRepository
 import com.rooted.app.domain.util.ClockProvider
 import com.rooted.app.feature.home.HomeViewModel
@@ -39,6 +43,14 @@ class FakeSobrietyRepository : SobrietyRepository {
     }
 }
 
+class FakeFaithRepository : FaithRepository {
+    override fun observeBooks(): Flow<List<BibleBook>> = MutableStateFlow(emptyList())
+    override fun observeBook(bookId: Long): Flow<BibleBook?> = MutableStateFlow(null)
+    override fun observeChapterVerses(bookId: Long, chapter: Int): Flow<List<BibleVerse>> = MutableStateFlow(emptyList())
+    override suspend fun getVerseOfTheDayText(localDate: LocalDate): VerseOfTheDayText? = null
+    override fun observeAttribution(): Flow<String> = MutableStateFlow("")
+}
+
 class FakeClockProvider(private var fixedDate: LocalDate) : ClockProvider {
     override fun today(): LocalDate = fixedDate
     fun setDate(date: LocalDate) {
@@ -65,8 +77,9 @@ class HomeViewModelTest {
     fun initialNullSobriety_returnsNullDays() = runTest {
         val repository = FakeSobrietyRepository()
         val nutritionRepo = FakeNutritionRepository()
+        val faithRepo = FakeFaithRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
-        val viewModel = HomeViewModel(repository, nutritionRepo, clock)
+        val viewModel = HomeViewModel(repository, nutritionRepo, faithRepo, clock)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
@@ -79,8 +92,9 @@ class HomeViewModelTest {
     fun setStartDate_computesCorrectDays() = runTest {
         val repository = FakeSobrietyRepository()
         val nutritionRepo = FakeNutritionRepository()
+        val faithRepo = FakeFaithRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
-        val viewModel = HomeViewModel(repository, nutritionRepo, clock)
+        val viewModel = HomeViewModel(repository, nutritionRepo, faithRepo, clock)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
@@ -97,8 +111,9 @@ class HomeViewModelTest {
     fun resetToday_resetsToDayOne() = runTest {
         val repository = FakeSobrietyRepository()
         val nutritionRepo = FakeNutritionRepository()
+        val faithRepo = FakeFaithRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
-        val viewModel = HomeViewModel(repository, nutritionRepo, clock)
+        val viewModel = HomeViewModel(repository, nutritionRepo, faithRepo, clock)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
@@ -119,8 +134,9 @@ class HomeViewModelTest {
     fun refresh_whenDateAdvancesAfterMidnight_recomputesDays() = runTest {
         val repository = FakeSobrietyRepository()
         val nutritionRepo = FakeNutritionRepository()
+        val faithRepo = FakeFaithRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
-        val viewModel = HomeViewModel(repository, nutritionRepo, clock)
+        val viewModel = HomeViewModel(repository, nutritionRepo, faithRepo, clock)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
@@ -141,8 +157,9 @@ class HomeViewModelTest {
     fun setStartDate_futureDate_clampsToZeroDays() = runTest {
         val repository = FakeSobrietyRepository()
         val nutritionRepo = FakeNutritionRepository()
+        val faithRepo = FakeFaithRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
-        val viewModel = HomeViewModel(repository, nutritionRepo, clock)
+        val viewModel = HomeViewModel(repository, nutritionRepo, faithRepo, clock)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }

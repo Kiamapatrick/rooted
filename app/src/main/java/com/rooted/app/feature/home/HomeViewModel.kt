@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.rooted.app.core.base.UiState
+import com.rooted.app.domain.model.VerseOfTheDayText
+import com.rooted.app.domain.repository.FaithRepository
 import com.rooted.app.domain.repository.NutritionRepository
 import com.rooted.app.domain.repository.SobrietyRepository
 import com.rooted.app.domain.util.ClockProvider
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -22,23 +25,30 @@ data class HomeUiState(
     val days: Int? = null,
     val startDate: LocalDate? = null,
     val today: LocalDate = LocalDate.now(),
-    val mealsSummary: String? = null
+    val mealsSummary: String? = null,
+    val verseOfTheDay: VerseOfTheDayText? = null
 ) : UiState
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val sobrietyRepository: SobrietyRepository,
     private val nutritionRepository: NutritionRepository,
+    private val faithRepository: FaithRepository,
     private val clockProvider: ClockProvider
 ) : ViewModel() {
 
     private val currentDate = MutableStateFlow(clockProvider.today())
 
     val uiState: StateFlow<HomeUiState> = currentDate.flatMapLatest { today ->
-        combine(
-            sobrietyRepository.sobriety,
-            nutritionRepository.observeDay(today.toEpochDay())
-        ) { sobriety, nutritionDay ->
+        flow {
+            val vod = faithRepository.getVerseOfTheDayText(today)
+            emit(vod)
+        }.combine(
+            combine(
+                sobrietyRepository.sobriety,
+                nutritionRepository.observeDay(today.toEpochDay())
+            ) { sobriety, nutritionDay -> Pair(sobriety, nutritionDay) }
+        ) { vod, (sobriety, nutritionDay) ->
             val (days, start) = if (sobriety == null) {
                 Pair(null, null)
             } else {
@@ -55,7 +65,8 @@ class HomeViewModel(
                 days = days,
                 startDate = start,
                 today = today,
-                mealsSummary = mealsSummary
+                mealsSummary = mealsSummary,
+                verseOfTheDay = vod
             )
         }
     }.stateIn(
@@ -86,11 +97,12 @@ class HomeViewModel(
         fun provideFactory(
             sobrietyRepository: SobrietyRepository,
             nutritionRepository: NutritionRepository,
+            faithRepository: FaithRepository,
             clockProvider: ClockProvider
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return HomeViewModel(sobrietyRepository, nutritionRepository, clockProvider) as T
+                return HomeViewModel(sobrietyRepository, nutritionRepository, faithRepository, clockProvider) as T
             }
         }
     }

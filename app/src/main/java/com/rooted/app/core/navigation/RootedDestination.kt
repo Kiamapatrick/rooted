@@ -26,6 +26,9 @@ sealed interface RootedDestination {
             return when {
                 route == "home" -> HomeDestination
                 route == "faith" -> FaithDestination
+                route == "faith/books" -> BibleBooksDestination
+                route.startsWith("faith/chapters") -> ChapterPickerDestination
+                route.startsWith("faith/read") -> ChapterReaderDestination
                 route == "fitness" -> FitnessDestination
                 route == "nutrition" -> NutritionDestination
                 route == "journal" -> JournalDestination
@@ -52,6 +55,31 @@ object FaithDestination : RootedDestination {
     override val label = "Faith"
     override val outlinedIconRes = com.rooted.app.R.drawable.ic_menu_book_outlined
     override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
+}
+
+object BibleBooksDestination : RootedDestination {
+    override val route = "faith/books"
+    override val label = "Bible Books"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_menu_book_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
+}
+
+object ChapterPickerDestination : RootedDestination {
+    override val route = "faith/chapters/{bookId}"
+    override val label = "Chapter Picker"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_menu_book_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
+
+    fun createRoute(bookId: Long) = "faith/chapters/$bookId"
+}
+
+object ChapterReaderDestination : RootedDestination {
+    override val route = "faith/read/{bookId}/{chapter}"
+    override val label = "Bible Reader"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_menu_book_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
+
+    fun createRoute(bookId: Long, chapter: Int) = "faith/read/$bookId/$chapter"
 }
 
 object FitnessDestination : RootedDestination {
