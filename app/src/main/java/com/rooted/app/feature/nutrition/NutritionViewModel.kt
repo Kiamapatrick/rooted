@@ -88,41 +88,35 @@ class NutritionViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = NutritionUiState()
+        initialValue = NutritionUiState(today = clockProvider.today())
     )
 
     fun refresh() {
-        currentDate.value = clockProvider.today()
+        val newToday = clockProvider.today()
+        if (newToday != currentDate.value) {
+            lastProteinDeltaFlow.value = 0
+        }
+        currentDate.value = newToday
     }
 
     fun tapMeal(slot: MealSlot) {
         val todayEpochDay = currentDate.value.toEpochDay()
         viewModelScope.launch {
-            when (slot) {
-                MealSlot.BREAKFAST -> nutritionRepository.updateBreakfast(todayEpochDay, 1)
-                MealSlot.LUNCH -> nutritionRepository.updateLunch(todayEpochDay, 1)
-                MealSlot.DINNER -> nutritionRepository.updateDinner(todayEpochDay, 1)
-                MealSlot.SNACKS -> nutritionRepository.updateSnacks(todayEpochDay, 1)
-            }
+            nutritionRepository.adjustMeal(todayEpochDay, slot, 1)
         }
     }
 
     fun longPressMeal(slot: MealSlot) {
         val todayEpochDay = currentDate.value.toEpochDay()
         viewModelScope.launch {
-            when (slot) {
-                MealSlot.BREAKFAST -> nutritionRepository.updateBreakfast(todayEpochDay, -1)
-                MealSlot.LUNCH -> nutritionRepository.updateLunch(todayEpochDay, -1)
-                MealSlot.DINNER -> nutritionRepository.updateDinner(todayEpochDay, -1)
-                MealSlot.SNACKS -> nutritionRepository.updateSnacks(todayEpochDay, -1)
-            }
+            nutritionRepository.adjustMeal(todayEpochDay, slot, -1)
         }
     }
 
     fun addProtein(grams: Int) {
         val todayEpochDay = currentDate.value.toEpochDay()
         viewModelScope.launch {
-            nutritionRepository.addProtein(todayEpochDay, grams)
+            nutritionRepository.adjustProtein(todayEpochDay, grams)
             lastProteinDeltaFlow.value = grams
         }
     }
@@ -130,7 +124,7 @@ class NutritionViewModel(
     fun removeProtein(grams: Int) {
         val todayEpochDay = currentDate.value.toEpochDay()
         viewModelScope.launch {
-            nutritionRepository.removeProtein(todayEpochDay, grams)
+            nutritionRepository.adjustProtein(todayEpochDay, -grams)
             lastProteinDeltaFlow.value = 0
         }
     }
@@ -145,14 +139,14 @@ class NutritionViewModel(
     fun addWater() {
         val todayEpochDay = currentDate.value.toEpochDay()
         viewModelScope.launch {
-            nutritionRepository.addWater(todayEpochDay)
+            nutritionRepository.adjustWater(todayEpochDay, 1)
         }
     }
 
     fun removeWater() {
         val todayEpochDay = currentDate.value.toEpochDay()
         viewModelScope.launch {
-            nutritionRepository.removeWater(todayEpochDay)
+            nutritionRepository.adjustWater(todayEpochDay, -1)
         }
     }
 

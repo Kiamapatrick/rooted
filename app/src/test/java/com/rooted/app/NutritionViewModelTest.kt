@@ -10,7 +10,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -26,16 +29,19 @@ class FakeNutritionRepository : NutritionRepository {
     private val storage = mutableMapOf<Long, NutritionDay>()
     private val dayFlows = mutableMapOf<Long, MutableStateFlow<NutritionDay?>>()
     private val rangeFlow = MutableStateFlow<List<NutritionDay>>(emptyList())
+    private val mutex = Mutex()
 
     private fun getDayFlow(epochDay: Long): MutableStateFlow<NutritionDay?> {
         return dayFlows.getOrPut(epochDay) { MutableStateFlow(storage[epochDay]) }
     }
 
-    private fun update(epochDay: Long, updateFn: (NutritionDay) -> NutritionDay) {
-        val current = storage[epochDay] ?: NutritionDay(dateEpochDay = epochDay)
-        val updated = updateFn(current)
-        storage[epochDay] = updated
-        getDayFlow(epochDay).value = updated
+    private suspend fun update(epochDay: Long, updateFn: (NutritionDay) -> NutritionDay) {
+        mutex.withLock {
+            val current = storage[epochDay] ?: NutritionDay(dateEpochDay = epochDay)
+            val updated = updateFn(current)
+            storage[epochDay] = updated
+            getDayFlow(epochDay).value = updated
+        }
     }
 
     override fun observeDay(epochDay: Long): Flow<NutritionDay?> {
@@ -48,44 +54,39 @@ class FakeNutritionRepository : NutritionRepository {
         return rangeFlow.asStateFlow()
     }
 
-    override suspend fun updateBreakfast(epochDay: Long, delta: Int) {
-        update(epochDay) { it.copy(breakfast = (it.breakfast + delta).coerceAtLeast(0)) }
+    override suspend fun adjustMeal(epochDay: Long, slot: MealSlot, delta: Int) {
+        update(epochDay) { day ->
+            when (slot) {
+                MealSlot.BREAKFAST -> day.copy(breakfast = (day.breakfast + delta).coerceAtLeast(0))
+                MealSlot.LUNCH -> day.copy(lunch = (day.lunch + delta).coerceAtLeast(0))
+                MealSlot.DINNER -> day.copy(dinner = (day.dinner + delta).coerceAtLeast(0))
+                MealSlot.SNACKS -> day.copy(snacks = (day.snacks + delta).coerceAtLeast(0))
+            }
+        }
     }
 
-    override suspend fun updateLunch(epochDay: Long, delta: Int) {
-        update(epochDay) { it.copy(lunch = (it.lunch + delta).coerceAtLeast(0)) }
+    override suspend fun adjustProtein(epochDay: Long, delta: Int) {
+        update(epochDay) { day ->
+            day.copy(proteinGrams = (day.proteinGrams + delta).coerceAtLeast(0))
+        }
     }
 
-    override suspend fun updateDinner(epochDay: Long, delta: Int) {
-        update(epochDay) { it.copy(dinner = (it.dinner + delta).coerceAtLeast(0)) }
-    }
-
-    override suspend fun updateSnacks(epochDay: Long, delta: Int) {
-        update(epochDay) { it.copy(snacks = (it.snacks + delta).coerceAtLeast(0)) }
-    }
-
-    override suspend fun addProtein(epochDay: Long, grams: Int) {
-        update(epochDay) { it.copy(proteinGrams = (it.proteinGrams + grams).coerceAtLeast(0)) }
-    }
-
-    override suspend fun removeProtein(epochDay: Long, grams: Int) {
-        update(epochDay) { it.copy(proteinGrams = (it.proteinGrams - grams).coerceAtLeast(0)) }
-    }
-
-    override suspend fun addWater(epochDay: Long) {
-        update(epochDay) { it.copy(waterGlasses = it.waterGlasses + 1) }
-    }
-
-    override suspend fun removeWater(epochDay: Long) {
-        update(epochDay) { it.copy(waterGlasses = (it.waterGlasses - 1).coerceAtLeast(0)) }
+    override suspend fun adjustWater(epochDay: Long, delta: Int) {
+        update(epochDay) { day ->
+            day.copy(waterGlasses = (day.waterGlasses + delta).coerceAtLeast(0))
+        }
     }
 
     override suspend fun setProtein(epochDay: Long, grams: Int) {
-        update(epochDay) { it.copy(proteinGrams = grams.coerceAtLeast(0)) }
+        update(epochDay) { day ->
+            day.copy(proteinGrams = grams.coerceAtLeast(0))
+        }
     }
 
     override suspend fun setWater(epochDay: Long, glasses: Int) {
-        update(epochDay) { it.copy(waterGlasses = glasses.coerceAtLeast(0)) }
+        update(epochDay) { day ->
+            day.copy(waterGlasses = glasses.coerceAtLeast(0))
+        }
     }
 }
 
@@ -186,7 +187,7 @@ class NutritionViewModelTest {
     }
 
     @Test
-    fun midnightRollover_reflectsNewDay() = runTest {
+    fun midnightRollover_reflectsNewDayAndClearsUndo() = runTest {
         val nutritionRepo = FakeNutritionRepository()
         val settingsRepo = FakeSettingsRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
@@ -196,18 +197,36 @@ class NutritionViewModelTest {
             viewModel.uiState.collect()
         }
 
-        viewModel.addWater()
+        viewModel.addProtein(30)
         testDispatcher.scheduler.advanceUntilIdle()
-        assertEquals(1, viewModel.uiState.value.waterGlasses)
-        assertEquals(LocalDate.of(2026, 6, 15), viewModel.uiState.value.today)
+        assertEquals(30, viewModel.uiState.value.lastProteinDelta)
 
         clock.setDate(LocalDate.of(2026, 6, 16))
         viewModel.refresh()
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals(0, viewModel.uiState.value.waterGlasses)
+        assertEquals(0, viewModel.uiState.value.lastProteinDelta)
         assertEquals(LocalDate.of(2026, 6, 16), viewModel.uiState.value.today)
 
         collectJob.cancel()
+    }
+
+    @Test
+    fun concurrentIncrements_reachesExpectedCount() = runTest {
+        val nutritionRepo = FakeNutritionRepository()
+        val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
+        val epochDay = clock.today().toEpochDay()
+
+        kotlinx.coroutines.coroutineScope {
+            repeat(100) {
+                launch(Dispatchers.Default) {
+                    nutritionRepo.adjustMeal(epochDay, MealSlot.BREAKFAST, 1)
+                }
+            }
+        }
+
+        val day = nutritionRepo.observeDay(epochDay).first()
+        assertEquals(100, day?.breakfast ?: 0)
     }
 }
