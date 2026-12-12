@@ -22,14 +22,14 @@ import com.rooted.app.core.design.ScreenHeader
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onAppearanceClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = RootedSpacing.screenHorizontal)
-            .padding(bottom = 96.dp)
     ) {
         ScreenHeader(
             overline = "SETTINGS",
@@ -55,7 +55,7 @@ fun SettingsScreen(
             title = "Appearance",
             supporting = "Dark mode, light mode, and theme preferences",
             showChevron = true,
-            onClick = {}
+            onClick = onAppearanceClick
         )
         ContentRow(
             title = "Privacy & Data",

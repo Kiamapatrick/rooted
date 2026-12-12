@@ -33,7 +33,6 @@ fun JournalScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = RootedSpacing.screenHorizontal)
-            .padding(bottom = 96.dp)
     ) {
         ScreenHeader(
             overline = "JOURNAL",
@@ -88,6 +87,7 @@ fun JournalScreen(
             ),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(modifier = Modifier.height(32.dp))
     }
 }
 

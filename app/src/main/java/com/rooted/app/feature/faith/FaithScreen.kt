@@ -33,7 +33,6 @@ fun FaithScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = RootedSpacing.screenHorizontal)
-            .padding(bottom = 96.dp)
     ) {
         ScreenHeader(
             overline = "FAITH",
@@ -88,6 +87,7 @@ fun FaithScreen(
             ),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(modifier = Modifier.height(32.dp))
     }
 }
 

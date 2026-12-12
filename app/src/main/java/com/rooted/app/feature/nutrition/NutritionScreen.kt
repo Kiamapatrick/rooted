@@ -33,7 +33,6 @@ fun NutritionScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = RootedSpacing.screenHorizontal)
-            .padding(bottom = 96.dp)
     ) {
         ScreenHeader(
             overline = "NUTRITION",
@@ -87,6 +86,7 @@ fun NutritionScreen(
             ),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(modifier = Modifier.height(32.dp))
     }
 }
 
