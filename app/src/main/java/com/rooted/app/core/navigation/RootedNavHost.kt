@@ -128,8 +128,13 @@ fun RootedNavHost(
                 onNavigateToFitness = { FitnessDestination.navigate(navController) },
                 onNavigateToNutrition = { NutritionDestination.navigate(navController) },
                 onNavigateToJournal = { JournalDestination.navigate(navController) },
-                onNavigateToReader = { bookId, chapter ->
-                    navController.navigate(ChapterReaderDestination.createRoute(bookId, chapter))
+                onNavigateToReadings = { date ->
+                    navController.navigate(DailyReadingsDestination.createRoute(date))
+                },
+                onNavigateToReader = { bookId, chapter, startVerse, endVerse ->
+                    navController.navigate(
+                        ChapterReaderDestination.createRoute(bookId, chapter, startVerse, endVerse)
+                    )
                 }
             )
         }

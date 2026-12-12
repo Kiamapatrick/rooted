@@ -16,8 +16,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,9 +51,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -59,12 +64,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rooted.app.R
 import com.rooted.app.core.design.ContentRow
 import com.rooted.app.core.design.Hairline
+import com.rooted.app.core.design.LiterataFontFamily
 import com.rooted.app.core.design.RootedMotion
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.core.design.ScreenHeader
 import com.rooted.app.core.design.rememberReducedMotion
 import com.rooted.app.core.design.rootedEnter
+import com.rooted.app.domain.model.DayReadings
+import com.rooted.app.domain.model.Reading
+import com.rooted.app.domain.model.ReadingKind
+import com.rooted.app.domain.model.ReadingSegment
+import com.rooted.app.domain.model.VerseOfTheDayText
+import com.rooted.app.feature.faith.displayLabel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -100,7 +112,8 @@ fun HomeScreen(
     onNavigateToFitness: () -> Unit,
     onNavigateToNutrition: () -> Unit,
     onNavigateToJournal: () -> Unit,
-    onNavigateToReader: (Long, Int) -> Unit
+    onNavigateToReadings: (LocalDate) -> Unit = {},
+    onNavigateToReader: (Long, Int, Int, Int) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     OnResumeEffect {
@@ -121,6 +134,7 @@ fun HomeScreen(
         onNavigateToFitness = onNavigateToFitness,
         onNavigateToNutrition = onNavigateToNutrition,
         onNavigateToJournal = onNavigateToJournal,
+        onNavigateToReadings = onNavigateToReadings,
         onNavigateToReader = onNavigateToReader
     )
 
@@ -153,7 +167,8 @@ fun HomeScreenContent(
     onNavigateToFitness: () -> Unit,
     onNavigateToNutrition: () -> Unit,
     onNavigateToJournal: () -> Unit,
-    onNavigateToReader: (Long, Int) -> Unit
+    onNavigateToReadings: (LocalDate) -> Unit,
+    onNavigateToReader: (Long, Int, Int, Int) -> Unit
 ) {
     val reducedMotion = rememberReducedMotion()
 
@@ -210,67 +225,13 @@ fun HomeScreenContent(
             }
         )
 
-        // Hero block with short gold hairline
-        Column(
-            modifier = Modifier
-                .clickable(enabled = uiState.verseOfTheDay != null) {
-                    uiState.verseOfTheDay?.let { vod ->
-                        onNavigateToReader(vod.bookId, vod.chapter)
-                    }
-                }
-                .rootedEnter(1, isFirstOpen)
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(40.dp)
-                    .height(2.dp)
-                    .background(RootedTheme.colors.accent)
-            )
-            Spacer(modifier = Modifier.height(RootedSpacing.lg))
-            val vod = uiState.verseOfTheDay
-            if (vod != null) {
-                Text(
-                    text = vod.text,
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontStyle = FontStyle.Italic
-                    ),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(RootedSpacing.sm))
-                val refStr = "${vod.bookName} ${vod.chapter}:${vod.verseStart}${if (vod.verseStart != vod.verseEnd) "-${vod.verseEnd}" else ""} - World English Bible"
-                Text(
-                    text = refStr,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                Text(
-                    text = "Today's verse will appear here.",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontStyle = FontStyle.Italic
-                    ),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(RootedSpacing.sm))
-                Text(
-                    text = "Daily reading",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
-        Hairline()
-        Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
-
-        // Counter block or empty state
+        // 1. Day counter block (moved to the top)
         val days = uiState.days
         val startDate = uiState.startDate
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .rootedEnter(2, isFirstOpen),
+                .rootedEnter(1, isFirstOpen),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (days != null && startDate != null) {
@@ -298,12 +259,36 @@ fun HomeScreenContent(
 
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
 
-        // Today section label
+        // 2. Today's readings block
+        TodaysReadingsBlock(
+            dayReadings = uiState.dayReadings,
+            onClick = { onNavigateToReadings(today) },
+            modifier = Modifier.rootedEnter(2, isFirstOpen)
+        )
+
+        Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
+        Hairline()
+        Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
+
+        // 3. Compact verse of the day
+        CompactVerseOfTheDayBlock(
+            vod = uiState.verseOfTheDay,
+            onClick = { verse ->
+                onNavigateToReader(verse.bookId, verse.chapter, verse.verseStart, verse.verseEnd)
+            },
+            modifier = Modifier.rootedEnter(3, isFirstOpen)
+        )
+
+        Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
+        Hairline()
+        Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
+
+        // 4. Today rows
         Text(
             text = "TODAY",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.rootedEnter(3, isFirstOpen)
+            modifier = Modifier.rootedEnter(4, isFirstOpen)
         )
         Spacer(modifier = Modifier.height(RootedSpacing.sm))
 
@@ -312,7 +297,7 @@ fun HomeScreenContent(
             supporting = "Daily readings, Rosary, and prayers",
             onClick = onNavigateToFaith,
             showChevron = true,
-            modifier = Modifier.rootedEnter(4, isFirstOpen)
+            modifier = Modifier.rootedEnter(5, isFirstOpen)
         )
         ContentRow(
             title = "Movement",
@@ -336,6 +321,150 @@ fun HomeScreenContent(
             showChevron = true,
             modifier = Modifier.rootedEnter(5, isFirstOpen)
         )
+
+        Spacer(modifier = Modifier.height(RootedSpacing.xl))
+    }
+}
+
+@Composable
+private fun TodaysReadingsBlock(
+    dayReadings: DayReadings?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
+            .clickable(
+                onClickLabel = "Open today's readings",
+                onClick = onClick
+            )
+            .semantics(mergeDescendants = true) {}
+    ) {
+        Text(
+            text = "TODAY'S READINGS",
+            style = RootedTheme.type.label,
+            color = RootedTheme.colors.accentText
+        )
+        Spacer(modifier = Modifier.height(RootedSpacing.sm))
+
+        if (dayReadings != null && dayReadings.readings.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(RootedSpacing.xs)
+                ) {
+                    Text(
+                        text = dayReadings.title,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(RootedSpacing.xs))
+                    dayReadings.readings.forEach { reading ->
+                        Text(
+                            text = "${reading.kind.displayLabel()} - ${reading.displayReference}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(RootedSpacing.sm))
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Readings for today are not in the app yet.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(RootedSpacing.sm))
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactVerseOfTheDayBlock(
+    vod: VerseOfTheDayText?,
+    onClick: (VerseOfTheDayText) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (vod != null) {
+                    Modifier.clickable(
+                        onClickLabel = "Read ${vod.bookName} ${vod.chapter}:${vod.verseStart} in Bible reader",
+                        onClick = { onClick(vod) }
+                    )
+                } else {
+                    Modifier
+                }
+            )
+    ) {
+        if (vod != null) {
+            Text(
+                text = vod.text,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = LiterataFontFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontStyle = FontStyle.Italic,
+                    lineHeight = 30.sp
+                ),
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(RootedSpacing.sm))
+            val refStr = "${vod.bookName} ${vod.chapter}:${vod.verseStart}${if (vod.verseStart != vod.verseEnd) "-${vod.verseEnd}" else ""} - World English Bible"
+            Text(
+                text = refStr,
+                style = RootedTheme.type.scriptureReference,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            Text(
+                text = "Today's verse will appear here.",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = LiterataFontFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontStyle = FontStyle.Italic,
+                    lineHeight = 30.sp
+                ),
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(RootedSpacing.sm))
+            Text(
+                text = "Daily scripture",
+                style = RootedTheme.type.scriptureReference,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 
@@ -548,4 +677,74 @@ fun BeginAgainDialog(
             }
         }
     )
+}
+
+private fun previewHomeUiState(): HomeUiState {
+    val today = LocalDate.of(2026, 12, 12)
+    return HomeUiState(
+        days = 42,
+        startDate = today.minusDays(41),
+        today = today,
+        mealsSummary = "2 meals logged",
+        dayReadings = DayReadings(
+            date = today,
+            title = "Feast of Our Lady of Guadalupe",
+            season = "ADVENT",
+            readings = listOf(
+                Reading(ReadingKind.FIRST_READING, "Zechariah 2:14-17", emptyList(), false),
+                Reading(ReadingKind.PSALM, "Judith 13:18bcde, 19", listOf(ReadingSegment("JDT", 13, 18, 13, 19)), true),
+                Reading(ReadingKind.GOSPEL, "Luke 1:26-38", listOf(ReadingSegment("LUK", 1, 26, 1, 38)), true)
+            ),
+            hasAlternates = false
+        ),
+        verseOfTheDay = VerseOfTheDayText(
+            bookName = "Psalms",
+            bookCode = "PSA",
+            chapter = 23,
+            verseStart = 1,
+            verseEnd = 3,
+            text = "Yahweh is my shepherd; I shall lack nothing. He makes me lie down in green pastures. He leads me beside still waters.",
+            bookId = 19L
+        )
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenLightPreview() {
+    RootedTheme(darkTheme = false) {
+        HomeScreenContent(
+            uiState = previewHomeUiState(),
+            today = LocalDate.of(2026, 12, 12),
+            onSettingsClick = {},
+            onCounterClick = {},
+            onBeginAgainClick = {},
+            onNavigateToFaith = {},
+            onNavigateToFitness = {},
+            onNavigateToNutrition = {},
+            onNavigateToJournal = {},
+            onNavigateToReadings = {},
+            onNavigateToReader = { _, _, _, _ -> }
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenDarkPreview() {
+    RootedTheme(darkTheme = true) {
+        HomeScreenContent(
+            uiState = previewHomeUiState(),
+            today = LocalDate.of(2026, 12, 12),
+            onSettingsClick = {},
+            onCounterClick = {},
+            onBeginAgainClick = {},
+            onNavigateToFaith = {},
+            onNavigateToFitness = {},
+            onNavigateToNutrition = {},
+            onNavigateToJournal = {},
+            onNavigateToReadings = {},
+            onNavigateToReader = { _, _, _, _ -> }
+        )
+    }
 }

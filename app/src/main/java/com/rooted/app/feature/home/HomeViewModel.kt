@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.rooted.app.core.base.UiState
+import com.rooted.app.domain.model.DayReadings
 import com.rooted.app.domain.model.VerseOfTheDayText
 import com.rooted.app.domain.repository.FaithRepository
 import com.rooted.app.domain.repository.NutritionRepository
@@ -26,7 +27,8 @@ data class HomeUiState(
     val startDate: LocalDate? = null,
     val today: LocalDate = LocalDate.now(),
     val mealsSummary: String? = null,
-    val verseOfTheDay: VerseOfTheDayText? = null
+    val verseOfTheDay: VerseOfTheDayText? = null,
+    val dayReadings: DayReadings? = null
 ) : UiState
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,13 +44,14 @@ class HomeViewModel(
     val uiState: StateFlow<HomeUiState> = currentDate.flatMapLatest { today ->
         flow {
             val vod = faithRepository.getVerseOfTheDayText(today)
-            emit(vod)
+            val readings = faithRepository.readingsFor(today)
+            emit(Pair(vod, readings))
         }.combine(
             combine(
                 sobrietyRepository.sobriety,
                 nutritionRepository.observeDay(today.toEpochDay())
             ) { sobriety, nutritionDay -> Pair(sobriety, nutritionDay) }
-        ) { vod, (sobriety, nutritionDay) ->
+        ) { (vod, readings), (sobriety, nutritionDay) ->
             val (days, start) = if (sobriety == null) {
                 Pair(null, null)
             } else {
@@ -66,7 +69,8 @@ class HomeViewModel(
                 startDate = start,
                 today = today,
                 mealsSummary = mealsSummary,
-                verseOfTheDay = vod
+                verseOfTheDay = vod,
+                dayReadings = readings
             )
         }
     }.stateIn(

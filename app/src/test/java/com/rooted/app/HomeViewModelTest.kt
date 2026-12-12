@@ -6,6 +6,8 @@ import com.rooted.app.domain.model.DayReadings
 import com.rooted.app.domain.model.FirstChapterInfo
 import com.rooted.app.domain.model.PassageVerse
 import com.rooted.app.domain.model.Reading
+import com.rooted.app.domain.model.ReadingKind
+import com.rooted.app.domain.model.ReadingSegment
 import com.rooted.app.domain.model.ReadingsDateRange
 import com.rooted.app.domain.model.Sobriety
 import com.rooted.app.domain.model.VerseOfTheDayText
@@ -235,6 +237,42 @@ class HomeViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals(0, viewModel.uiState.value.days)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun uiState_populatesDayReadingsAndVerseOfTheDay() = runTest {
+        val repository = FakeSobrietyRepository()
+        val nutritionRepo = FakeNutritionRepository()
+        val faithRepo = FakeFaithRepository()
+        val date = LocalDate.of(2026, 12, 12)
+        faithRepo.setReadings(
+            DayReadings(
+                date = date,
+                title = "Feast of Our Lady of Guadalupe",
+                season = "ADVENT",
+                readings = listOf(
+                    Reading(
+                        kind = ReadingKind.GOSPEL,
+                        displayReference = "Luke 1:26-38",
+                        segments = listOf(ReadingSegment("LUK", 1, 26, 1, 38)),
+                        resolved = true
+                    )
+                ),
+                hasAlternates = false
+            )
+        )
+        faithRepo.verseOfTheDay = VerseOfTheDayText("Psalms", "PSA", 23, 1, 1, "Yahweh is my shepherd.", 19L)
+        val clock = FakeClockProvider(date)
+        val viewModel = HomeViewModel(repository, nutritionRepo, faithRepo, clock)
+        val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect()
+        }
+
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("Feast of Our Lady of Guadalupe", viewModel.uiState.value.dayReadings?.title)
+        assertEquals("Psalms", viewModel.uiState.value.verseOfTheDay?.bookName)
         collectJob.cancel()
     }
 }
