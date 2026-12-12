@@ -11,13 +11,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
-import com.rooted.app.core.navigation.RootedTopBar
 
 @Composable
 fun JournalScreen(
-    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    modifier: Modifier = Modifier,
     onBack: () -> Unit
 ) {
     val spacing = RootedSpacing
@@ -87,6 +87,7 @@ fun JournalScreen(
     }
 }
 
+@Preview(showBackground = true)
 @Composable
 fun JournalScreenPreview() {
     RootedTheme {

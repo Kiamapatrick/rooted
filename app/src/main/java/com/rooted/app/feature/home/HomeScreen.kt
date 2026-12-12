@@ -7,19 +7,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
-import com.rooted.app.core.navigation.RootedTopBar
 
 @Composable
 fun HomeScreen(
-    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    modifier: Modifier = Modifier,
     onSettingsClick: () -> Unit,
     onNavigateToFaith: () -> Unit,
     onNavigateToFitness: () -> Unit,
@@ -115,6 +114,7 @@ fun HomeScreen(
     }
 }
 
+@Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
     RootedTheme {

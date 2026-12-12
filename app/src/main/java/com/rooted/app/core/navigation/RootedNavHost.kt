@@ -21,42 +21,46 @@ fun RootedNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
-    NavHost(navController = navController, startDestination = "home", modifier = modifier.fillMaxSize()) {
-        composable(route = "home") {
+    NavHost(
+        navController = navController,
+        startDestination = HomeDestination.route,
+        modifier = modifier.fillMaxSize()
+    ) {
+        composable(route = HomeDestination.route) {
             HomeScreen(
                 modifier = Modifier.fillMaxSize(),
-                onSettingsClick = { navController.navigate("settings") },
+                onSettingsClick = { SettingsDestination.navigate(navController) },
                 onNavigateToFaith = { FaithDestination.navigate(navController) },
                 onNavigateToFitness = { FitnessDestination.navigate(navController) },
                 onNavigateToNutrition = { NutritionDestination.navigate(navController) },
                 onNavigateToJournal = { JournalDestination.navigate(navController) }
             )
         }
-        composable("faith") {
+        composable(FaithDestination.route) {
             FaithScreen(
                 modifier = Modifier.fillMaxSize(),
                 onBack = { navController.popBackStack() }
             )
         }
-        composable("fitness") {
+        composable(FitnessDestination.route) {
             FitnessScreen(
                 modifier = Modifier.fillMaxSize(),
                 onBack = { navController.popBackStack() }
             )
         }
-        composable("nutrition") {
+        composable(NutritionDestination.route) {
             NutritionScreen(
                 modifier = Modifier.fillMaxSize(),
                 onBack = { navController.popBackStack() }
             )
         }
-        composable("journal") {
+        composable(JournalDestination.route) {
             JournalScreen(
                 modifier = Modifier.fillMaxSize(),
                 onBack = { navController.popBackStack() }
             )
         }
-        composable("settings") {
+        composable(SettingsDestination.route) {
             SettingsScreen(
                 modifier = Modifier.fillMaxSize(),
                 onBack = { navController.popBackStack() }
