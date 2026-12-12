@@ -26,6 +26,7 @@ import com.rooted.app.core.design.rememberReducedMotion
 import com.rooted.app.feature.faith.FaithScreen
 import com.rooted.app.feature.fitness.FitnessScreen
 import com.rooted.app.feature.home.HomeScreen
+import com.rooted.app.feature.home.HomeViewModel
 import com.rooted.app.feature.journal.JournalScreen
 import com.rooted.app.feature.nutrition.NutritionScreen
 import com.rooted.app.feature.settings.AppearanceScreen
@@ -74,7 +75,16 @@ fun RootedNavHost(
         }
     ) {
         composable(route = HomeDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val homeViewModel: HomeViewModel = viewModel(
+                factory = HomeViewModel.provideFactory(
+                    app.container.sobrietyRepository,
+                    app.container.clockProvider
+                )
+            )
             HomeScreen(
+                viewModel = homeViewModel,
                 modifier = Modifier.fillMaxSize(),
                 onSettingsClick = { SettingsDestination.navigate(navController) },
                 onNavigateToFaith = { FaithDestination.navigate(navController) },
