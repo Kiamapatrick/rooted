@@ -73,7 +73,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         AppLockState()
     }
 
+    @Volatile
     private var currentAppLockEnabled: Boolean = false
+    @Volatile
     private var currentTimeout: LockTimeout = LockTimeout.Immediate
 
     init {

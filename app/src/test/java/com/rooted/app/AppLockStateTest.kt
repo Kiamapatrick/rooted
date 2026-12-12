@@ -37,6 +37,42 @@ class AppLockStateTest {
     }
 
     @Test
+    fun foregroundEvent_whileLoading_doesNotChangeState() {
+        val clock = FakeClock(Instant.ofEpochMilli(1000L))
+        val state = AppLockState(clock)
+        assertEquals(LockState.Loading, state.lockState.value)
+
+        state.onEnterForeground(true, LockTimeout.Immediate)
+        assertEquals(LockState.Loading, state.lockState.value)
+    }
+
+    @Test
+    fun foregroundEvent_beforeSettingsLoad_thenInitTrue_isLocked() {
+        val clock = FakeClock(Instant.ofEpochMilli(1000L))
+        val state = AppLockState(clock)
+        assertEquals(LockState.Loading, state.lockState.value)
+
+        state.onEnterForeground(true, LockTimeout.Immediate)
+        assertEquals(LockState.Loading, state.lockState.value)
+
+        state.initSettings(true)
+        assertEquals(LockState.Locked, state.lockState.value)
+    }
+
+    @Test
+    fun foregroundEvent_beforeSettingsLoad_thenInitFalse_isUnlocked() {
+        val clock = FakeClock(Instant.ofEpochMilli(1000L))
+        val state = AppLockState(clock)
+        assertEquals(LockState.Loading, state.lockState.value)
+
+        state.onEnterForeground(true, LockTimeout.Immediate)
+        assertEquals(LockState.Loading, state.lockState.value)
+
+        state.initSettings(false)
+        assertEquals(LockState.Unlocked, state.lockState.value)
+    }
+
+    @Test
     fun timeouts_behavior() {
         val clock = FakeClock(Instant.ofEpochMilli(1000L))
         val state = AppLockState(clock)

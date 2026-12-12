@@ -136,6 +136,22 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        val app = applicationContext as RootedApplication
+        if (app.container.appLockState.lockState.value is LockState.Locked && !app.container.appLockState.authInProgress) {
+            showBiometricPrompt(
+                activity = this,
+                onSuccess = {
+                    app.container.appLockState.unlock()
+                },
+                onError = {
+                    app.container.appLockState.authInProgress = false
+                }
+            )
+        }
+    }
+
     fun promptBiometricForEnabling(onSuccess: () -> Unit, onError: () -> Unit) {
         val biometricManager = BiometricManager.from(this)
         val canAuth = biometricManager.canAuthenticate(

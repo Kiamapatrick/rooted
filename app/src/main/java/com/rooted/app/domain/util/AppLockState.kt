@@ -46,6 +46,7 @@ class AppLockState(
     }
 
     fun onEnterBackground(appLockEnabled: Boolean) {
+        if (_lockState.value is LockState.Loading) return
         if (authInProgress) return
         if (appLockEnabled) {
             backgroundTimeMillis = clock.millis()
@@ -53,14 +54,10 @@ class AppLockState(
     }
 
     fun onEnterForeground(appLockEnabled: Boolean, timeout: LockTimeout) {
+        if (_lockState.value is LockState.Loading) return
         if (authInProgress) return
         if (!appLockEnabled) {
             _lockState.value = LockState.Unlocked
-            return
-        }
-
-        if (_lockState.value is LockState.Loading) {
-            _lockState.value = LockState.Locked
             return
         }
 
