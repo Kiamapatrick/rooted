@@ -16,9 +16,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.rooted.app.RootedApplication
 import com.rooted.app.core.design.RootedMotion
 import com.rooted.app.core.design.RootedTheme
@@ -27,6 +29,9 @@ import com.rooted.app.feature.faith.FaithScreen
 import com.rooted.app.feature.fitness.FitnessScreen
 import com.rooted.app.feature.home.HomeScreen
 import com.rooted.app.feature.home.HomeViewModel
+import com.rooted.app.feature.journal.JournalEditorScreen
+import com.rooted.app.feature.journal.JournalEditorViewModel
+import com.rooted.app.feature.journal.JournalListViewModel
 import com.rooted.app.feature.journal.JournalScreen
 import com.rooted.app.feature.nutrition.NutritionScreen
 import com.rooted.app.feature.nutrition.NutritionViewModel
@@ -52,7 +57,8 @@ fun RootedNavHost(
         startDestination = HomeDestination.route,
         modifier = modifier.fillMaxSize(),
         enterTransition = {
-            if (targetState.destination.route == SettingsDestination.route ||
+            if (targetState.destination.route?.startsWith("journal/edit") == true ||
+                targetState.destination.route == SettingsDestination.route ||
                 targetState.destination.route == AppearanceDestination.route ||
                 targetState.destination.route == NutritionGoalsDestination.route
             ) {
@@ -70,7 +76,8 @@ fun RootedNavHost(
             fadeIn(animationSpec = tween(dur, easing = easing))
         },
         popExitTransition = {
-            if (initialState.destination.route == SettingsDestination.route ||
+            if (initialState.destination.route?.startsWith("journal/edit") == true ||
+                initialState.destination.route == SettingsDestination.route ||
                 initialState.destination.route == AppearanceDestination.route ||
                 initialState.destination.route == NutritionGoalsDestination.route
             ) {
@@ -128,7 +135,32 @@ fun RootedNavHost(
             )
         }
         composable(JournalDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val viewModel: JournalListViewModel = viewModel(
+                factory = JournalListViewModel.provideFactory(app.container.journalRepository)
+            )
             JournalScreen(
+                viewModel = viewModel,
+                onWriteClick = { navController.navigate(JournalEditDestination.createRoute()) },
+                onEntryClick = { id -> navController.navigate(JournalEditDestination.createRoute(id)) },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(
+            route = "journal/edit?entryId={entryId}",
+            arguments = listOf(navArgument("entryId") { type = NavType.LongType; defaultValue = -1L })
+        ) { backStackEntry ->
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val entryIdArg = backStackEntry.arguments?.getLong("entryId") ?: -1L
+            val entryId = if (entryIdArg > 0L) entryIdArg else null
+            val viewModel: JournalEditorViewModel = viewModel(
+                factory = JournalEditorViewModel.provideFactory(entryId, app.container.journalRepository, app.container.clockProvider)
+            )
+            JournalEditorScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
                 modifier = Modifier.fillMaxSize()
             )
         }

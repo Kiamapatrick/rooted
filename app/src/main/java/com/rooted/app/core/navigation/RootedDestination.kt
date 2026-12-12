@@ -23,15 +23,16 @@ sealed interface RootedDestination {
         val withSettings = listOf(HomeDestination, FaithDestination, FitnessDestination, NutritionDestination, JournalDestination, SettingsDestination)
 
         fun fromRoute(route: String): RootedDestination? {
-            return when (route) {
-                "home" -> HomeDestination
-                "faith" -> FaithDestination
-                "fitness" -> FitnessDestination
-                "nutrition" -> NutritionDestination
-                "journal" -> JournalDestination
-                "settings" -> SettingsDestination
-                "appearance" -> AppearanceDestination
-                "nutrition_goals" -> NutritionGoalsDestination
+            return when {
+                route == "home" -> HomeDestination
+                route == "faith" -> FaithDestination
+                route == "fitness" -> FitnessDestination
+                route == "nutrition" -> NutritionDestination
+                route == "journal" -> JournalDestination
+                route.startsWith("journal/edit") -> JournalEditDestination
+                route == "settings" -> SettingsDestination
+                route == "appearance" -> AppearanceDestination
+                route == "nutrition_goals" -> NutritionGoalsDestination
                 else -> null
             }
         }
@@ -71,6 +72,17 @@ object JournalDestination : RootedDestination {
     override val label = "Journal"
     override val outlinedIconRes = com.rooted.app.R.drawable.ic_edit_note_outlined
     override val filledIconRes = com.rooted.app.R.drawable.ic_edit_note_filled
+}
+
+object JournalEditDestination : RootedDestination {
+    override val route = "journal/edit?entryId={entryId}"
+    override val label = "Journal Editor"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_edit_note_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_edit_note_filled
+
+    fun createRoute(entryId: Long? = null): String {
+        return if (entryId != null) "journal/edit?entryId=$entryId" else "journal/edit?entryId=-1"
+    }
 }
 
 object SettingsDestination : RootedDestination {
