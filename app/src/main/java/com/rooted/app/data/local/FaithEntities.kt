@@ -85,5 +85,6 @@ data class ReadingSegmentEntity(
     val chapter: Int,
     val verseStart: Int,
     val chapterEnd: Int,
-    val verseEnd: Int
+    val verseEnd: Int,
+    val wholePsalm: Boolean = false
 )

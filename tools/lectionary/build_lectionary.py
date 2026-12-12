@@ -7,6 +7,7 @@ import math
 import sqlite3
 import hashlib
 import requests
+import csv
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from bs4 import BeautifulSoup
 
@@ -14,6 +15,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(SCRIPT_DIR, "cache")
 ASSETS_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "../../app/src/main/assets/databases"))
 DB_PATH = os.path.join(ASSETS_DIR, "faith_content.db")
+VERSIFICATION_MAP_PATH = os.path.join(SCRIPT_DIR, "versification_map.csv")
 
 BOOK_MAP = {
     "GENESIS": "GEN", "GEN": "GEN",
@@ -91,6 +93,42 @@ BOOK_MAP = {
     "REVELATION": "REV", "REV": "REV"
 }
 
+# Versification mapping: (lec_book, lec_ch, lec_v1, lec_v2) -> (web_book, web_ch, web_v1, web_v2, whole_psalm_flag)
+VERSIFICATION_MAP = {}
+
+def load_versification_map():
+    global VERSIFICATION_MAP
+    if not os.path.exists(VERSIFICATION_MAP_PATH):
+        print(f"Warning: Versification map not found at {VERSIFICATION_MAP_PATH}", flush=True)
+        return
+    with open(VERSIFICATION_MAP_PATH, 'r', encoding='utf-8') as f:
+        lines = [line.strip() for line in f if line.strip() and not line.strip().startswith('#')]
+    reader = csv.DictReader(lines, fieldnames=[
+        'lectionary_book', 'lectionary_chapter', 'lectionary_verse_start', 'lectionary_verse_end',
+        'web_book', 'web_chapter', 'web_verse_start', 'web_verse_end', 'notes', 'web_first_words'
+    ])
+    for row in reader:
+        if not row.get('lectionary_book'):
+            continue
+        try:
+            key = (
+                row['lectionary_book'].strip().upper(),
+                int(row['lectionary_chapter']),
+                int(row['lectionary_verse_start']),
+                int(row['lectionary_verse_end'])
+            )
+            val = (
+                row['web_book'].strip().upper(),
+                int(row['web_chapter']),
+                int(row['web_verse_start']),
+                int(row['web_verse_end']),
+                'whole_psalm' in row.get('notes', '').lower()
+            )
+            VERSIFICATION_MAP[key] = val
+        except Exception as e:
+            print(f"Warning: Failed to parse versification map row: {row} - {e}", flush=True)
+    print(f"Loaded {len(VERSIFICATION_MAP)} versification mappings", flush=True)
+
 def count_leading_zero_bits(hex_str):
     count = 0
     for char in hex_str:
@@ -165,6 +203,20 @@ def clean_verse_num(v_str):
     v_str = re.sub(r'[a-zA-Z]', '', v_str).strip()
     return int(v_str) if v_str.isdigit() else 0
 
+def apply_versification_map(book_code, chapter, verse_start, verse_end):
+    """Apply versification mapping if exists. Returns (new_book, new_ch1, new_v1, new_ch2, new_v2, whole_psalm)."""
+    key = (book_code.upper(), chapter, verse_start, verse_end)
+    if key in VERSIFICATION_MAP:
+        mapped = VERSIFICATION_MAP[key]
+        # mapped = (web_book, web_chapter, web_verse_start, web_verse_end, whole_psalm)
+        return (mapped[0], mapped[1], mapped[2], mapped[1], mapped[3], mapped[4])
+    # Also try with just chapter and verse_start for broader matches
+    key2 = (book_code.upper(), chapter, verse_start, verse_start)
+    if key2 in VERSIFICATION_MAP:
+        mapped = VERSIFICATION_MAP[key2]
+        return (mapped[0], mapped[1], mapped[2], mapped[1], mapped[3], mapped[4])
+    return (book_code, chapter, verse_start, chapter, verse_end, False)
+
 def parse_reference(raw_ref):
     raw_ref = re.sub(r'\s+', ' ', raw_ref.replace('\xa0', ' ')).strip()
     norm_ref = raw_ref.replace('—', '-').replace('–', '-').strip()
@@ -196,9 +248,16 @@ def parse_reference(raw_ref):
     if not rest:
         return []
 
+    # Handle "Esther C" (Addition C) -> map to EST chapter 4 (where Addition C is merged in ESG)
+    forced_chapter = None
+    if book_code == "EST" and rest.upper().startswith("C"):
+        rest = rest[1:].strip()
+        # Force chapter to 4 for Addition C references (ESG merges Addition C into ch4)
+        forced_chapter = 4
+
     semicolon_parts = rest.split(';')
     segments = []
-    current_chapter = None
+    current_chapter = forced_chapter
 
     for part in semicolon_parts:
         part = part.strip().rstrip('.')
@@ -224,9 +283,13 @@ def parse_reference(raw_ref):
         if ':' in part:
             ch_str, verses_str = part.split(':', 1)
             ch_str = ch_str.strip()
-            if not ch_str.isdigit():
+            if ch_str == "":
+                # Chapter already known from context (e.g., Esther C:12 -> chapter 4)
+                verses_str = verses_str
+            elif not ch_str.isdigit():
                 return []
-            current_chapter = int(ch_str)
+            else:
+                current_chapter = int(ch_str)
         else:
             verses_str = part
 
@@ -364,9 +427,92 @@ def fetch_and_cache_date(d_obj):
     time.sleep(1.0)
     return False, mmddyy
 
+def is_cached(d_obj):
+    mmddyy = d_obj.strftime("%m%d%y")
+    cache_file = os.path.join(CACHE_DIR, f"{mmddyy}.html")
+    return os.path.exists(cache_file)
+
+def validate_segment(cursor, db_books, verse_set, seg):
+    """Validate a segment against the database. Returns (ok, mapped_seg, whole_psalm, error_detail)."""
+    b_code = seg['bookCode']
+    ch1 = seg['chapter']
+    v1 = seg['verseStart']
+    ch2 = seg['chapterEnd']
+    v2 = seg['verseEnd']
+
+    # Apply versification mapping
+    mapped_book, mapped_ch1, mapped_v1, mapped_ch2, mapped_v2, whole_psalm = apply_versification_map(
+        b_code, ch1, v1, v2
+    )
+
+    # For cross-chapter segments, we need to handle mapping differently
+    if ch1 != ch2:
+        # Check if there's a mapping for the start
+        key_start = (b_code.upper(), ch1, v1, v1)
+        key_end = (b_code.upper(), ch2, v2, v2)
+        if key_start in VERSIFICATION_MAP and key_end in VERSIFICATION_MAP:
+            m_start = VERSIFICATION_MAP[key_start]
+            m_end = VERSIFICATION_MAP[key_end]
+            mapped_book = m_start[0]
+            mapped_ch1 = m_start[1]
+            mapped_v1 = m_start[2]
+            mapped_ch2 = m_end[1]
+            mapped_v2 = m_end[3]
+            whole_psalm = m_start[4] or m_end[4]
+        else:
+            # No mapping for cross-chapter, try direct validation
+            mapped_book = b_code
+            mapped_ch1 = ch1
+            mapped_v1 = v1
+            mapped_ch2 = ch2
+            mapped_v2 = v2
+            whole_psalm = False
+
+    if mapped_book not in db_books:
+        return False, None, False, f"{b_code} not in database"
+
+    b_id = db_books[mapped_book]
+
+    if mapped_ch1 == mapped_ch2:
+        found = [v for v in range(mapped_v1, mapped_v2 + 1) if (b_id, mapped_ch1, v) in verse_set]
+        missing = [v for v in range(mapped_v1, mapped_v2 + 1) if (b_id, mapped_ch1, v) not in verse_set]
+        if not found:
+            return False, None, False, f"{mapped_book} {mapped_ch1}:{mapped_v1}-{mapped_v2} (none found in WEB)"
+        if missing and not whole_psalm:
+            missing_str = ",".join(str(v) for v in missing[:8]) + ("..." if len(missing) > 8 else "")
+            return True, {
+                'bookCode': mapped_book,
+                'chapter': mapped_ch1,
+                'verseStart': mapped_v1,
+                'chapterEnd': mapped_ch2,
+                'verseEnd': mapped_v2,
+                'wholePsalm': whole_psalm
+            }, whole_psalm, f"{mapped_book} {mapped_ch1}: missing v.{missing_str}"
+    else:
+        cursor.execute(
+            "SELECT COUNT(*) FROM verses WHERE bookId = ? AND ((chapter > ? AND chapter < ?) OR (chapter = ? AND verse >= ?) OR (chapter = ? AND verse <= ?))",
+            (b_id, mapped_ch1, mapped_ch2, mapped_ch1, mapped_v1, mapped_ch2, mapped_v2)
+        )
+        cnt = cursor.fetchone()[0]
+        if cnt == 0:
+            return False, None, False, f"{mapped_book} {mapped_ch1}:{mapped_v1}-{mapped_ch2}:{mapped_v2} (none found in WEB)"
+
+    mapped_seg = {
+        'bookCode': mapped_book,
+        'chapter': mapped_ch1,
+        'verseStart': mapped_v1,
+        'chapterEnd': mapped_ch2,
+        'verseEnd': mapped_v2,
+        'wholePsalm': whole_psalm
+    }
+    return True, mapped_seg, whole_psalm, None
+
 def main():
     offline_only = "--offline" in sys.argv
     os.makedirs(CACHE_DIR, exist_ok=True)
+
+    # Load versification map
+    load_versification_map()
 
     start_date = datetime.date(2026, 12, 1)
     end_date = datetime.date(2029, 12, 31)
@@ -382,15 +528,16 @@ def main():
     if offline_only:
         print("Offline mode: using cached HTML files only (no network requests).", flush=True)
     else:
-        # Phase 1: Parallel fetch with caching
-        print("Fetching and caching HTML pages...", flush=True)
-        with ThreadPoolExecutor(max_workers=5) as executor:
-            futures = {executor.submit(fetch_and_cache_date, d): d for d in all_dates}
-            completed_count = 0
-            for future in as_completed(futures):
-                completed_count += 1
-                if completed_count % 100 == 0 or completed_count == len(all_dates):
-                    print(f"Fetched/cached {completed_count}/{len(all_dates)} pages...", flush=True)
+        # Phase 1: Fetch only uncached dates (sequential to be polite: 1 req/sec)
+        uncached_dates = [d for d in all_dates if not is_cached(d)]
+        print(f"Already cached: {len(all_dates) - len(uncached_dates)} dates", flush=True)
+        print(f"Fetching {len(uncached_dates)} uncached dates (sequential, 1 req/sec)...", flush=True)
+        for i, d_obj in enumerate(uncached_dates):
+            if i % 20 == 0 or i == len(uncached_dates) - 1:
+                print(f"Fetched/cached {i+1}/{len(uncached_dates)} new pages...", flush=True)
+            fetch_and_cache_date(d_obj)
+            if i < len(uncached_dates) - 1:
+                time.sleep(1.0)
 
     print("Processing cached HTML pages and updating DB...", flush=True)
 
@@ -428,6 +575,7 @@ def main():
             verseStart INTEGER NOT NULL,
             chapterEnd INTEGER NOT NULL,
             verseEnd INTEGER NOT NULL,
+            wholePsalm INTEGER NOT NULL DEFAULT 0,
             PRIMARY KEY(date, position, segmentIndex)
         );
 
@@ -435,7 +583,7 @@ def main():
         DELETE FROM reading_segments;
 
         CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY, identity_hash TEXT);
-        INSERT OR REPLACE INTO room_master_table (id, identity_hash) VALUES(42, 'f7c2fd2ea42cc22bcc285ee440632e65');
+        INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '50f47dee80ec89c5eadbe89c6b3fc60a');
         PRAGMA user_version = 2;
     """)
 
@@ -532,44 +680,20 @@ def main():
 
             segments_ok = True
             validated_segments = []
+            any_missing_verses = []
 
             if not segments:
                 segments_ok = False
             else:
                 for seg in segments:
-                    b_code = seg['bookCode']
-                    ch1 = seg['chapter']
-                    v1 = seg['verseStart']
-                    ch2 = seg['chapterEnd']
-                    v2 = seg['verseEnd']
-
-                    if b_code not in db_books:
+                    ok, mapped_seg, whole_psalm, error = validate_segment(cursor, db_books, verse_set, seg)
+                    if not ok:
                         segments_ok = False
+                        any_missing_verses.append((date_iso, display_ref, error))
                         break
-
-                    b_id = db_books[b_code]
-                    if ch1 == ch2:
-                        found = [v for v in range(v1, v2 + 1) if (b_id, ch1, v) in verse_set]
-                        missing = [v for v in range(v1, v2 + 1) if (b_id, ch1, v) not in verse_set]
-                        if not found:
-                            segments_ok = False
-                            missing_web_verses.append((date_iso, display_ref, f"{b_code} {ch1}:{v1}-{v2} (none found in WEB)"))
-                            break
-                        elif missing:
-                            missing_str = ",".join(str(v) for v in missing[:8]) + ("..." if len(missing) > 8 else "")
-                            missing_web_verses.append((date_iso, display_ref, f"{b_code} {ch1}: missing v.{missing_str}"))
-                    else:
-                        cursor.execute(
-                            "SELECT COUNT(*) FROM verses WHERE bookId = ? AND ((chapter > ? AND chapter < ?) OR (chapter = ? AND verse >= ?) OR (chapter = ? AND verse <= ?))",
-                            (b_id, ch1, ch2, ch1, v1, ch2, v2)
-                        )
-                        cnt = cursor.fetchone()[0]
-                        if cnt == 0:
-                            segments_ok = False
-                            missing_web_verses.append((date_iso, display_ref, f"{b_code} {ch1}:{v1}-{ch2}:{v2} (none found in WEB)"))
-                            break
-
-                    validated_segments.append(seg)
+                    if error:  # Warning about missing verses but segment still ok
+                        any_missing_verses.append((date_iso, display_ref, error))
+                    validated_segments.append(mapped_seg)
 
             cursor.execute(
                 "INSERT INTO readings (date, position, kind, displayReference, title, season, hasAlternates) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -580,12 +704,13 @@ def main():
                 parsed_ok += 1
                 for s_idx, seg in enumerate(validated_segments):
                     cursor.execute(
-                        "INSERT INTO reading_segments (date, position, segmentIndex, bookCode, chapter, verseStart, chapterEnd, verseEnd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                        (date_iso, pos, s_idx, seg['bookCode'], seg['chapter'], seg['verseStart'], seg['chapterEnd'], seg['verseEnd'])
+                        "INSERT INTO reading_segments (date, position, segmentIndex, bookCode, chapter, verseStart, chapterEnd, verseEnd, wholePsalm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (date_iso, pos, s_idx, seg['bookCode'], seg['chapter'], seg['verseStart'], seg['chapterEnd'], seg['verseEnd'], 1 if seg.get('wholePsalm', False) else 0)
                     )
             else:
                 unresolved_readings.append((date_iso, display_ref))
 
+            missing_web_verses.extend(any_missing_verses)
             pos += 1
 
     conn.commit()

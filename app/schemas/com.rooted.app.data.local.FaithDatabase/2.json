@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "f7c2fd2ea42cc22bcc285ee440632e65",
+    "identityHash": "50f47dee80ec89c5eadbe89c6b3fc60a",
     "entities": [
       {
         "tableName": "books",
@@ -217,7 +217,7 @@
       },
       {
         "tableName": "reading_segments",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`date` TEXT NOT NULL, `position` INTEGER NOT NULL, `segmentIndex` INTEGER NOT NULL, `bookCode` TEXT NOT NULL, `chapter` INTEGER NOT NULL, `verseStart` INTEGER NOT NULL, `chapterEnd` INTEGER NOT NULL, `verseEnd` INTEGER NOT NULL, PRIMARY KEY(`date`, `position`, `segmentIndex`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`date` TEXT NOT NULL, `position` INTEGER NOT NULL, `segmentIndex` INTEGER NOT NULL, `bookCode` TEXT NOT NULL, `chapter` INTEGER NOT NULL, `verseStart` INTEGER NOT NULL, `chapterEnd` INTEGER NOT NULL, `verseEnd` INTEGER NOT NULL, `wholePsalm` INTEGER NOT NULL, PRIMARY KEY(`date`, `position`, `segmentIndex`))",
         "fields": [
           {
             "fieldPath": "date",
@@ -266,6 +266,12 @@
             "columnName": "verseEnd",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "wholePsalm",
+            "columnName": "wholePsalm",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -280,7 +286,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f7c2fd2ea42cc22bcc285ee440632e65')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '50f47dee80ec89c5eadbe89c6b3fc60a')"
     ]
   }
 }

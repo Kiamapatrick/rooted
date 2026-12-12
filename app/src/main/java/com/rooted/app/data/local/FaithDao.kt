@@ -30,6 +30,9 @@ interface FaithDao {
     @Query("SELECT * FROM reading_segments WHERE date = :dateIso AND position = :position ORDER BY segmentIndex ASC")
     suspend fun getReadingSegments(dateIso: String, position: Int): List<ReadingSegmentEntity>
 
+    @Query("INSERT INTO reading_segments (date, position, segmentIndex, bookCode, chapter, verseStart, chapterEnd, verseEnd, wholePsalm) VALUES (:date, :position, :segmentIndex, :bookCode, :chapter, :verseStart, :chapterEnd, :verseEnd, :wholePsalm)")
+    suspend fun insertReadingSegment(date: String, position: Int, segmentIndex: Int, bookCode: String, chapter: Int, verseStart: Int, chapterEnd: Int, verseEnd: Int, wholePsalm: Boolean)
+
     @Query("SELECT * FROM verses WHERE bookId = :bookId AND ((chapter > :ch1 AND chapter < :ch2) OR (chapter = :ch1 AND chapter = :ch2 AND verse >= :v1 AND verse <= :v2) OR (chapter = :ch1 AND chapter < :ch2 AND verse >= :v1) OR (chapter = :ch2 AND chapter > :ch1 AND verse <= :v2)) ORDER BY chapter ASC, verse ASC")
     suspend fun getVersesForSegment(bookId: Long, ch1: Int, v1: Int, ch2: Int, v2: Int): List<BibleVerseEntity>
 

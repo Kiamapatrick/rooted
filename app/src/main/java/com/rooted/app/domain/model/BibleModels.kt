@@ -48,7 +48,8 @@ data class ReadingSegment(
     val chapter: Int,
     val verseStart: Int,
     val chapterEnd: Int,
-    val verseEnd: Int
+    val verseEnd: Int,
+    val wholePsalm: Boolean = false
 )
 
 data class Reading(

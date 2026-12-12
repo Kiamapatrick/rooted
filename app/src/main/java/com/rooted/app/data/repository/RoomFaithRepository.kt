@@ -69,7 +69,8 @@ class RoomFaithRepository(private val dao: FaithDao) : FaithRepository {
                     chapter = it.chapter,
                     verseStart = it.verseStart,
                     chapterEnd = it.chapterEnd,
-                    verseEnd = it.verseEnd
+                    verseEnd = it.verseEnd,
+                    wholePsalm = it.wholePsalm
                 )
             }
             val kind = runCatching { ReadingKind.valueOf(readingEntity.kind) }.getOrDefault(ReadingKind.FIRST_READING)

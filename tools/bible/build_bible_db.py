@@ -10,6 +10,9 @@ ASSETS_DIR = os.path.abspath(os.path.join(OUTPUT_DIR, "../../app/src/main/assets
 DB_PATH = os.path.join(ASSETS_DIR, "faith_content.db")
 CSV_PATH = os.path.join(OUTPUT_DIR, "verse_of_day.csv")
 
+# Canonical USFM codes used in the database (standard names for lectionary mapping)
+# WEB-C edition uses ESG for Esther (with Greek additions merged) and DAG for Daniel (with Greek additions merged)
+# We map these to standard codes EST and DAN for lectionary compatibility.
 BOOKS_META = [
     ("GEN", "Genesis", "OT", 1),
     ("EXO", "Exodus", "OT", 2),
@@ -29,7 +32,7 @@ BOOKS_META = [
     ("NEH", "Nehemiah", "OT", 16),
     ("TOB", "Tobit", "DEUTEROCANON", 17),
     ("JDT", "Judith", "DEUTEROCANON", 18),
-    ("EST", "Esther", "OT", 19),
+    ("EST", "Esther", "OT", 19),          # mapped from ESG
     ("1MA", "1 Maccabees", "DEUTEROCANON", 20),
     ("2MA", "2 Maccabees", "DEUTEROCANON", 21),
     ("JOB", "Job", "OT", 22),
@@ -44,7 +47,7 @@ BOOKS_META = [
     ("LAM", "Lamentations", "OT", 31),
     ("BAR", "Baruch", "DEUTEROCANON", 32),
     ("EZK", "Ezekiel", "OT", 33),
-    ("DAN", "Daniel", "OT", 34),
+    ("DAN", "Daniel", "OT", 34),         # mapped from DAG
     ("HOS", "Hosea", "OT", 35),
     ("JOL", "Joel", "OT", 36),
     ("AMO", "Amos", "OT", 37),
@@ -86,11 +89,19 @@ BOOKS_META = [
     ("REV", "Revelation", "NT", 73)
 ]
 
+# WEB-C edition specific: maps canonical code -> USFM file ID in the extracted zip
+WEB_C_USFM_MAP = {
+    "EST": "ESG",   # Esther (Greek) contains full Esther with additions merged
+    "DAN": "DAG",   # Daniel (Greek) contains Daniel 1-12 + additions (ch13=Susanna, ch14=Bel/Dragon; ch3 extended)
+}
+
 def clean_usfm_text(text):
     text = re.sub(r'\\f\b.*?\\f\*', '', text, flags=re.DOTALL)
     text = re.sub(r'\\x\b.*?\\x\*', '', text, flags=re.DOTALL)
+    text = re.sub(r'\\\+?w\s+([^|\\]+?)(?:\|[^\\]*?)?\\\+?w\*', r'\1', text, flags=re.DOTALL)
+    text = re.sub(r'\\(?:\+)?(?:wj|bk|qs|wh|nd|add|it|qt|tl)\*?', '', text)
     text = re.sub(r'\\[a-z0-9]+\b.*?\*', '', text, flags=re.DOTALL)
-    text = re.sub(r'\\[a-z0-9]+\s*', '', text)
+    text = re.sub(r'\\[a-z0-9+]+\s*', '', text)
     text = re.sub(r'\s+', ' ', text).strip()
     return text
 
@@ -169,16 +180,17 @@ def main():
     zip_path = os.path.join(OUTPUT_DIR, "eng-web-c_usfm.zip")
     extract_dir = os.path.join(OUTPUT_DIR, "usfm_extracted")
 
-    if not os.path.exists(zip_path):
-        print(f"Downloading {USFM_URL}...")
-        req = urllib.request.Request(USFM_URL, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req) as response, open(zip_path, 'wb') as out_file:
-            out_file.write(response.read())
+    if not os.path.exists(extract_dir) or not os.listdir(extract_dir):
+        if not os.path.exists(zip_path):
+            print(f"Downloading {USFM_URL}...")
+            req = urllib.request.Request(USFM_URL, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req) as response, open(zip_path, 'wb') as out_file:
+                out_file.write(response.read())
 
-    print("Extracting USFM zip...")
-    os.makedirs(extract_dir, exist_ok=True)
-    with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-        zip_ref.extractall(extract_dir)
+        print("Extracting USFM zip...")
+        os.makedirs(extract_dir, exist_ok=True)
+        with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+            zip_ref.extractall(extract_dir)
 
     os.makedirs(ASSETS_DIR, exist_ok=True)
     if os.path.exists(DB_PATH):
@@ -229,8 +241,27 @@ def main():
     for root, dirs, files in os.walk(extract_dir):
         for file in files:
             if file.lower().endswith(('.usfm', '.sfm', '.txt')):
-                code = file[:3].upper()
-                usfm_files[code] = os.path.join(root, file)
+                # File names like "43-ESGeng-web-c.usfm" -> extract ESG from position 3-6
+                # or "02-GENeng-web-c.usfm" -> extract GEN
+                parts = file.split('-')
+                if len(parts) >= 2:
+                    code = parts[1][:3].upper()
+                    usfm_files[code] = os.path.join(root, file)
+
+    # Also index by \id in file header as fallback
+    usfm_id_map = {}
+    for root, dirs, files in os.walk(extract_dir):
+        for file in files:
+            if file.lower().endswith(('.usfm', '.sfm', '.txt')):
+                p = os.path.join(root, file)
+                try:
+                    with open(p, 'r', encoding='utf-8', errors='ignore') as f:
+                        head = f.read(500)
+                        m = re.search(r'\\id\s+(\w+)', head)
+                        if m:
+                            usfm_id_map[m.group(1).upper()] = p
+                except:
+                    pass
 
     total_books = 0
     total_chapters = 0
@@ -238,26 +269,22 @@ def main():
 
     for usfm_code, name, testament, order_index in BOOKS_META:
         filepath = None
-        for code, path in usfm_files.items():
-            if usfm_code in code or code in usfm_code or os.path.basename(path).upper().startswith(usfm_code):
-                filepath = path
-                break
-
-        if not filepath:
-            for root, dirs, files in os.walk(extract_dir):
-                for file in files:
-                    if file.endswith(('.usfm', '.sfm', '.txt')):
-                        p = os.path.join(root, file)
-                        try:
-                            with open(p, 'r', encoding='utf-8', errors='ignore') as f:
-                                head = f.read(500)
-                                if f"\\id {usfm_code}" in head or f"\\id {usfm_code.lower()}" in head:
-                                    filepath = p
-                                    break
-                        except:
-                            pass
-                    if filepath:
-                        break
+        # 1. Check WEB-C specific mapping (EST->ESG, DAN->DAG)
+        webc_code = WEB_C_USFM_MAP.get(usfm_code, usfm_code)
+        
+        # 2. Look up by file prefix code (e.g., ESG, DAG, GEN)
+        if webc_code in usfm_files:
+            filepath = usfm_files[webc_code]
+        
+        # 3. Fallback: look up by \id in header
+        if not filepath and webc_code in usfm_id_map:
+            filepath = usfm_id_map[webc_code]
+        
+        # 4. Fallback: try canonical code directly
+        if not filepath and usfm_code in usfm_files:
+            filepath = usfm_files[usfm_code]
+        if not filepath and usfm_code in usfm_id_map:
+            filepath = usfm_id_map[usfm_code]
 
         chapters_data = {}
         if filepath and os.path.exists(filepath):
