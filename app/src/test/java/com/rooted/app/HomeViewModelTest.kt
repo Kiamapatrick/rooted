@@ -2,6 +2,11 @@ package com.rooted.app
 
 import com.rooted.app.domain.model.BibleBook
 import com.rooted.app.domain.model.BibleVerse
+import com.rooted.app.domain.model.DayReadings
+import com.rooted.app.domain.model.FirstChapterInfo
+import com.rooted.app.domain.model.PassageVerse
+import com.rooted.app.domain.model.Reading
+import com.rooted.app.domain.model.ReadingsDateRange
 import com.rooted.app.domain.model.Sobriety
 import com.rooted.app.domain.model.VerseOfTheDayText
 import com.rooted.app.domain.repository.FaithRepository
@@ -44,11 +49,73 @@ class FakeSobrietyRepository : SobrietyRepository {
 }
 
 class FakeFaithRepository : FaithRepository {
-    override fun observeBooks(): Flow<List<BibleBook>> = MutableStateFlow(emptyList())
-    override fun observeBook(bookId: Long): Flow<BibleBook?> = MutableStateFlow(null)
-    override fun observeChapterVerses(bookId: Long, chapter: Int): Flow<List<BibleVerse>> = MutableStateFlow(emptyList())
-    override suspend fun getVerseOfTheDayText(localDate: LocalDate): VerseOfTheDayText? = null
+    private val readingsByDate = mutableMapOf<LocalDate, DayReadings>()
+    private val books = mutableListOf<BibleBook>()
+    private val verses = mutableListOf<BibleVerse>()
+    var verseOfTheDay: VerseOfTheDayText? = null
+
+    fun setReadings(dayReadings: DayReadings) {
+        readingsByDate[dayReadings.date] = dayReadings
+    }
+
+    fun setBooksAndVerses(bookList: List<BibleBook>, verseList: List<BibleVerse>) {
+        books.clear()
+        books.addAll(bookList)
+        verses.clear()
+        verses.addAll(verseList)
+    }
+
+    override fun observeBooks(): Flow<List<BibleBook>> = MutableStateFlow(books.toList())
+    override fun observeBook(bookId: Long): Flow<BibleBook?> = MutableStateFlow(books.find { it.id == bookId })
+    override fun observeChapterVerses(bookId: Long, chapter: Int): Flow<List<BibleVerse>> =
+        MutableStateFlow(verses.filter { it.bookId == bookId && it.chapter == chapter }.sortedBy { it.verse })
+
+    override suspend fun getVerseOfTheDayText(localDate: LocalDate): VerseOfTheDayText? = verseOfTheDay
     override fun observeAttribution(): Flow<String> = MutableStateFlow("")
+
+    override suspend fun readingsFor(date: LocalDate): DayReadings? = readingsByDate[date]
+
+    override suspend fun passageText(reading: Reading): List<PassageVerse> {
+        if (!reading.resolved || reading.segments.isEmpty()) return emptyList()
+        val result = mutableListOf<PassageVerse>()
+        for (seg in reading.segments) {
+            val book = books.find { it.usfmCode == seg.bookCode } ?: continue
+            val matching = verses.filter { v ->
+                v.bookId == book.id && (
+                    (v.chapter > seg.chapter && v.chapter < seg.chapterEnd) ||
+                        (v.chapter == seg.chapter && v.chapter == seg.chapterEnd && v.verse in seg.verseStart..seg.verseEnd) ||
+                        (v.chapter == seg.chapter && v.chapter < seg.chapterEnd && v.verse >= seg.verseStart) ||
+                        (v.chapter == seg.chapterEnd && v.chapter > seg.chapter && v.verse <= seg.verseEnd)
+                    )
+            }.sortedWith(compareBy({ it.chapter }, { it.verse }))
+            matching.forEach { v ->
+                result.add(
+                    PassageVerse(
+                        bookName = book.name,
+                        chapter = v.chapter,
+                        verse = v.verse,
+                        text = v.text,
+                        bookId = book.id
+                    )
+                )
+            }
+        }
+        return result
+    }
+
+    override suspend fun firstChapterOf(reading: Reading): FirstChapterInfo? {
+        if (!reading.resolved || reading.segments.isEmpty()) return null
+        val seg = reading.segments.first()
+        val book = books.find { it.usfmCode == seg.bookCode } ?: return null
+        val endVerse = if (seg.chapterEnd == seg.chapter) seg.verseEnd else Int.MAX_VALUE
+        return FirstChapterInfo(bookId = book.id, chapter = seg.chapter, startVerse = seg.verseStart, endVerse = endVerse)
+    }
+
+    override suspend fun readingsDateRange(): ReadingsDateRange? {
+        val min = readingsByDate.keys.minOrNull() ?: return null
+        val max = readingsByDate.keys.maxOrNull() ?: return null
+        return ReadingsDateRange(min, max)
+    }
 }
 
 class FakeClockProvider(private var fixedDate: LocalDate) : ClockProvider {
