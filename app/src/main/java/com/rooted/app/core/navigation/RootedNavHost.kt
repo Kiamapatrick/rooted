@@ -156,7 +156,7 @@ fun RootedNavHost(
             val entryIdArg = backStackEntry.arguments?.getLong("entryId") ?: -1L
             val entryId = if (entryIdArg > 0L) entryIdArg else null
             val viewModel: JournalEditorViewModel = viewModel(
-                factory = JournalEditorViewModel.provideFactory(entryId, app.container.journalRepository, app.container.clockProvider)
+                factory = JournalEditorViewModel.provideFactory(entryId, app.container.journalRepository, app.container.clockProvider, app.container.appScope)
             )
             JournalEditorScreen(
                 viewModel = viewModel,

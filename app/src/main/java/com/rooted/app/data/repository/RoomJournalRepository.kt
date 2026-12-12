@@ -6,6 +6,7 @@ import com.rooted.app.data.local.toEntity
 import com.rooted.app.domain.model.JournalEntry
 import com.rooted.app.domain.model.JournalTag
 import com.rooted.app.domain.repository.JournalRepository
+import com.rooted.app.domain.repository.escapeLikeQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -19,8 +20,9 @@ class RoomJournalRepository(private val dao: JournalDao) : JournalRepository {
     }
 
     override fun search(query: String, tag: JournalTag?): Flow<List<JournalEntry>> {
+        val escaped = escapeLikeQuery(query)
         val tagStr = tag?.name
-        return dao.search(query, tagStr).map { list -> list.map { it.toDomain() } }
+        return dao.search(escaped, query, tagStr).map { list -> list.map { it.toDomain() } }
     }
 
     override suspend fun upsert(entry: JournalEntry): Long {

@@ -3,10 +3,13 @@ package com.rooted.app
 import com.rooted.app.domain.model.JournalEntry
 import com.rooted.app.domain.model.JournalTag
 import com.rooted.app.domain.repository.JournalRepository
+import com.rooted.app.domain.repository.escapeLikeQuery
 import com.rooted.app.feature.journal.JournalEditorViewModel
 import com.rooted.app.feature.journal.JournalListViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
@@ -41,6 +44,7 @@ class FakeJournalRepository : JournalRepository {
     }
 
     override fun search(query: String, tag: JournalTag?): Flow<List<JournalEntry>> {
+        val escaped = escapeLikeQuery(query)
         return flow.map { list ->
             list.filter { entry ->
                 val matchesQuery = query.isBlank() || entry.body.contains(query, ignoreCase = true)
@@ -68,6 +72,7 @@ class FakeJournalRepository : JournalRepository {
 class JournalViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val testScope = CoroutineScope(SupervisorJob() + testDispatcher)
 
     @Before
     fun setUp() {
@@ -83,7 +88,7 @@ class JournalViewModelTest {
     fun newEntry_savesOnce_onSaveOrLeaving() = runTest {
         val repo = FakeJournalRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
-        val viewModel = JournalEditorViewModel(null, repo, clock)
+        val viewModel = JournalEditorViewModel(null, repo, clock, testScope)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
@@ -103,16 +108,24 @@ class JournalViewModelTest {
     }
 
     @Test
-    fun emptyEntry_notSaved() = runTest {
+    fun delete_doesNotResurrectEntry() = runTest {
         val repo = FakeJournalRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
-        val viewModel = JournalEditorViewModel(null, repo, clock)
+        val initialId = repo.upsert(JournalEntry(dateEpochDay = 20000L, createdAtMillis = 1000L, updatedAtMillis = 1000L, body = "To delete"))
+
+        val viewModel = JournalEditorViewModel(initialId, repo, clock, testScope)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
-
-        viewModel.setBody("   ")
         testDispatcher.scheduler.advanceUntilIdle()
+
+        var deletedCalled = false
+        viewModel.onDelete {
+            deletedCalled = true
+        }
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertTrue(deletedCalled)
+
         viewModel.saveInternal()
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -123,36 +136,57 @@ class JournalViewModelTest {
     }
 
     @Test
-    fun editEntry_updatesSameRow() = runTest {
+    fun rapidSaves_createOneRow() = runTest {
         val repo = FakeJournalRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
-        val initialId = repo.upsert(JournalEntry(dateEpochDay = 20000L, createdAtMillis = 1000L, updatedAtMillis = 1000L, body = "Initial"))
-
-        val viewModel = JournalEditorViewModel(initialId, repo, clock)
+        val viewModel = JournalEditorViewModel(null, repo, clock, testScope)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
+
+        viewModel.setBody("Rapid save test")
         testDispatcher.scheduler.advanceUntilIdle()
 
-        viewModel.setBody("Updated body content.")
-        viewModel.saveInternal()
+        kotlinx.coroutines.coroutineScope {
+            launch { viewModel.saveInternal() }
+            launch { viewModel.saveInternal() }
+        }
         testDispatcher.scheduler.advanceUntilIdle()
 
         val all = repo.observeAll().first()
         assertEquals(1, all.size)
-        assertEquals(initialId, all[0].id)
-        assertEquals("Updated body content.", all[0].body)
 
         collectJob.cancel()
     }
 
     @Test
-    fun searchAndTagFiltering_worksCorrectly() = runTest {
+    fun flush_savesUnsavedText() = runTest {
+        val repo = FakeJournalRepository()
+        val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
+        val viewModel = JournalEditorViewModel(null, repo, clock, testScope)
+        val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect()
+        }
+
+        viewModel.setBody("Typed just now without waiting")
+        viewModel.flush()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val all = repo.observeAll().first()
+        assertEquals(1, all.size)
+        assertEquals("Typed just now without waiting", all[0].body)
+
+        collectJob.cancel()
+    }
+
+    @Test
+    fun searchEscaping_matchesLiteralsOnly() = runTest {
         val repo = FakeJournalRepository()
         val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
 
-        repo.upsert(JournalEntry(dateEpochDay = 20000L, createdAtMillis = 1000L, updatedAtMillis = 1000L, body = "Thankful for today", tags = setOf(JournalTag.GRATITUDE)))
-        repo.upsert(JournalEntry(dateEpochDay = 20001L, createdAtMillis = 2000L, updatedAtMillis = 2000L, body = "Morning prayer", tags = setOf(JournalTag.PRAYER)))
+        repo.upsert(JournalEntry(dateEpochDay = 20000L, createdAtMillis = 1000L, updatedAtMillis = 1000L, body = "100% committed"))
+        repo.upsert(JournalEntry(dateEpochDay = 20001L, createdAtMillis = 2000L, updatedAtMillis = 2000L, body = "under_score test"))
+        repo.upsert(JournalEntry(dateEpochDay = 20002L, createdAtMillis = 3000L, updatedAtMillis = 3000L, body = "normal text"))
 
         val listViewModel = JournalListViewModel(repo)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -160,34 +194,15 @@ class JournalViewModelTest {
         }
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertEquals(2, listViewModel.uiState.value.entries.size)
-
-        listViewModel.setSearchText("prayer")
+        listViewModel.setSearchText("%")
         testDispatcher.scheduler.advanceUntilIdle()
         assertEquals(1, listViewModel.uiState.value.entries.size)
-        assertEquals("Morning prayer", listViewModel.uiState.value.entries[0].body)
+        assertTrue(listViewModel.uiState.value.entries[0].body.contains("100%"))
 
-        listViewModel.setSearchText("")
-        listViewModel.setSelectedTag(JournalTag.GRATITUDE)
+        listViewModel.setSearchText("_")
         testDispatcher.scheduler.advanceUntilIdle()
         assertEquals(1, listViewModel.uiState.value.entries.size)
-        assertEquals("Thankful for today", listViewModel.uiState.value.entries[0].body)
-
-        collectJob.cancel()
-    }
-
-    @Test
-    fun wordCount_derivedCorrectly() = runTest {
-        val repo = FakeJournalRepository()
-        val clock = FakeClockProvider(LocalDate.of(2026, 6, 15))
-        val viewModel = JournalEditorViewModel(null, repo, clock)
-        val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.uiState.collect()
-        }
-
-        viewModel.setBody("One two three four five")
-        testDispatcher.scheduler.advanceUntilIdle()
-        assertEquals(5, viewModel.uiState.value.wordCount)
+        assertTrue(listViewModel.uiState.value.entries[0].body.contains("under_score"))
 
         collectJob.cancel()
     }

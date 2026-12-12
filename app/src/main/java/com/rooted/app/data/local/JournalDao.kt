@@ -19,11 +19,11 @@ interface JournalDao {
 
     @Query("""
         SELECT * FROM journal_entries 
-        WHERE (:query = '' OR body LIKE '%' || :query || '%') 
+        WHERE (:query = '' OR body LIKE '%' || :escapedQuery || '%' ESCAPE '\') 
         AND (:tag IS NULL OR tags LIKE '%' || :tag || '%')
         ORDER BY dateEpochDay DESC, createdAtMillis DESC
     """)
-    fun search(query: String, tag: String?): Flow<List<JournalEntryEntity>>
+    fun search(escapedQuery: String, query: String, tag: String?): Flow<List<JournalEntryEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: JournalEntryEntity): Long

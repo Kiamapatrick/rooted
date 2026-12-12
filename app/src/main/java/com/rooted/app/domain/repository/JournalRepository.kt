@@ -11,3 +11,10 @@ interface JournalRepository {
     suspend fun upsert(entry: JournalEntry): Long
     suspend fun delete(id: Long)
 }
+
+fun escapeLikeQuery(query: String): String {
+    return query
+        .replace("\\", "\\\\")
+        .replace("%", "\\%")
+        .replace("_", "\\_")
+}

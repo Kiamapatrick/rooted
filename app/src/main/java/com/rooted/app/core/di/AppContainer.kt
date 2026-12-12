@@ -13,6 +13,9 @@ import com.rooted.app.domain.repository.SettingsRepository
 import com.rooted.app.domain.repository.SobrietyRepository
 import com.rooted.app.domain.util.ClockProvider
 import com.rooted.app.domain.util.SystemClockProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 interface AppContainer {
     val settingsRepository: SettingsRepository
@@ -21,9 +24,14 @@ interface AppContainer {
     val journalRepository: JournalRepository
     val clockProvider: ClockProvider
     val database: RootedDatabase
+    val appScope: CoroutineScope
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
+    override val appScope: CoroutineScope by lazy {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    }
+
     override val settingsRepository: SettingsRepository by lazy {
         DataStoreSettingsRepository(context)
     }

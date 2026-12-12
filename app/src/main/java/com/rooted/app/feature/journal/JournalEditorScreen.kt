@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rooted.app.R
@@ -62,10 +64,15 @@ fun JournalEditorScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
-        onDispose {
-            kotlinx.coroutines.runBlocking {
-                viewModel.saveInternal()
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                viewModel.flush()
             }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.addObserver(observer) // safe to remove or just call flush
+            viewModel.flush()
         }
     }
 
@@ -82,6 +89,7 @@ fun JournalEditorScreen(
             title = "",
             leading = {
                 IconButton(onClick = {
+                    viewModel.flush()
                     onBack()
                 }) {
                     Icon(
@@ -120,7 +128,7 @@ fun JournalEditorScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(RootedSpacing.md)
         ) {
-            JournalTag.values().forEach { tag ->
+            JournalTag.entries.forEach { tag ->
                 val isSelected = uiState.tags.contains(tag)
                 Column(
                     modifier = Modifier.clickable { viewModel.toggleTag(tag) },

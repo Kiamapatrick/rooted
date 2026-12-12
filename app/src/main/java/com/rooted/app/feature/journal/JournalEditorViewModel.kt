@@ -8,13 +8,18 @@ import com.rooted.app.domain.model.JournalEntry
 import com.rooted.app.domain.model.JournalTag
 import com.rooted.app.domain.repository.JournalRepository
 import com.rooted.app.domain.util.ClockProvider
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 data class JournalEditorUiState(
@@ -31,7 +36,8 @@ data class JournalEditorUiState(
 class JournalEditorViewModel(
     private val entryId: Long?,
     private val journalRepository: JournalRepository,
-    private val clockProvider: ClockProvider
+    private val clockProvider: ClockProvider,
+    private val appScope: CoroutineScope
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(JournalEditorUiState(date = clockProvider.today()))
@@ -40,6 +46,7 @@ class JournalEditorViewModel(
     private var autoSaveJob: Job? = null
     private var persistedId: Long = entryId ?: 0L
     private var createdAtMillis: Long = System.currentTimeMillis()
+    private val saveMutex = Mutex()
 
     init {
         if (entryId != null && entryId > 0L) {
@@ -97,37 +104,59 @@ class JournalEditorViewModel(
     }
 
     suspend fun saveInternal() {
-        val current = _uiState.value
-        val trimmedBody = current.body.trim()
-        if (trimmedBody.isEmpty()) {
-            return
-        }
+        if (_uiState.value.isDeleted) return
+        saveMutex.withLock {
+            if (_uiState.value.isDeleted) return@withLock
+            val current = _uiState.value
+            val trimmedBody = current.body.trim()
+            if (trimmedBody.isEmpty()) {
+                return@withLock
+            }
 
-        val now = System.currentTimeMillis()
-        val entry = JournalEntry(
-            id = persistedId,
-            dateEpochDay = current.date.toEpochDay(),
-            createdAtMillis = if (persistedId == 0L) now else createdAtMillis,
-            updatedAtMillis = now,
-            body = current.body,
-            tags = current.tags
-        )
-        val newId = journalRepository.upsert(entry)
-        if (persistedId == 0L && newId > 0L) {
-            persistedId = newId
-            _uiState.value = _uiState.value.copy(entryId = newId)
+            withContext(NonCancellable) {
+                val now = System.currentTimeMillis()
+                val entry = JournalEntry(
+                    id = persistedId,
+                    dateEpochDay = current.date.toEpochDay(),
+                    createdAtMillis = if (persistedId == 0L) now else createdAtMillis,
+                    updatedAtMillis = now,
+                    body = current.body,
+                    tags = current.tags
+                )
+                val newId = journalRepository.upsert(entry)
+                if (persistedId == 0L && newId > 0L) {
+                    persistedId = newId
+                    _uiState.value = _uiState.value.copy(entryId = newId)
+                }
+                _uiState.value = _uiState.value.copy(isSaved = true)
+            }
         }
-        _uiState.value = _uiState.value.copy(isSaved = true)
+    }
+
+    fun flush() {
+        autoSaveJob?.cancel()
+        appScope.launch {
+            saveInternal()
+        }
     }
 
     fun onDelete(onDeleted: () -> Unit) {
+        autoSaveJob?.cancel()
+        _uiState.value = _uiState.value.copy(isDeleted = true)
         viewModelScope.launch {
-            if (persistedId > 0L) {
-                journalRepository.delete(persistedId)
+            saveMutex.withLock {
+                if (persistedId > 0L) {
+                    journalRepository.delete(persistedId)
+                }
+                persistedId = 0L
             }
-            _uiState.value = _uiState.value.copy(isDeleted = true)
             onDeleted()
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        flush()
     }
 
     private fun calculateWordCount(text: String): Int {
@@ -144,11 +173,12 @@ class JournalEditorViewModel(
         fun provideFactory(
             entryId: Long?,
             journalRepository: JournalRepository,
-            clockProvider: ClockProvider
+            clockProvider: ClockProvider,
+            appScope: CoroutineScope
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return JournalEditorViewModel(entryId, journalRepository, clockProvider) as T
+                return JournalEditorViewModel(entryId, journalRepository, clockProvider, appScope) as T
             }
         }
     }
