@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.rooted.app.core.base.UiState
+import com.rooted.app.domain.model.LockTimeout
 import com.rooted.app.domain.model.ThemeMode
 import com.rooted.app.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,7 +16,10 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.System,
     val proteinGoalGrams: Int = 100,
-    val waterGoalGlasses: Int = 8
+    val waterGoalGlasses: Int = 8,
+    val appLockEnabled: Boolean = false,
+    val lockTimeout: LockTimeout = LockTimeout.Immediate,
+    val hideInRecents: Boolean = false
 ) : UiState
 
 class SettingsViewModel(
@@ -27,10 +31,23 @@ class SettingsViewModel(
         settingsRepository.proteinGoalGrams,
         settingsRepository.waterGoalGlasses
     ) { mode, proteinGoal, waterGoal ->
+        Triple(mode, proteinGoal, waterGoal)
+    }.combine(
+        combine(
+            settingsRepository.appLockEnabled,
+            settingsRepository.lockTimeout,
+            settingsRepository.hideInRecents
+        ) { appLock, timeout, hide ->
+            Triple(appLock, timeout, hide)
+        }
+    ) { (mode, proteinGoal, waterGoal), (appLock, timeout, hide) ->
         SettingsUiState(
             themeMode = mode,
             proteinGoalGrams = proteinGoal,
-            waterGoalGlasses = waterGoal
+            waterGoalGlasses = waterGoal,
+            appLockEnabled = appLock,
+            lockTimeout = timeout,
+            hideInRecents = hide
         )
     }.stateIn(
         scope = viewModelScope,
@@ -53,6 +70,24 @@ class SettingsViewModel(
     fun setWaterGoal(glasses: Int) {
         viewModelScope.launch {
             settingsRepository.setWaterGoal(glasses)
+        }
+    }
+
+    fun setAppLockEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setAppLockEnabled(enabled)
+        }
+    }
+
+    fun setLockTimeout(timeout: LockTimeout) {
+        viewModelScope.launch {
+            settingsRepository.setLockTimeout(timeout)
+        }
+    }
+
+    fun setHideInRecents(hide: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setHideInRecents(hide)
         }
     }
 

@@ -48,6 +48,10 @@ class JournalEditorViewModel(
     private var createdAtMillis: Long = System.currentTimeMillis()
     private val saveMutex = Mutex()
 
+    private var initialBody: String = ""
+    private var initialDate: LocalDate = clockProvider.today()
+    private var initialTags: Set<JournalTag> = emptySet()
+
     init {
         if (entryId != null && entryId > 0L) {
             viewModelScope.launch {
@@ -55,9 +59,13 @@ class JournalEditorViewModel(
                 if (entry != null) {
                     persistedId = entry.id
                     createdAtMillis = entry.createdAtMillis
+                    val d = LocalDate.ofEpochDay(entry.dateEpochDay)
+                    initialBody = entry.body
+                    initialDate = d
+                    initialTags = entry.tags
                     _uiState.value = JournalEditorUiState(
                         entryId = entry.id,
-                        date = LocalDate.ofEpochDay(entry.dateEpochDay),
+                        date = d,
                         body = entry.body,
                         tags = entry.tags,
                         wordCount = calculateWordCount(entry.body),
@@ -66,6 +74,11 @@ class JournalEditorViewModel(
                 }
             }
         }
+    }
+
+    private fun isDirty(): Boolean {
+        val current = _uiState.value
+        return current.body != initialBody || current.date != initialDate || current.tags != initialTags
     }
 
     fun setBody(newBody: String) {
@@ -104,9 +117,9 @@ class JournalEditorViewModel(
     }
 
     suspend fun saveInternal() {
-        if (_uiState.value.isDeleted) return
+        if (_uiState.value.isDeleted || !isDirty()) return
         saveMutex.withLock {
-            if (_uiState.value.isDeleted) return@withLock
+            if (_uiState.value.isDeleted || !isDirty()) return@withLock
             val current = _uiState.value
             val trimmedBody = current.body.trim()
             if (trimmedBody.isEmpty()) {
@@ -128,6 +141,9 @@ class JournalEditorViewModel(
                     persistedId = newId
                     _uiState.value = _uiState.value.copy(entryId = newId)
                 }
+                initialBody = current.body
+                initialDate = current.date
+                initialTags = current.tags
                 _uiState.value = _uiState.value.copy(isSaved = true)
             }
         }
@@ -155,7 +171,6 @@ class JournalEditorViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         flush()
     }
 

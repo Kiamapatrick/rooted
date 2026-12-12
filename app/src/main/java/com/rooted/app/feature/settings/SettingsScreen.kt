@@ -24,7 +24,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
     onAppearanceClick: () -> Unit = {},
-    onNutritionGoalsClick: () -> Unit = {}
+    onNutritionGoalsClick: () -> Unit = {},
+    onPrivacyClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -57,6 +58,12 @@ fun SettingsScreen(
             supporting = "Dark mode, light mode, and theme preferences",
             showChevron = true,
             onClick = onAppearanceClick
+        )
+        ContentRow(
+            title = "Privacy",
+            supporting = "App lock, biometric security, and recent apps protection",
+            showChevron = true,
+            onClick = onPrivacyClick
         )
         ContentRow(
             title = "Nutrition goals",

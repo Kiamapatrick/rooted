@@ -32,6 +32,7 @@ sealed interface RootedDestination {
                 route.startsWith("journal/edit") -> JournalEditDestination
                 route == "settings" -> SettingsDestination
                 route == "appearance" -> AppearanceDestination
+                route == "privacy" -> PrivacyDestination
                 route == "nutrition_goals" -> NutritionGoalsDestination
                 else -> null
             }
@@ -95,6 +96,13 @@ object SettingsDestination : RootedDestination {
 object AppearanceDestination : RootedDestination {
     override val route = "appearance"
     override val label = "Appearance"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_settings_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_settings_filled
+}
+
+object PrivacyDestination : RootedDestination {
+    override val route = "privacy"
+    override val label = "Privacy"
     override val outlinedIconRes = com.rooted.app.R.drawable.ic_settings_outlined
     override val filledIconRes = com.rooted.app.R.drawable.ic_settings_filled
 }

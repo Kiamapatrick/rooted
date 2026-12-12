@@ -21,6 +21,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.rooted.app.MainActivity
 import com.rooted.app.RootedApplication
 import com.rooted.app.core.design.RootedMotion
 import com.rooted.app.core.design.RootedTheme
@@ -37,6 +38,7 @@ import com.rooted.app.feature.nutrition.NutritionScreen
 import com.rooted.app.feature.nutrition.NutritionViewModel
 import com.rooted.app.feature.settings.AppearanceScreen
 import com.rooted.app.feature.settings.NutritionGoalsScreen
+import com.rooted.app.feature.settings.PrivacyScreen
 import com.rooted.app.feature.settings.SettingsScreen
 import com.rooted.app.feature.settings.SettingsViewModel
 
@@ -60,6 +62,7 @@ fun RootedNavHost(
             if (targetState.destination.route?.startsWith("journal/edit") == true ||
                 targetState.destination.route == SettingsDestination.route ||
                 targetState.destination.route == AppearanceDestination.route ||
+                targetState.destination.route == PrivacyDestination.route ||
                 targetState.destination.route == NutritionGoalsDestination.route
             ) {
                 fadeIn(animationSpec = tween(dur, easing = easing)) +
@@ -79,6 +82,7 @@ fun RootedNavHost(
             if (initialState.destination.route?.startsWith("journal/edit") == true ||
                 initialState.destination.route == SettingsDestination.route ||
                 initialState.destination.route == AppearanceDestination.route ||
+                initialState.destination.route == PrivacyDestination.route ||
                 initialState.destination.route == NutritionGoalsDestination.route
             ) {
                 fadeOut(animationSpec = tween(dur, easing = easing)) +
@@ -174,7 +178,8 @@ fun RootedNavHost(
                 modifier = Modifier.fillMaxSize(),
                 onBack = { navController.popBackStack() },
                 onAppearanceClick = { navController.navigate(AppearanceDestination.route) },
-                onNutritionGoalsClick = { navController.navigate(NutritionGoalsDestination.route) }
+                onNutritionGoalsClick = { navController.navigate(NutritionGoalsDestination.route) },
+                onPrivacyClick = { navController.navigate(PrivacyDestination.route) }
             )
         }
         composable(AppearanceDestination.route) {
@@ -186,6 +191,33 @@ fun RootedNavHost(
             AppearanceScreen(
                 viewModel = settingsViewModel,
                 onBack = { navController.popBackStack() },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(PrivacyDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val settingsViewModel: SettingsViewModel = viewModel(
+                factory = SettingsViewModel.provideFactory(app.container.settingsRepository)
+            )
+            val activity = context as? MainActivity
+            PrivacyScreen(
+                viewModel = settingsViewModel,
+                onBack = { navController.popBackStack() },
+                onAuthenticateAndToggleAppLock = { checked ->
+                    if (checked) {
+                        activity?.promptBiometricForEnabling(
+                            onSuccess = {
+                                settingsViewModel.setAppLockEnabled(true)
+                            },
+                            onError = {
+                                // auth failed or cancelled, keep app lock disabled
+                            }
+                        )
+                    } else {
+                        settingsViewModel.setAppLockEnabled(false)
+                    }
+                },
                 modifier = Modifier.fillMaxSize()
             )
         }

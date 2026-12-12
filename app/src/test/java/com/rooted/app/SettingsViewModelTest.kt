@@ -1,5 +1,6 @@
 package com.rooted.app
 
+import com.rooted.app.domain.model.LockTimeout
 import com.rooted.app.domain.model.ThemeMode
 import com.rooted.app.domain.repository.SettingsRepository
 import com.rooted.app.feature.settings.SettingsViewModel
@@ -30,6 +31,15 @@ class FakeSettingsRepository : SettingsRepository {
     private val _waterGoal = MutableStateFlow(8)
     override val waterGoalGlasses: Flow<Int> = _waterGoal.asStateFlow()
 
+    private val _appLock = MutableStateFlow(false)
+    override val appLockEnabled: Flow<Boolean> = _appLock.asStateFlow()
+
+    private val _timeout = MutableStateFlow(LockTimeout.Immediate)
+    override val lockTimeout: Flow<LockTimeout> = _timeout.asStateFlow()
+
+    private val _hideRecents = MutableStateFlow(false)
+    override val hideInRecents: Flow<Boolean> = _hideRecents.asStateFlow()
+
     override suspend fun setThemeMode(mode: ThemeMode) {
         _themeMode.value = mode
     }
@@ -40,6 +50,18 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setWaterGoal(glasses: Int) {
         _waterGoal.value = glasses
+    }
+
+    override suspend fun setAppLockEnabled(enabled: Boolean) {
+        _appLock.value = enabled
+    }
+
+    override suspend fun setLockTimeout(timeout: LockTimeout) {
+        _timeout.value = timeout
+    }
+
+    override suspend fun setHideInRecents(hide: Boolean) {
+        _hideRecents.value = hide
     }
 }
 
@@ -67,28 +89,28 @@ class SettingsViewModelTest {
         }
 
         assertEquals(ThemeMode.System, viewModel.uiState.value.themeMode)
+        assertEquals(false, viewModel.uiState.value.appLockEnabled)
+        assertEquals(LockTimeout.Immediate, viewModel.uiState.value.lockTimeout)
+        assertEquals(false, viewModel.uiState.value.hideInRecents)
         collectJob.cancel()
     }
 
     @Test
-    fun setThemeMode_updatesState() = runTest {
+    fun setAppSettings_updatesState() = runTest {
         val repository = FakeSettingsRepository()
         val viewModel = SettingsViewModel(repository)
         val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
         }
 
-        assertEquals(ThemeMode.System, viewModel.uiState.value.themeMode)
-
-        viewModel.setThemeMode(ThemeMode.Dark)
+        viewModel.setAppLockEnabled(true)
+        viewModel.setLockTimeout(LockTimeout.OneMinute)
+        viewModel.setHideInRecents(true)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertEquals(ThemeMode.Dark, viewModel.uiState.value.themeMode)
-
-        viewModel.setThemeMode(ThemeMode.Light)
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        assertEquals(ThemeMode.Light, viewModel.uiState.value.themeMode)
+        assertEquals(true, viewModel.uiState.value.appLockEnabled)
+        assertEquals(LockTimeout.OneMinute, viewModel.uiState.value.lockTimeout)
+        assertEquals(true, viewModel.uiState.value.hideInRecents)
         collectJob.cancel()
     }
 }

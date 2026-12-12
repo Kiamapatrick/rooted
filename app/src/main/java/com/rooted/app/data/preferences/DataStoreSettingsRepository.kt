@@ -1,10 +1,12 @@
 package com.rooted.app.data.preferences
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.rooted.app.domain.model.LockTimeout
 import com.rooted.app.domain.model.ThemeMode
 import com.rooted.app.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +19,9 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PROTEIN_GOAL = intPreferencesKey("protein_goal")
         val WATER_GOAL = intPreferencesKey("water_goal")
+        val APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")
+        val LOCK_TIMEOUT = stringPreferencesKey("lock_timeout")
+        val HIDE_IN_RECENTS = booleanPreferencesKey("hide_in_recents")
     }
 
     override val themeMode: Flow<ThemeMode> = context.dataStore.data
@@ -55,5 +60,33 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.WATER_GOAL] = glasses.coerceAtLeast(0)
         }
+    }
+
+    override val appLockEnabled: Flow<Boolean> = context.dataStore.data
+        .map { it[PreferencesKeys.APP_LOCK_ENABLED] ?: false }
+
+    override val lockTimeout: Flow<LockTimeout> = context.dataStore.data
+        .map { preferences ->
+            val name = preferences[PreferencesKeys.LOCK_TIMEOUT] ?: LockTimeout.Immediate.name
+            try {
+                LockTimeout.valueOf(name)
+            } catch (e: Exception) {
+                LockTimeout.Immediate
+            }
+        }
+
+    override val hideInRecents: Flow<Boolean> = context.dataStore.data
+        .map { it[PreferencesKeys.HIDE_IN_RECENTS] ?: false }
+
+    override suspend fun setAppLockEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.APP_LOCK_ENABLED] = enabled }
+    }
+
+    override suspend fun setLockTimeout(timeout: LockTimeout) {
+        context.dataStore.edit { it[PreferencesKeys.LOCK_TIMEOUT] = timeout.name }
+    }
+
+    override suspend fun setHideInRecents(hide: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.HIDE_IN_RECENTS] = hide }
     }
 }

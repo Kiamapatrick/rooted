@@ -71,7 +71,7 @@ fun JournalEditorScreen(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
-            lifecycleOwner.lifecycle.addObserver(observer) // safe to remove or just call flush
+            lifecycleOwner.lifecycle.removeObserver(observer)
             viewModel.flush()
         }
     }
