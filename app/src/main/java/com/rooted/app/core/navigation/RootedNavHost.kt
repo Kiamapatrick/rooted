@@ -10,13 +10,16 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.rooted.app.RootedApplication
 import com.rooted.app.core.design.RootedMotion
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.core.design.rememberReducedMotion
@@ -25,7 +28,9 @@ import com.rooted.app.feature.fitness.FitnessScreen
 import com.rooted.app.feature.home.HomeScreen
 import com.rooted.app.feature.journal.JournalScreen
 import com.rooted.app.feature.nutrition.NutritionScreen
+import com.rooted.app.feature.settings.AppearanceScreen
 import com.rooted.app.feature.settings.SettingsScreen
+import com.rooted.app.feature.settings.SettingsViewModel
 
 @Composable
 fun RootedNavHost(
@@ -44,7 +49,7 @@ fun RootedNavHost(
         startDestination = HomeDestination.route,
         modifier = modifier.fillMaxSize(),
         enterTransition = {
-            if (targetState.destination.route == SettingsDestination.route) {
+            if (targetState.destination.route == SettingsDestination.route || targetState.destination.route == AppearanceDestination.route) {
                 fadeIn(animationSpec = tween(dur, easing = easing)) +
                         slideInHorizontally(animationSpec = tween(dur, easing = easing)) { slideInPx }
             } else {
@@ -59,7 +64,7 @@ fun RootedNavHost(
             fadeIn(animationSpec = tween(dur, easing = easing))
         },
         popExitTransition = {
-            if (initialState.destination.route == SettingsDestination.route) {
+            if (initialState.destination.route == SettingsDestination.route || initialState.destination.route == AppearanceDestination.route) {
                 fadeOut(animationSpec = tween(dur, easing = easing)) +
                         slideOutHorizontally(animationSpec = tween(dur, easing = easing)) { slideInPx }
             } else {
@@ -99,9 +104,27 @@ fun RootedNavHost(
             )
         }
         composable(SettingsDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val settingsViewModel: SettingsViewModel = viewModel(
+                factory = SettingsViewModel.provideFactory(app.container.settingsRepository)
+            )
             SettingsScreen(
                 modifier = Modifier.fillMaxSize(),
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onAppearanceClick = { navController.navigate(AppearanceDestination.route) }
+            )
+        }
+        composable(AppearanceDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val settingsViewModel: SettingsViewModel = viewModel(
+                factory = SettingsViewModel.provideFactory(app.container.settingsRepository)
+            )
+            AppearanceScreen(
+                viewModel = settingsViewModel,
+                onBack = { navController.popBackStack() },
+                modifier = Modifier.fillMaxSize()
             )
         }
     }
