@@ -1,0 +1,19 @@
+package com.rooted.app.data.local
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "workout_days")
+data class WorkoutDayEntity(
+    @PrimaryKey val dateEpochDay: Long,
+    val status: String,
+    val sessionType: String
+)
+
+@Entity(tableName = "set_logs", primaryKeys = ["dateEpochDay", "exerciseId", "setIndex"])
+data class SetLogEntity(
+    val dateEpochDay: Long,
+    val exerciseId: String,
+    val setIndex: Int,
+    val reps: Int
+)

@@ -12,12 +12,14 @@ import com.rooted.app.data.repository.RoomFaithRepository
 import com.rooted.app.data.repository.RoomJournalRepository
 import com.rooted.app.data.repository.RoomNutritionRepository
 import com.rooted.app.data.repository.RoomSobrietyRepository
+import com.rooted.app.data.repository.RoomWorkoutRepository
 import com.rooted.app.domain.model.LockTimeout
 import com.rooted.app.domain.repository.FaithRepository
 import com.rooted.app.domain.repository.JournalRepository
 import com.rooted.app.domain.repository.NutritionRepository
 import com.rooted.app.domain.repository.SettingsRepository
 import com.rooted.app.domain.repository.SobrietyRepository
+import com.rooted.app.domain.repository.WorkoutRepository
 import com.rooted.app.domain.util.AppLockState
 import com.rooted.app.domain.util.ClockProvider
 import com.rooted.app.domain.util.SystemClockProvider
@@ -34,6 +36,7 @@ interface AppContainer {
     val nutritionRepository: NutritionRepository
     val journalRepository: JournalRepository
     val faithRepository: FaithRepository
+    val workoutRepository: WorkoutRepository
     val clockProvider: ClockProvider
     val database: RootedDatabase
     val faithDatabase: FaithDatabase
@@ -82,6 +85,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val faithRepository: FaithRepository by lazy {
         RoomFaithRepository(faithDatabase.faithDao())
+    }
+
+    override val workoutRepository: WorkoutRepository by lazy {
+        RoomWorkoutRepository(database.workoutDao())
     }
 
     override val clockProvider: ClockProvider by lazy {
