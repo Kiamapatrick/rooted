@@ -24,8 +24,22 @@ class FakeSettingsRepository : SettingsRepository {
     private val _themeMode = MutableStateFlow(ThemeMode.System)
     override val themeMode: Flow<ThemeMode> = _themeMode.asStateFlow()
 
+    private val _proteinGoal = MutableStateFlow(100)
+    override val proteinGoalGrams: Flow<Int> = _proteinGoal.asStateFlow()
+
+    private val _waterGoal = MutableStateFlow(8)
+    override val waterGoalGlasses: Flow<Int> = _waterGoal.asStateFlow()
+
     override suspend fun setThemeMode(mode: ThemeMode) {
         _themeMode.value = mode
+    }
+
+    override suspend fun setProteinGoal(grams: Int) {
+        _proteinGoal.value = grams
+    }
+
+    override suspend fun setWaterGoal(glasses: Int) {
+        _waterGoal.value = glasses
     }
 }
 

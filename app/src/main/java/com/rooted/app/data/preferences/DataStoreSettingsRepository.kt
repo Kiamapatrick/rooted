@@ -2,6 +2,7 @@ package com.rooted.app.data.preferences
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.rooted.app.domain.model.ThemeMode
@@ -14,6 +15,8 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 class DataStoreSettingsRepository(private val context: Context) : SettingsRepository {
     private object PreferencesKeys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val PROTEIN_GOAL = intPreferencesKey("protein_goal")
+        val WATER_GOAL = intPreferencesKey("water_goal")
     }
 
     override val themeMode: Flow<ThemeMode> = context.dataStore.data
@@ -29,6 +32,28 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
     override suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.THEME_MODE] = mode.name
+        }
+    }
+
+    override val proteinGoalGrams: Flow<Int> = context.dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.PROTEIN_GOAL] ?: 100
+        }
+
+    override val waterGoalGlasses: Flow<Int> = context.dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.WATER_GOAL] ?: 8
+        }
+
+    override suspend fun setProteinGoal(grams: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PROTEIN_GOAL] = grams.coerceAtLeast(0)
+        }
+    }
+
+    override suspend fun setWaterGoal(glasses: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.WATER_GOAL] = glasses.coerceAtLeast(0)
         }
     }
 }
