@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.rooted.app.core.base.UiState
+import com.rooted.app.domain.model.MealSlot
 import com.rooted.app.domain.repository.NutritionRepository
 import com.rooted.app.domain.repository.SettingsRepository
 import com.rooted.app.domain.util.ClockProvider

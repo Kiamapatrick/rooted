@@ -1,7 +1,7 @@
 package com.rooted.app.domain.repository
 
+import com.rooted.app.domain.model.MealSlot
 import com.rooted.app.domain.model.NutritionDay
-import com.rooted.app.feature.nutrition.MealSlot
 import kotlinx.coroutines.flow.Flow
 
 interface NutritionRepository {

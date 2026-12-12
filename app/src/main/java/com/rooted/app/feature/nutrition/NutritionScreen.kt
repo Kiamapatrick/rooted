@@ -1,5 +1,6 @@
 package com.rooted.app.feature.nutrition
 
+import com.rooted.app.domain.model.MealSlot
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition

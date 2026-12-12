@@ -3,7 +3,7 @@ package com.rooted.app.data.local
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
-import com.rooted.app.feature.nutrition.MealSlot
+import com.rooted.app.domain.model.MealSlot
 import kotlinx.coroutines.flow.Flow
 
 @Dao

@@ -2,9 +2,9 @@ package com.rooted.app.data.repository
 
 import com.rooted.app.data.local.NutritionDao
 import com.rooted.app.data.local.toDomain
+import com.rooted.app.domain.model.MealSlot
 import com.rooted.app.domain.model.NutritionDay
 import com.rooted.app.domain.repository.NutritionRepository
-import com.rooted.app.feature.nutrition.MealSlot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

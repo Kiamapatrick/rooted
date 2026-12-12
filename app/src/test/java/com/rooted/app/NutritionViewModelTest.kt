@@ -1,8 +1,8 @@
 package com.rooted.app
 
+import com.rooted.app.domain.model.MealSlot
 import com.rooted.app.domain.model.NutritionDay
 import com.rooted.app.domain.repository.NutritionRepository
-import com.rooted.app.feature.nutrition.MealSlot
 import com.rooted.app.feature.nutrition.NutritionViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
