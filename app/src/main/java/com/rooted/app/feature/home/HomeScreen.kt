@@ -655,11 +655,31 @@ fun BeginAgainDialog(
             )
         },
         text = {
-            Text(
-                text = "Reset the counter to today? Every step is a new beginning.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column {
+                Text(
+                    text = "For a righteous man falls seven times and rises up again, " +
+                        "but the wicked are overthrown by calamity.",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = LiterataFontFamily,
+                        fontStyle = FontStyle.Italic,
+                        fontWeight = FontWeight.Normal,
+                        lineHeight = 30.sp
+                    ),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(RootedSpacing.sm))
+                Text(
+                    text = "Proverbs 24:16 - World English Bible",
+                    style = RootedTheme.type.scriptureReference,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(RootedSpacing.lg))
+                Text(
+                    text = "Rise. Your counter starts again from today.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         },
         confirmButton = {
             TextButton(
