@@ -4,13 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.rooted.app.core.base.UiState
+import com.rooted.app.domain.repository.NutritionRepository
 import com.rooted.app.domain.repository.SobrietyRepository
 import com.rooted.app.domain.util.ClockProvider
 import com.rooted.app.domain.util.daysSince
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -18,26 +21,42 @@ import java.time.LocalDate
 data class HomeUiState(
     val days: Int? = null,
     val startDate: LocalDate? = null,
-    val today: LocalDate = LocalDate.now()
+    val today: LocalDate = LocalDate.now(),
+    val mealsSummary: String? = null
 ) : UiState
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val sobrietyRepository: SobrietyRepository,
+    private val nutritionRepository: NutritionRepository,
     private val clockProvider: ClockProvider
 ) : ViewModel() {
 
     private val currentDate = MutableStateFlow(clockProvider.today())
 
-    val uiState: StateFlow<HomeUiState> = combine(
-        sobrietyRepository.sobriety,
-        currentDate
-    ) { sobriety, today ->
-        if (sobriety == null) {
-            HomeUiState(days = null, startDate = null, today = today)
-        } else {
-            val start = LocalDate.ofEpochDay(sobriety.startDateEpochDays)
-            val days = daysSince(start.toEpochDay(), today.toEpochDay())
-            HomeUiState(days = days, startDate = start, today = today)
+    val uiState: StateFlow<HomeUiState> = currentDate.flatMapLatest { today ->
+        combine(
+            sobrietyRepository.sobriety,
+            nutritionRepository.observeDay(today.toEpochDay())
+        ) { sobriety, nutritionDay ->
+            val (days, start) = if (sobriety == null) {
+                Pair(null, null)
+            } else {
+                val s = LocalDate.ofEpochDay(sobriety.startDateEpochDays)
+                Pair(daysSince(s.toEpochDay(), today.toEpochDay()), s)
+            }
+            val totalMeals = nutritionDay?.totalMeals ?: 0
+            val mealsSummary = if (totalMeals > 0) {
+                "$totalMeals ${if (totalMeals == 1) "meal" else "meals"} logged"
+            } else {
+                null
+            }
+            HomeUiState(
+                days = days,
+                startDate = start,
+                today = today,
+                mealsSummary = mealsSummary
+            )
         }
     }.stateIn(
         scope = viewModelScope,
@@ -66,11 +85,12 @@ class HomeViewModel(
     companion object {
         fun provideFactory(
             sobrietyRepository: SobrietyRepository,
+            nutritionRepository: NutritionRepository,
             clockProvider: ClockProvider
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return HomeViewModel(sobrietyRepository, clockProvider) as T
+                return HomeViewModel(sobrietyRepository, nutritionRepository, clockProvider) as T
             }
         }
     }

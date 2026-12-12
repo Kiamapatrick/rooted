@@ -29,7 +29,9 @@ import com.rooted.app.feature.home.HomeScreen
 import com.rooted.app.feature.home.HomeViewModel
 import com.rooted.app.feature.journal.JournalScreen
 import com.rooted.app.feature.nutrition.NutritionScreen
+import com.rooted.app.feature.nutrition.NutritionViewModel
 import com.rooted.app.feature.settings.AppearanceScreen
+import com.rooted.app.feature.settings.NutritionGoalsScreen
 import com.rooted.app.feature.settings.SettingsScreen
 import com.rooted.app.feature.settings.SettingsViewModel
 
@@ -50,7 +52,10 @@ fun RootedNavHost(
         startDestination = HomeDestination.route,
         modifier = modifier.fillMaxSize(),
         enterTransition = {
-            if (targetState.destination.route == SettingsDestination.route || targetState.destination.route == AppearanceDestination.route) {
+            if (targetState.destination.route == SettingsDestination.route ||
+                targetState.destination.route == AppearanceDestination.route ||
+                targetState.destination.route == NutritionGoalsDestination.route
+            ) {
                 fadeIn(animationSpec = tween(dur, easing = easing)) +
                         slideInHorizontally(animationSpec = tween(dur, easing = easing)) { slideInPx }
             } else {
@@ -65,7 +70,10 @@ fun RootedNavHost(
             fadeIn(animationSpec = tween(dur, easing = easing))
         },
         popExitTransition = {
-            if (initialState.destination.route == SettingsDestination.route || initialState.destination.route == AppearanceDestination.route) {
+            if (initialState.destination.route == SettingsDestination.route ||
+                initialState.destination.route == AppearanceDestination.route ||
+                initialState.destination.route == NutritionGoalsDestination.route
+            ) {
                 fadeOut(animationSpec = tween(dur, easing = easing)) +
                         slideOutHorizontally(animationSpec = tween(dur, easing = easing)) { slideInPx }
             } else {
@@ -80,6 +88,7 @@ fun RootedNavHost(
             val homeViewModel: HomeViewModel = viewModel(
                 factory = HomeViewModel.provideFactory(
                     app.container.sobrietyRepository,
+                    app.container.nutritionRepository,
                     app.container.clockProvider
                 )
             )
@@ -104,7 +113,17 @@ fun RootedNavHost(
             )
         }
         composable(NutritionDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val nutritionViewModel: NutritionViewModel = viewModel(
+                factory = NutritionViewModel.provideFactory(
+                    app.container.nutritionRepository,
+                    app.container.settingsRepository,
+                    app.container.clockProvider
+                )
+            )
             NutritionScreen(
+                viewModel = nutritionViewModel,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -122,7 +141,8 @@ fun RootedNavHost(
             SettingsScreen(
                 modifier = Modifier.fillMaxSize(),
                 onBack = { navController.popBackStack() },
-                onAppearanceClick = { navController.navigate(AppearanceDestination.route) }
+                onAppearanceClick = { navController.navigate(AppearanceDestination.route) },
+                onNutritionGoalsClick = { navController.navigate(NutritionGoalsDestination.route) }
             )
         }
         composable(AppearanceDestination.route) {
@@ -132,6 +152,18 @@ fun RootedNavHost(
                 factory = SettingsViewModel.provideFactory(app.container.settingsRepository)
             )
             AppearanceScreen(
+                viewModel = settingsViewModel,
+                onBack = { navController.popBackStack() },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(NutritionGoalsDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val settingsViewModel: SettingsViewModel = viewModel(
+                factory = SettingsViewModel.provideFactory(app.container.settingsRepository)
+            )
+            NutritionGoalsScreen(
                 viewModel = settingsViewModel,
                 onBack = { navController.popBackStack() },
                 modifier = Modifier.fillMaxSize()

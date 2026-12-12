@@ -294,9 +294,10 @@ fun HomeScreenContent(
             showChevron = true,
             modifier = Modifier.rootedEnter(5, isFirstOpen)
         )
+        val mealsSupporting = uiState.mealsSummary ?: "Protein and meal tracking"
         ContentRow(
             title = "Meals",
-            supporting = "Protein and meal tracking",
+            supporting = mealsSupporting,
             onClick = onNavigateToNutrition,
             showChevron = true,
             modifier = Modifier.rootedEnter(5, isFirstOpen)

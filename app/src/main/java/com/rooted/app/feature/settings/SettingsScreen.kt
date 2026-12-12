@@ -23,7 +23,8 @@ import com.rooted.app.core.design.ScreenHeader
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
-    onAppearanceClick: () -> Unit = {}
+    onAppearanceClick: () -> Unit = {},
+    onNutritionGoalsClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -56,6 +57,12 @@ fun SettingsScreen(
             supporting = "Dark mode, light mode, and theme preferences",
             showChevron = true,
             onClick = onAppearanceClick
+        )
+        ContentRow(
+            title = "Nutrition goals",
+            supporting = "Protein goal and water intake target",
+            showChevron = true,
+            onClick = onNutritionGoalsClick
         )
         ContentRow(
             title = "Privacy & Data",
