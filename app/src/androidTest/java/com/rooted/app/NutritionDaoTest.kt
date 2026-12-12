@@ -50,4 +50,18 @@ class NutritionDaoTest {
         val day = dao.observeDay(epochDay).first()
         assertEquals(calls, day?.breakfast ?: 0)
     }
+
+    @Test
+    fun adjustAndSet_onEmptyDatabase_createRow() = runBlocking {
+        dao.adjustProtein(20001L, 25)
+        dao.adjustWater(20001L, 2)
+        assertEquals(25, dao.getDay(20001L)?.proteinGrams)
+        assertEquals(2, dao.getDay(20001L)?.waterGlasses)
+
+        dao.setProteinValue(20002L, 40)
+        assertEquals(40, dao.getDay(20002L)?.proteinGrams)
+
+        dao.setWaterValue(20003L, 5)
+        assertEquals(5, dao.getDay(20003L)?.waterGlasses)
+    }
 }

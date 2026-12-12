@@ -45,6 +45,10 @@ Rooted is a private, offline-first Android application for personal growth, Cath
 - Visual restraint: no gradients, decorative lines
 - Accessibility: dynamic type, TalkBack, contrast AA
 
+### Faith content database
+- Any change to faith_content.db must bump FaithDatabase version AND the asset's PRAGMA user_version to the same number.
+- FaithDatabase is replaced on every bump. Never store user data in it (highlights, streaks, etc. belong in RootedDatabase).
+
 ## Development Commands
 
 ```bash

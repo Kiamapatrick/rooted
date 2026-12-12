@@ -584,7 +584,7 @@ def main():
 
         CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY, identity_hash TEXT);
         INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '50f47dee80ec89c5eadbe89c6b3fc60a');
-        PRAGMA user_version = 2;
+        PRAGMA user_version = 3;
     """)
 
     total_readings = 0

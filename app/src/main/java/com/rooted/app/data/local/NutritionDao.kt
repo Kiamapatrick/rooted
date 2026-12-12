@@ -17,7 +17,11 @@ interface NutritionDao {
     @Query("SELECT * FROM nutrition_logs WHERE dateEpochDay >= :startEpochDay AND dateEpochDay <= :endEpochDay")
     fun observeRange(startEpochDay: Long, endEpochDay: Long): Flow<List<NutritionLogEntity>>
 
-    @Query("INSERT OR IGNORE INTO nutrition_logs (dateEpochDay) VALUES (:epochDay)")
+    @Query(
+        "INSERT OR IGNORE INTO nutrition_logs " +
+            "(dateEpochDay, breakfast, lunch, dinner, snacks, proteinGrams, waterGlasses) " +
+            "VALUES (:epochDay, 0, 0, 0, 0, 0, 0)"
+    )
     suspend fun ensureDay(epochDay: Long)
 
     @Query("UPDATE nutrition_logs SET breakfast = MAX(0, breakfast + :delta) WHERE dateEpochDay = :epochDay")

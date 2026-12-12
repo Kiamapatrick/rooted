@@ -12,7 +12,7 @@ import androidx.room.RoomDatabase
         ReadingEntity::class,
         ReadingSegmentEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class FaithDatabase : RoomDatabase() {

@@ -1,5 +1,6 @@
 package com.rooted.app.feature.home
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -11,6 +12,7 @@ import com.rooted.app.domain.repository.NutritionRepository
 import com.rooted.app.domain.repository.SobrietyRepository
 import com.rooted.app.domain.util.ClockProvider
 import com.rooted.app.domain.util.daysSince
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,8 +45,8 @@ class HomeViewModel(
 
     val uiState: StateFlow<HomeUiState> = currentDate.flatMapLatest { today ->
         flow {
-            val vod = faithRepository.getVerseOfTheDayText(today)
-            val readings = faithRepository.readingsFor(today)
+            val vod = faithOrNull { faithRepository.getVerseOfTheDayText(today) }
+            val readings = faithOrNull { faithRepository.readingsFor(today) }
             emit(Pair(vod, readings))
         }.combine(
             combine(
@@ -96,6 +98,16 @@ class HomeViewModel(
             refresh()
         }
     }
+
+    private suspend fun <T> faithOrNull(block: suspend () -> T?): T? =
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("HomeViewModel", "Faith content unavailable", e)
+            null
+        }
 
     companion object {
         fun provideFactory(
