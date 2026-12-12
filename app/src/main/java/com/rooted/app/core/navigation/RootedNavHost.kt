@@ -38,26 +38,22 @@ fun RootedNavHost(
         }
         composable(FaithDestination.route) {
             FaithScreen(
-                modifier = Modifier.fillMaxSize(),
-                onBack = { navController.popBackStack() }
+                modifier = Modifier.fillMaxSize()
             )
         }
         composable(FitnessDestination.route) {
             FitnessScreen(
-                modifier = Modifier.fillMaxSize(),
-                onBack = { navController.popBackStack() }
+                modifier = Modifier.fillMaxSize()
             )
         }
         composable(NutritionDestination.route) {
             NutritionScreen(
-                modifier = Modifier.fillMaxSize(),
-                onBack = { navController.popBackStack() }
+                modifier = Modifier.fillMaxSize()
             )
         }
         composable(JournalDestination.route) {
             JournalScreen(
-                modifier = Modifier.fillMaxSize(),
-                onBack = { navController.popBackStack() }
+                modifier = Modifier.fillMaxSize()
             )
         }
         composable(SettingsDestination.route) {

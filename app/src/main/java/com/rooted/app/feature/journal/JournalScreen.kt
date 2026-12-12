@@ -1,89 +1,93 @@
 package com.rooted.app.feature.journal
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rooted.app.core.design.ContentRow
+import com.rooted.app.core.design.LiterataFontFamily
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.core.design.ScreenHeader
 
 @Composable
 fun JournalScreen(
-    modifier: Modifier = Modifier,
-    onBack: () -> Unit
+    modifier: Modifier = Modifier
 ) {
-    val spacing = RootedSpacing
-
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(spacing.screenHorizontal),
-        verticalArrangement = Arrangement.spacedBy(spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = RootedSpacing.screenHorizontal)
+            .padding(bottom = 96.dp)
     ) {
-        Text(
-            text = "Journal",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary
+        ScreenHeader(
+            overline = "JOURNAL",
+            title = "Your thoughts, kept private."
         )
+
+        Box(
+            modifier = Modifier
+                .width(40.dp)
+                .height(2.dp)
+                .background(RootedTheme.colors.accent)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = "Private reflections, gratitude, and prayer",
-            style = MaterialTheme.typography.bodyLarge,
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = LiterataFontFamily,
+                fontStyle = FontStyle.Italic,
+                fontSize = 18.sp,
+                lineHeight = 28.sp
+            ),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            )
-        ) {
-            Column(
-                modifier = Modifier.padding(spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(spacing.md)
-            ) {
-                Text(
-                    text = "Planned Features",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text(
-                    text = "\u2022 Daily free-form entry\n\u2022 Gratitude prompts (3 things)\n\u2022 Prayer intentions list\n\u2022 Examination of conscience\n\u2022 Search & filter entries\n\u2022 Export/backup (local only)\n\u2022 Passcode/biometric lock",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Spacer(modifier = Modifier.height(32.dp))
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-            )
-        ) {
-            Column(
-                modifier = Modifier.padding(spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(spacing.md)
-            ) {
-                Text(
-                    text = "Philosophy",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text(
-                    text = "Your thoughts are yours alone.\nNo cloud, no analytics, no sharing.\nA safe place to be honest with yourself and God.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Text(
+            text = "COMING SOON",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        ContentRow(title = "Daily free-form entry")
+        ContentRow(title = "Gratitude prompts (3 things)")
+        ContentRow(title = "Prayer intentions list")
+        ContentRow(title = "Examination of conscience")
+        ContentRow(title = "Search & filter entries")
+        ContentRow(title = "Export/backup (local only)")
+        ContentRow(title = "Passcode/biometric lock")
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Text(
+            text = "Your thoughts are yours alone. No cloud, no analytics, no sharing. A safe place to be honest with yourself and God.",
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = LiterataFontFamily,
+                fontStyle = FontStyle.Italic,
+                fontSize = 16.sp,
+                lineHeight = 24.sp
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -91,6 +95,6 @@ fun JournalScreen(
 @Composable
 fun JournalScreenPreview() {
     RootedTheme {
-        JournalScreen(onBack = {})
+        JournalScreen()
     }
 }

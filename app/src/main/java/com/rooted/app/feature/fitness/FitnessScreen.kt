@@ -1,89 +1,92 @@
 package com.rooted.app.feature.fitness
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rooted.app.core.design.ContentRow
+import com.rooted.app.core.design.LiterataFontFamily
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.core.design.ScreenHeader
 
 @Composable
 fun FitnessScreen(
-    modifier: Modifier = Modifier,
-    onBack: () -> Unit
+    modifier: Modifier = Modifier
 ) {
-    val spacing = RootedSpacing
-
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(spacing.screenHorizontal),
-        verticalArrangement = Arrangement.spacedBy(spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = RootedSpacing.screenHorizontal)
+            .padding(bottom = 96.dp)
     ) {
-        Text(
-            text = "Fitness",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary
+        ScreenHeader(
+            overline = "FITNESS",
+            title = "Show up. Do the work."
         )
+
+        Box(
+            modifier = Modifier
+                .width(40.dp)
+                .height(2.dp)
+                .background(RootedTheme.colors.accent)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = "Simple home workouts for strength",
-            style = MaterialTheme.typography.bodyLarge,
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = LiterataFontFamily,
+                fontStyle = FontStyle.Italic,
+                fontSize = 18.sp,
+                lineHeight = 28.sp
+            ),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            )
-        ) {
-            Column(
-                modifier = Modifier.padding(spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(spacing.md)
-            ) {
-                Text(
-                    text = "Planned Features",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text(
-                    text = "\u2022 Rotating workout split (Chest, Arms, Legs)\n\u2022 Bodyweight & minimal equipment exercises\n\u2022 Timer-based sets with rest periods\n\u2022 Progress tracking (reps, sets, difficulty)\n\u2022 Exercise demonstrations\n\u2022 Weekly schedule view",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Spacer(modifier = Modifier.height(32.dp))
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-            )
-        ) {
-            Column(
-                modifier = Modifier.padding(spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(spacing.md)
-            ) {
-                Text(
-                    text = "Philosophy",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text(
-                    text = "Consistency over intensity.\nShow up, do the work, move on.\nNo shame for missed days.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Text(
+            text = "COMING SOON",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        ContentRow(title = "Rotating workout split (Chest, Arms, Legs)")
+        ContentRow(title = "Bodyweight & minimal equipment exercises")
+        ContentRow(title = "Timer-based sets with rest periods")
+        ContentRow(title = "Progress tracking (reps, sets, difficulty)")
+        ContentRow(title = "Exercise demonstrations")
+        ContentRow(title = "Weekly schedule view")
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Text(
+            text = "Consistency over intensity. Show up, do the work, move on. No shame for missed days.",
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = LiterataFontFamily,
+                fontStyle = FontStyle.Italic,
+                fontSize = 16.sp,
+                lineHeight = 24.sp
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -91,6 +94,6 @@ fun FitnessScreen(
 @Composable
 fun FitnessScreenPreview() {
     RootedTheme {
-        FitnessScreen(onBack = {})
+        FitnessScreen()
     }
 }

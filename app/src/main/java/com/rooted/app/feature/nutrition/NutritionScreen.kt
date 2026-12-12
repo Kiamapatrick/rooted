@@ -1,89 +1,92 @@
 package com.rooted.app.feature.nutrition
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rooted.app.core.design.ContentRow
+import com.rooted.app.core.design.LiterataFontFamily
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
+import com.rooted.app.core.design.ScreenHeader
 
 @Composable
 fun NutritionScreen(
-    modifier: Modifier = Modifier,
-    onBack: () -> Unit
+    modifier: Modifier = Modifier
 ) {
-    val spacing = RootedSpacing
-
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(spacing.screenHorizontal),
-        verticalArrangement = Arrangement.spacedBy(spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = RootedSpacing.screenHorizontal)
+            .padding(bottom = 96.dp)
     ) {
-        Text(
-            text = "Nutrition",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary
+        ScreenHeader(
+            overline = "NUTRITION",
+            title = "Eat simply."
         )
+
+        Box(
+            modifier = Modifier
+                .width(40.dp)
+                .height(2.dp)
+                .background(RootedTheme.colors.accent)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = "Simple meal & protein awareness",
-            style = MaterialTheme.typography.bodyLarge,
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = LiterataFontFamily,
+                fontStyle = FontStyle.Italic,
+                fontSize = 18.sp,
+                lineHeight = 28.sp
+            ),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            )
-        ) {
-            Column(
-                modifier = Modifier.padding(spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(spacing.md)
-            ) {
-                Text(
-                    text = "Planned Features",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text(
-                    text = "\u2022 Meal counter (Breakfast, Lunch, Dinner, Snacks)\n\u2022 Protein goal tracker (simple tally)\n\u2022 Water intake reminder\n\u2022 No calorie counting\n\u2022 No macro breakdowns\n\u2022 Weekly summary view",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Spacer(modifier = Modifier.height(32.dp))
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-            )
-        ) {
-            Column(
-                modifier = Modifier.padding(spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(spacing.md)
-            ) {
-                Text(
-                    text = "Philosophy",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text(
-                    text = "Eat real food. Prioritize protein.\nStay hydrated. Keep it simple.\nNo obsession, no guilt.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Text(
+            text = "COMING SOON",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        ContentRow(title = "Meal counter (Breakfast, Lunch, Dinner, Snacks)")
+        ContentRow(title = "Protein goal tracker (simple tally)")
+        ContentRow(title = "Water intake reminder")
+        ContentRow(title = "No calorie counting")
+        ContentRow(title = "No macro breakdowns")
+        ContentRow(title = "Weekly summary view")
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Text(
+            text = "Eat real food. Prioritize protein. Stay hydrated. Keep it simple. No obsession, no guilt.",
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = LiterataFontFamily,
+                fontStyle = FontStyle.Italic,
+                fontSize = 16.sp,
+                lineHeight = 24.sp
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -91,6 +94,6 @@ fun NutritionScreen(
 @Composable
 fun NutritionScreenPreview() {
     RootedTheme {
-        NutritionScreen(onBack = {})
+        NutritionScreen()
     }
 }
