@@ -1,20 +1,20 @@
 package com.rooted.app
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.domain.model.ThemeMode
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,25 +25,42 @@ class MainActivity : ComponentActivity() {
         val app = applicationContext as RootedApplication
         var themeModeLoaded by mutableStateOf<ThemeMode?>(null)
 
-        lifecycleScope.launch {
-            themeModeLoaded = app.container.settingsRepository.themeMode.first()
-        }
-
         splashScreen.setKeepOnScreenCondition {
             themeModeLoaded == null
         }
 
         setContent {
-            val themeMode by app.container.settingsRepository.themeMode.collectAsStateWithLifecycle(initialValue = themeModeLoaded ?: ThemeMode.System)
-            themeModeLoaded = themeMode
+            val themeMode: ThemeMode? by app.container.settingsRepository.themeMode
+                .collectAsStateWithLifecycle(initialValue = null)
 
-            val darkTheme = when (themeMode) {
-                ThemeMode.System -> isSystemInDarkTheme()
-                ThemeMode.Light -> false
-                ThemeMode.Dark -> true
-            }
-            RootedTheme(darkTheme = darkTheme) {
-                RootedApp()
+            val loadedMode = themeMode
+            if (loadedMode != null) {
+                themeModeLoaded = loadedMode
+                val darkTheme = when (loadedMode) {
+                    ThemeMode.System -> isSystemInDarkTheme()
+                    ThemeMode.Light -> false
+                    ThemeMode.Dark -> true
+                }
+
+                DisposableEffect(darkTheme) {
+                    enableEdgeToEdge(
+                        statusBarStyle = if (darkTheme) {
+                            SystemBarStyle.dark(Color.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                        },
+                        navigationBarStyle = if (darkTheme) {
+                            SystemBarStyle.dark(Color.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                        }
+                    )
+                    onDispose {}
+                }
+
+                RootedTheme(darkTheme = darkTheme) {
+                    RootedApp()
+                }
             }
         }
     }
