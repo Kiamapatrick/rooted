@@ -7,10 +7,13 @@ import com.rooted.app.data.preferences.DataStoreSettingsRepository
 import com.rooted.app.data.repository.RoomSobrietyRepository
 import com.rooted.app.domain.repository.SettingsRepository
 import com.rooted.app.domain.repository.SobrietyRepository
+import com.rooted.app.domain.util.ClockProvider
+import com.rooted.app.domain.util.SystemClockProvider
 
 interface AppContainer {
     val settingsRepository: SettingsRepository
     val sobrietyRepository: SobrietyRepository
+    val clockProvider: ClockProvider
     val database: RootedDatabase
 }
 
@@ -29,5 +32,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val sobrietyRepository: SobrietyRepository by lazy {
         RoomSobrietyRepository(database.sobrietyDao())
+    }
+
+    override val clockProvider: ClockProvider by lazy {
+        SystemClockProvider()
     }
 }
