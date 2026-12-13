@@ -3,6 +3,7 @@ package com.rooted.app.feature.home
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -94,6 +95,8 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -222,7 +225,7 @@ fun HomeScreenContent(
     ) {
         ScreenHeader(
             overline = todayText,
-            title = "Welcome back.",
+            title = greeting(hour),
             modifier = Modifier.rootedEnter(0, true),
             trailing = {
                 Box(
@@ -305,6 +308,27 @@ fun HomeScreenContent(
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
 
         // 4. Today cards
+        val doneToday = listOf(
+            todayState.workoutStatus != null,
+            todayState.breakfast + todayState.lunch + todayState.dinner > 0,
+            todayState.wroteToday
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = RootedSpacing.md),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "TODAY",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = "${doneToday.count { it }} of 3 done",
+                style = MaterialTheme.typography.labelMedium,
+                color = RootedTheme.colors.accentText
+            )
+        }
+
         TodayCard(
             title = "Prayer",
             supporting = rosaryLine(todayState.today.dayOfWeek),
@@ -315,19 +339,22 @@ fun HomeScreenContent(
             title = "Fitness",
             supporting = fitnessLine(todayState.today.dayOfWeek, todayState.workoutStatus),
             onClick = onNavigateToFitness,
-            modifier = Modifier.rootedEnter(5, true)
+            modifier = Modifier.rootedEnter(5, true),
+            done = doneToday[0]
         )
         TodayCard(
             title = "Meals",
             supporting = mealLine(hour, todayState.breakfast, todayState.lunch, todayState.dinner),
             onClick = onNavigateToNutrition,
-            modifier = Modifier.rootedEnter(6, true)
+            modifier = Modifier.rootedEnter(6, true),
+            done = doneToday[1]
         )
         TodayCard(
             title = "Journal",
             supporting = journalLine(hour, todayState.wroteToday),
             onClick = onNavigateToJournal,
-            modifier = Modifier.rootedEnter(7, true)
+            modifier = Modifier.rootedEnter(7, true),
+            done = doneToday[2]
         )
 
         Spacer(modifier = Modifier.height(RootedSpacing.xl))
@@ -503,9 +530,25 @@ private fun CounterBlock(
         startDate.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
     }
 
+    val sweep = remember { Animatable(if (reducedMotion) 1f else 0f) }
+    LaunchedEffect(Unit) { sweep.animateTo(1f, tween(durationMillis = 900)) }
+
+    val totalHours = elapsed.days * 24 + elapsed.hours
+    val pulse = remember { Animatable(0f) }
+    var lastHour by remember(startMillis) { mutableLongStateOf(totalHours) }
+    LaunchedEffect(startMillis, totalHours) {
+        val completedHour = totalHours > lastHour
+        lastHour = totalHours
+        if (completedHour && !reducedMotion) {
+            pulse.snapTo(0f)
+            pulse.animateTo(1f, tween(durationMillis = 1600))
+            pulse.snapTo(0f)
+        }
+    }
+
     Box(
         modifier = Modifier
-            .size(240.dp)
+            .size(200.dp)
             .clickable(onClickLabel = "Change start date", onClick = onClick)
             .semantics(mergeDescendants = true) {},
         contentAlignment = Alignment.Center
@@ -513,9 +556,24 @@ private fun CounterBlock(
         Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
             val stroke = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
             drawArc(trackColor, -90f, 360f, false, style = stroke)
-            drawArc(ringColor, -90f, 360f * progress, false, style = stroke)
+            drawArc(ringColor, -90f, 360f * progress * sweep.value, false, style = stroke)
+            val p = pulse.value
+            if (p > 0f) {
+                drawCircle(
+                    color = ringColor.copy(alpha = 0.7f * (1f - p)),
+                    radius = size.minDimension / 2f * (1f + 0.15f * p),
+                    style = stroke
+                )
+            }
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            modifier = Modifier.graphicsLayer {
+                val bump = 1f + 0.12f * kotlin.math.sin(pulse.value * PI).toFloat()
+                scaleX = bump
+                scaleY = bump
+            },
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text(
                 text = elapsed.days.toString(),
                 style = RootedTheme.type.displayCounter,
@@ -527,7 +585,7 @@ private fun CounterBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "${elapsed.hours} hrs ${elapsed.minutes} min ${elapsed.seconds} s",
+                text = "\${elapsed.hours} hrs \${elapsed.minutes} min \${elapsed.seconds} s",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -539,15 +597,19 @@ private fun CounterBlock(
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary
     )
+    Spacer(modifier = Modifier.height(RootedSpacing.sm))
     Text(
-        text = "Since $formattedSince",
+        text = "Since \$formattedSince",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Box(
         modifier = Modifier
             .defaultMinSize(minHeight = 48.dp)
-            .clickable(onClickLabel = "Begin again", onClick = onBeginAgainClick)
+            .clickable(
+                onClickLabel = "Begin again",
+                onClick = onBeginAgainClick
+            )
             .padding(horizontal = RootedSpacing.lg),
         contentAlignment = Alignment.Center
     ) {
@@ -564,7 +626,8 @@ private fun TodayCard(
     title: String,
     supporting: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    done: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -601,6 +664,14 @@ private fun TodayCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+        if (done) {
+            Text(
+                text = "✓",
+                style = MaterialTheme.typography.titleLarge,
+                color = RootedTheme.colors.accentText
+            )
+            Spacer(modifier = Modifier.width(RootedSpacing.sm))
         }
         Icon(
             painter = painterResource(id = R.drawable.ic_chevron_right),

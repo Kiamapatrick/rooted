@@ -53,3 +53,9 @@ fun journalLine(hour: Int, wroteToday: Boolean): String = when {
     hour < 18 -> "Nothing written yet today."
     else -> "How did today go?"
 }
+
+fun greeting(hour: Int): String = when (hour) {
+    in 4..11 -> "Good morning."
+    in 12..16 -> "Good afternoon."
+    else -> "Good evening."
+}
