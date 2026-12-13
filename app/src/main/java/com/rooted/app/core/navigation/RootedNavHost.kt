@@ -36,6 +36,7 @@ import com.rooted.app.feature.faith.FaithScreen
 import com.rooted.app.feature.faith.FaithViewModel
 import java.time.LocalDate
 import com.rooted.app.feature.fitness.FitnessScreen
+import com.rooted.app.feature.fitness.FitnessViewModel
 import com.rooted.app.feature.home.HomeScreen
 import com.rooted.app.feature.home.HomeViewModel
 import com.rooted.app.feature.journal.JournalEditorScreen
@@ -248,7 +249,16 @@ fun RootedNavHost(
             )
         }
         composable(FitnessDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val fitnessViewModel: FitnessViewModel = viewModel(
+                factory = FitnessViewModel.provideFactory(
+                    app.container.workoutRepository,
+                    app.container.clockProvider
+                )
+            )
             FitnessScreen(
+                viewModel = fitnessViewModel,
                 modifier = Modifier.fillMaxSize()
             )
         }
