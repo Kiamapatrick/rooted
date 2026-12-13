@@ -36,10 +36,11 @@ data class WorkoutDay(
     /** Calculate current elapsed time in milliseconds, accounting for potential device reboot.
      * Uses a dual-clock approach with fallback: prefers monotonic clock when valid,
      * falls back to epoch time when monotonic clock has reset (reboot) or drifted significantly. */
-    fun elapsedMillis(): Long {
+    fun elapsedMillis(
+        nowEpoch: Long = System.currentTimeMillis(),
+        nowElapsed: Long = try { SystemClock.elapsedRealtime() } catch (_: Throwable) { nowEpoch }
+    ): Long {
         if (!sessionActive) return sessionDurationMillis
-        val nowEpoch = System.currentTimeMillis()
-        val nowElapsed = SystemClock.elapsedRealtime()
         val monotonicElapsed = nowElapsed - sessionStartElapsedRealtime + sessionDurationMillis
         val epochElapsed = nowEpoch - sessionStartEpochMillis + sessionDurationMillis
         

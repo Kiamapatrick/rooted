@@ -1,6 +1,5 @@
 package com.rooted.app.feature.fitness
 
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -66,9 +65,10 @@ class FitnessViewModel(
         val byDate = days.associateBy { it.dateEpochDay }
         val day = byDate[selected.toEpochDay()]
         val monday = today.minusDays(today.dayOfWeek.value - 1L)
-        val selectedEpochDay = selected.toEpochDay()
         val sessionActive = day?.sessionActive ?: false
-        val sessionElapsedMillis = day?.elapsedMillis() ?: 0L
+        val nowEpoch = clockProvider.nowMillis()
+        val nowElapsed = clockProvider.elapsedRealtime()
+        val sessionElapsedMillis = day?.elapsedMillis(nowEpoch, nowElapsed) ?: 0L
         return FitnessUiState(
             today = today,
             selected = selected,
@@ -88,7 +88,7 @@ class FitnessViewModel(
             isComeback = days.isNotEmpty() && byDate[today.toEpochDay()] == null &&
                 byDate[today.toEpochDay() - 1] == null,
             sessionActive = sessionActive,
-            sessionElapsedMillis = if (sessionActive) day?.elapsedMillis() ?: 0L else 0L
+            sessionElapsedMillis = if (sessionActive) sessionElapsedMillis else 0L
         )
     }
 
@@ -121,8 +121,8 @@ class FitnessViewModel(
 
     fun startWorkoutSession() {
         val epochDay = currentDate.value.toEpochDay()
-        val startEpochMillis = System.currentTimeMillis()
-        val startElapsedRealtime = SystemClock.elapsedRealtime()
+        val startEpochMillis = clockProvider.nowMillis()
+        val startElapsedRealtime = clockProvider.elapsedRealtime()
         val sessionType = WorkoutPlan.sessionFor(clockProvider.today().dayOfWeek).name
         viewModelScope.launch {
             repository.startSession(epochDay, startEpochMillis, startElapsedRealtime, sessionType)
@@ -133,7 +133,7 @@ class FitnessViewModel(
         val epochDay = currentDate.value.toEpochDay()
         viewModelScope.launch {
             val activeSession = repository.getActiveSession(epochDay)
-            val duration = activeSession?.elapsedMillis() ?: 0L
+            val duration = activeSession?.elapsedMillis(clockProvider.nowMillis(), clockProvider.elapsedRealtime()) ?: 0L
             repository.endSession(epochDay, duration)
         }
     }
@@ -142,7 +142,7 @@ class FitnessViewModel(
         val epochDay = currentDate.value.toEpochDay()
         viewModelScope.launch {
             val activeSession = repository.getActiveSession(epochDay)
-            val duration = activeSession?.elapsedMillis() ?: 0L
+            val duration = activeSession?.elapsedMillis(clockProvider.nowMillis(), clockProvider.elapsedRealtime()) ?: 0L
             repository.updateSessionDuration(epochDay, duration)
         }
     }

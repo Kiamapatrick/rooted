@@ -40,21 +40,24 @@ interface WorkoutDao {
         durationSeconds: Int,
         sessionType: String
     ) {
-        // Read current day state
         val existingDay = getDay(epochDay)
-        val timerFields = existingDay?.let {
-            Triple(it.sessionStartEpochMillis, it.sessionStartElapsedRealtime, it.sessionDurationMillis)
-        } ?: Triple(0L, 0L, 0L)
-        
-        upsertDay(WorkoutDayEntity(
-            dateEpochDay = epochDay,
-            status = "TRAINED",
-            sessionType = sessionType,
-            sessionStartEpochMillis = timerFields.first,
-            sessionStartElapsedRealtime = timerFields.second,
-            sessionDurationMillis = timerFields.third,
-            sessionActive = 1
-        ))
+        val dayToSave = if (existingDay != null) {
+            existingDay.copy(
+                status = "TRAINED",
+                sessionType = if (existingDay.status == "TRAINED") existingDay.sessionType else sessionType
+            )
+        } else {
+            WorkoutDayEntity(
+                dateEpochDay = epochDay,
+                status = "TRAINED",
+                sessionType = sessionType,
+                sessionStartEpochMillis = 0L,
+                sessionStartElapsedRealtime = 0L,
+                sessionDurationMillis = 0L,
+                sessionActive = 0
+            )
+        }
+        upsertDay(dayToSave)
         upsertSet(SetLogEntity(
             dateEpochDay = epochDay,
             exerciseId = exerciseId,
@@ -88,11 +91,10 @@ interface WorkoutDao {
             if (existing.sessionActive == 1) {
                 return
             }
-            // Update existing day - transition to TRAINED if it was RESTED, update timer fields
-            upsertDay(WorkoutDayEntity(
-                dateEpochDay = epochDay,
+            // Update existing day - transition to TRAINED if it was RESTED, update timer fields and session type
+            upsertDay(existing.copy(
                 status = "TRAINED",
-                sessionType = existing.sessionType,
+                sessionType = sessionType,
                 sessionStartEpochMillis = startEpochMillis,
                 sessionStartElapsedRealtime = startElapsedRealtime,
                 sessionDurationMillis = 0L,

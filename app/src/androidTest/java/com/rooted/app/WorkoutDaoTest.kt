@@ -6,14 +6,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.rooted.app.data.local.RootedDatabase
 import com.rooted.app.data.local.SetLogEntity
-import com.rooted.app.data.local.WorkoutDayEntity
 import com.rooted.app.data.local.WorkoutDao
+import com.rooted.app.data.local.WorkoutDayEntity
 import com.rooted.app.domain.model.DayStatus
 import com.rooted.app.domain.model.SessionType
-import com.rooted.app.domain.model.SetLog
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,7 +40,6 @@ class WorkoutDaoTest {
     @Test
     fun logSet_onEmptyDb_createsTrainedDayAndSet() = runBlocking {
         val epochDay = 20000L
-        val set = SetLog(epochDay, "push_up", 0, 12)
         dao.logSet(
             WorkoutDayEntity(epochDay, DayStatus.TRAINED.name, SessionType.CHEST_TRICEPS.name),
             SetLogEntity(epochDay, "push_up", 0, 12)
@@ -112,5 +108,93 @@ class WorkoutDaoTest {
 
         val daysAfter = dao.observeDays(epochDay, epochDay).first()
         assertEquals(0, daysAfter.size)
+    }
+
+    @Test
+    fun startSession_onNewDay_createsActiveSession() = runBlocking {
+        val epochDay = 20004L
+        dao.startSession(epochDay, 1000L, 500L, SessionType.CHEST_TRICEPS.name)
+
+        val day = dao.getDay(epochDay)
+        assertNotNull(day)
+        assertEquals(DayStatus.TRAINED.name, day?.status)
+        assertEquals(SessionType.CHEST_TRICEPS.name, day?.sessionType)
+        assertEquals(1000L, day?.sessionStartEpochMillis)
+        assertEquals(500L, day?.sessionStartElapsedRealtime)
+        assertEquals(1, day?.sessionActive)
+    }
+
+    @Test
+    fun startSession_onExistingRestedDay_transitionsToTrainedWithScheduledSessionType() = runBlocking {
+        val epochDay = 20005L
+        dao.insertDayIfAbsent(WorkoutDayEntity(epochDay, DayStatus.RESTED.name, SessionType.REST.name))
+
+        dao.startSession(epochDay, 2000L, 1000L, SessionType.CHEST_TRICEPS.name)
+
+        val day = dao.getDay(epochDay)
+        assertNotNull(day)
+        assertEquals(DayStatus.TRAINED.name, day?.status)
+        assertEquals(SessionType.CHEST_TRICEPS.name, day?.sessionType)
+        assertEquals(2000L, day?.sessionStartEpochMillis)
+        assertEquals(1, day?.sessionActive)
+    }
+
+    @Test
+    fun startSession_whenSessionAlreadyActive_doesNotResetStartTime() = runBlocking {
+        val epochDay = 20006L
+        dao.startSession(epochDay, 1000L, 500L, SessionType.CHEST_TRICEPS.name)
+
+        // Attempt second start
+        dao.startSession(epochDay, 9999L, 8888L, SessionType.CHEST_TRICEPS.name)
+
+        val day = dao.getDay(epochDay)
+        assertEquals(1000L, day?.sessionStartEpochMillis)
+        assertEquals(500L, day?.sessionStartElapsedRealtime)
+        assertEquals(1, day?.sessionActive)
+    }
+
+    @Test
+    fun logSetAtomic_whenSessionActive_preservesActiveTimerFields() = runBlocking {
+        val epochDay = 20007L
+        dao.startSession(epochDay, 5000L, 2500L, SessionType.CHEST_TRICEPS.name)
+
+        dao.logSetAtomic(epochDay, "push_up", 0, 10, 30, SessionType.CHEST_TRICEPS.name)
+
+        val day = dao.getDay(epochDay)
+        assertNotNull(day)
+        assertEquals(1, day?.sessionActive)
+        assertEquals(5000L, day?.sessionStartEpochMillis)
+        assertEquals(2500L, day?.sessionStartElapsedRealtime)
+
+        val sets = dao.observeSets(epochDay).first()
+        assertEquals(1, sets.size)
+    }
+
+    @Test
+    fun logSetAtomic_withoutActiveSession_keepsTimerInactive() = runBlocking {
+        val epochDay = 20008L
+        dao.logSetAtomic(epochDay, "push_up", 0, 10, 30, SessionType.CHEST_TRICEPS.name)
+
+        val day = dao.getDay(epochDay)
+        assertNotNull(day)
+        assertEquals(0, day?.sessionActive)
+        assertEquals(0L, day?.sessionStartEpochMillis)
+        assertEquals(0L, day?.sessionStartElapsedRealtime)
+
+        val sets = dao.observeSets(epochDay).first()
+        assertEquals(1, sets.size)
+    }
+
+    @Test
+    fun endSession_preservesFinalDurationAndDeactivates() = runBlocking {
+        val epochDay = 20009L
+        dao.startSession(epochDay, 1000L, 500L, SessionType.CHEST_TRICEPS.name)
+
+        dao.endSession(epochDay, 15000L)
+
+        val day = dao.getDay(epochDay)
+        assertNotNull(day)
+        assertEquals(0, day?.sessionActive)
+        assertEquals(15000L, day?.sessionDurationMillis)
     }
 }
