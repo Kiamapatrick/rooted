@@ -44,14 +44,17 @@ class RoomWorkoutRepository(private val dao: WorkoutDao) : WorkoutRepository {
     }
 
     override suspend fun logSet(set: SetLog, session: SessionType) {
+        val epochDay = set.dateEpochDay
+        val existingDay = dao.getDay(epochDay)
+        
         val dayEntity = WorkoutDayEntity(
             dateEpochDay = set.dateEpochDay,
             status = DayStatus.TRAINED.name,
             sessionType = session.name,
-            sessionStartEpochMillis = 0L,
-            sessionStartElapsedRealtime = 0L,
-            sessionDurationMillis = 0L,
-            sessionActive = 0
+            sessionStartEpochMillis = existingDay?.sessionStartEpochMillis ?: 0L,
+            sessionStartElapsedRealtime = existingDay?.sessionStartElapsedRealtime ?: 0L,
+            sessionDurationMillis = existingDay?.sessionDurationMillis ?: 0L,
+            sessionActive = if (existingDay?.sessionActive == 1) 1 else 0
         )
         val setEntity = SetLogEntity(
             dateEpochDay = set.dateEpochDay,
