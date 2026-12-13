@@ -94,7 +94,8 @@ class FakeWorkoutRepository : WorkoutRepository {
     override suspend fun undoSet(epochDay: Long, exerciseId: String, setIndex: Int) {
         val currentSets = sets.getOrPut(epochDay) { mutableListOf() }
         currentSets.removeIf { it.exerciseId == exerciseId && it.setIndex == setIndex }
-        if (currentSets.isEmpty()) {
+        val day = days[epochDay]
+        if (currentSets.isEmpty() && day?.sessionActive != true) {
             days.remove(epochDay)
         }
         _daysFlow.value = days.values.toList().sortedBy { it.dateEpochDay }
@@ -431,6 +432,56 @@ class FitnessViewModelTest {
         val day = repository.getDay(epochDay)!!
         assertFalse(day.sessionActive)
         assertEquals(10_000L, day.sessionDurationMillis)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun undoSet_duringActiveSession_preservesSessionAndTimerFields() = runTest {
+        val repository = FakeWorkoutRepository()
+        val clock = FitnessFakeClockProvider(LocalDate.of(2026, 6, 15))
+        val viewModel = FitnessViewModel(repository, clock)
+
+        val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect()
+        }
+
+        val epochDay = LocalDate.of(2026, 6, 15).toEpochDay()
+
+        viewModel.startWorkoutSession()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.logSet("push_up", 0, 10, 30, SessionType.CHEST_TRICEPS)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.undoSet("push_up", 0)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val day = repository.getDay(epochDay)
+        assertTrue(day != null && day.sessionActive)
+        assertEquals(SessionType.CHEST_TRICEPS, day?.session)
+        collectJob.cancel()
+    }
+
+    @Test
+    fun undoSet_withoutActiveSession_deletesEmptyDayRecord() = runTest {
+        val repository = FakeWorkoutRepository()
+        val clock = FitnessFakeClockProvider(LocalDate.of(2026, 6, 15))
+        val viewModel = FitnessViewModel(repository, clock)
+
+        val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect()
+        }
+
+        val epochDay = LocalDate.of(2026, 6, 15).toEpochDay()
+
+        viewModel.logSet("push_up", 0, 10, 30, SessionType.CHEST_TRICEPS)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.undoSet("push_up", 0)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val day = repository.getDay(epochDay)
+        assertEquals(null, day)
         collectJob.cancel()
     }
 }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -196,5 +197,44 @@ class WorkoutDaoTest {
         assertNotNull(day)
         assertEquals(0, day?.sessionActive)
         assertEquals(15000L, day?.sessionDurationMillis)
+    }
+
+    @Test
+    fun undoSet_duringActiveSession_preservesSessionAndTimerFields() = runBlocking {
+        val epochDay = 20010L
+        dao.startSession(epochDay, 1000L, 500L, SessionType.CHEST_TRICEPS.name)
+        dao.logSetAtomic(epochDay, "push_up", 0, 10, 30, SessionType.CHEST_TRICEPS.name)
+
+        val setsBefore = dao.observeSets(epochDay).first()
+        assertEquals(1, setsBefore.size)
+
+        dao.undoSet(epochDay, "push_up", 0)
+
+        val setsAfter = dao.observeSets(epochDay).first()
+        assertEquals(0, setsAfter.size)
+
+        val day = dao.getDay(epochDay)
+        assertNotNull(day)
+        assertEquals(1, day?.sessionActive)
+        assertEquals(1000L, day?.sessionStartEpochMillis)
+        assertEquals(500L, day?.sessionStartElapsedRealtime)
+        assertEquals(SessionType.CHEST_TRICEPS.name, day?.sessionType)
+    }
+
+    @Test
+    fun undoSet_withoutActiveSession_deletesEmptyDayRecord() = runBlocking {
+        val epochDay = 20011L
+        dao.logSetAtomic(epochDay, "push_up", 0, 10, 30, SessionType.CHEST_TRICEPS.name)
+
+        val setsBefore = dao.observeSets(epochDay).first()
+        assertEquals(1, setsBefore.size)
+
+        dao.undoSet(epochDay, "push_up", 0)
+
+        val setsAfter = dao.observeSets(epochDay).first()
+        assertEquals(0, setsAfter.size)
+
+        val day = dao.getDay(epochDay)
+        assertNull(day)
     }
 }

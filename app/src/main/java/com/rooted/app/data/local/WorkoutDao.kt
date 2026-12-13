@@ -79,7 +79,12 @@ interface WorkoutDao {
     @Transaction
     suspend fun undoSet(epochDay: Long, exerciseId: String, setIndex: Int) {
         deleteSet(epochDay, exerciseId, setIndex)
-        if (countSets(epochDay) == 0) deleteDay(epochDay)
+        if (countSets(epochDay) == 0) {
+            val day = getDay(epochDay)
+            if (day?.sessionActive != 1) {
+                deleteDay(epochDay)
+            }
+        }
     }
 
     // Session timer methods
