@@ -23,7 +23,13 @@ data class Exercise(
 
 data class WorkoutDay(val dateEpochDay: Long, val status: DayStatus, val session: SessionType)
 
-data class SetLog(val dateEpochDay: Long, val exerciseId: String, val setIndex: Int, val reps: Int)
+data class SetLog(
+    val dateEpochDay: Long,
+    val exerciseId: String,
+    val setIndex: Int,
+    val reps: Int,
+    val durationSeconds: Int = 0
+)
 
 object WorkoutPlan {
     private val pushUp = Exercise("push_up", "Push-ups", "Body in one line, chest near the floor.", 3, 12, 15)

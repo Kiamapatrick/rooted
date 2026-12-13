@@ -22,9 +22,10 @@ import kotlinx.coroutines.launch
 
 data class FitnessUiState(
     val today: LocalDate,
+    val selected: LocalDate = today,
     val isLoaded: Boolean = false,
     val session: SessionType = SessionType.REST,
-    val todayStatus: DayStatus? = null,
+    val status: DayStatus? = null,
     val sets: List<SetLog> = emptyList(),
     val week: List<Pair<LocalDate, DayStatus?>> = emptyList(),
     val daysShowedUp: Int = 0,
@@ -38,52 +39,71 @@ class FitnessViewModel(
 ) : ViewModel() {
 
     private val currentDate = MutableStateFlow(clockProvider.today())
+    private val selectedDate = MutableStateFlow<LocalDate?>(null)
 
-    val uiState: StateFlow<FitnessUiState> = currentDate.flatMapLatest { today ->
-        val todayEpoch = today.toEpochDay()
-        combine(
-            repository.observeDays(0L, todayEpoch),
-            repository.observeSets(todayEpoch)
-        ) { days, sets -> buildState(today, days, sets) }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = FitnessUiState(today = clockProvider.today())
-    )
+    val uiState: StateFlow<FitnessUiState> =
+        combine(currentDate, selectedDate) { today, selected -> today to (selected ?: today) }
+            .flatMapLatest { (today, selected) ->
+                combine(
+                    repository.observeDays(0L, today.toEpochDay()),
+                    repository.observeSets(selected.toEpochDay())
+                ) { days, sets -> buildState(today, selected, days, sets) }
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = FitnessUiState(today = clockProvider.today())
+            )
 
-    private fun buildState(today: LocalDate, days: List<WorkoutDay>, sets: List<SetLog>): FitnessUiState {
+    private fun buildState(
+        today: LocalDate,
+        selected: LocalDate,
+        days: List<WorkoutDay>,
+        sets: List<SetLog>
+    ): FitnessUiState {
         val byDate = days.associateBy { it.dateEpochDay }
-        val todayDay = byDate[today.toEpochDay()]
-        val session = if (todayDay?.status == DayStatus.TRAINED) {
-            todayDay.session
-        } else {
-            WorkoutPlan.sessionFor(today.dayOfWeek)
-        }
+        val day = byDate[selected.toEpochDay()]
+        val monday = today.minusDays(today.dayOfWeek.value - 1L)
         return FitnessUiState(
             today = today,
+            selected = selected,
             isLoaded = true,
-            session = session,
-            todayStatus = todayDay?.status,
+            session = if (day?.status == DayStatus.TRAINED) {
+                day.session
+            } else {
+                WorkoutPlan.sessionFor(selected.dayOfWeek)
+            },
+            status = day?.status,
             sets = sets,
-            week = (6L downTo 0L).map { back ->
-                val date = today.minusDays(back)
+            week = (0L..6L).map { offset ->
+                val date = monday.plusDays(offset)
                 date to byDate[date.toEpochDay()]?.status
             },
             daysShowedUp = days.size,
-            isComeback = days.isNotEmpty() && todayDay == null &&
+            isComeback = days.isNotEmpty() && byDate[today.toEpochDay()] == null &&
                 byDate[today.toEpochDay() - 1] == null
         )
     }
 
     fun refresh() {
-        currentDate.value = clockProvider.today()
+        val today = clockProvider.today()
+        if (today != currentDate.value) selectedDate.value = null
+        currentDate.value = today
     }
 
-    fun logSet(exerciseId: String, setIndex: Int, reps: Int, session: SessionType) {
+    fun select(date: LocalDate) {
+        selectedDate.value = if (date == currentDate.value) null else date
+    }
+
+    fun logSet(exerciseId: String, setIndex: Int, reps: Int, seconds: Int, session: SessionType) {
         val epochDay = currentDate.value.toEpochDay()
         viewModelScope.launch {
-            repository.logSet(SetLog(epochDay, exerciseId, setIndex, reps), session)
+            repository.logSet(SetLog(epochDay, exerciseId, setIndex, reps, seconds), session)
         }
+    }
+
+    fun undoSet(exerciseId: String, setIndex: Int) {
+        val epochDay = currentDate.value.toEpochDay()
+        viewModelScope.launch { repository.undoSet(epochDay, exerciseId, setIndex) }
     }
 
     fun markRest() {

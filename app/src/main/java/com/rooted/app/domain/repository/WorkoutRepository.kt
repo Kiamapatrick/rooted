@@ -10,4 +10,5 @@ interface WorkoutRepository {
     fun observeSets(epochDay: Long): Flow<List<SetLog>>
     suspend fun logSet(set: SetLog, session: SessionType)
     suspend fun markRest(epochDay: Long)
+    suspend fun undoSet(epochDay: Long, exerciseId: String, setIndex: Int)
 }

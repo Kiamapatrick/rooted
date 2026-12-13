@@ -32,7 +32,8 @@ class RoomWorkoutRepository(private val dao: WorkoutDao) : WorkoutRepository {
                     dateEpochDay = entity.dateEpochDay,
                     exerciseId = entity.exerciseId,
                     setIndex = entity.setIndex,
-                    reps = entity.reps
+                    reps = entity.reps,
+                    durationSeconds = entity.durationSeconds
                 )
             }
         }
@@ -48,7 +49,8 @@ class RoomWorkoutRepository(private val dao: WorkoutDao) : WorkoutRepository {
             dateEpochDay = set.dateEpochDay,
             exerciseId = set.exerciseId,
             setIndex = set.setIndex,
-            reps = set.reps
+            reps = set.reps,
+            durationSeconds = set.durationSeconds
         )
         dao.logSet(dayEntity, setEntity)
     }
@@ -62,5 +64,9 @@ class RoomWorkoutRepository(private val dao: WorkoutDao) : WorkoutRepository {
                 sessionType = SessionType.REST.name
             )
         )
+    }
+
+    override suspend fun undoSet(epochDay: Long, exerciseId: String, setIndex: Int) {
+        dao.undoSet(epochDay, exerciseId, setIndex)
     }
 }

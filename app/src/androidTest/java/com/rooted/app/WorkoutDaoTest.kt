@@ -93,4 +93,24 @@ class WorkoutDaoTest {
         assertNotNull(day)
         assertEquals(DayStatus.TRAINED.name, day?.status)
     }
+
+    @Test
+    fun undoSet_removesSetAndDay() = runBlocking {
+        val epochDay = 20003L
+        val dayEntity = WorkoutDayEntity(epochDay, DayStatus.TRAINED.name, SessionType.CHEST_TRICEPS.name)
+        val setEntity = SetLogEntity(epochDay, "push_up", 0, 12)
+
+        dao.logSet(dayEntity, setEntity)
+
+        val setsBefore = dao.observeSets(epochDay).first()
+        assertEquals(1, setsBefore.size)
+
+        dao.undoSet(epochDay, "push_up", 0)
+
+        val setsAfter = dao.observeSets(epochDay).first()
+        assertEquals(0, setsAfter.size)
+
+        val daysAfter = dao.observeDays(epochDay, epochDay).first()
+        assertEquals(0, daysAfter.size)
+    }
 }

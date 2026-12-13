@@ -1,5 +1,6 @@
 package com.rooted.app.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -15,5 +16,6 @@ data class SetLogEntity(
     val dateEpochDay: Long,
     val exerciseId: String,
     val setIndex: Int,
-    val reps: Int
+    val reps: Int,
+    @ColumnInfo(defaultValue = "0") val durationSeconds: Int = 0
 )

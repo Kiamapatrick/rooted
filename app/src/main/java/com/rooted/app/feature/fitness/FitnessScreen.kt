@@ -1,5 +1,7 @@
 package com.rooted.app.feature.fitness
 
+import android.os.SystemClock
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,14 +18,17 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rooted.app.core.design.Hairline
 import com.rooted.app.core.design.RootedSpacing
@@ -32,11 +37,15 @@ import com.rooted.app.core.design.ScreenHeader
 import com.rooted.app.domain.model.DayStatus
 import com.rooted.app.domain.model.Exercise
 import com.rooted.app.domain.model.SessionType
+import com.rooted.app.domain.model.SetLog
 import com.rooted.app.domain.model.WorkoutPlan
 import com.rooted.app.feature.home.OnResumeEffect
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.delay
+
+private const val REST_SECONDS = 60
 
 @Composable
 fun FitnessScreen(
@@ -46,27 +55,13 @@ fun FitnessScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     OnResumeEffect { viewModel.refresh() }
 
-    FitnessContent(
-        state = state,
-        modifier = modifier,
-        onLogSet = viewModel::logSet,
-        onRest = viewModel::markRest
-    )
-}
-
-@Composable
-private fun FitnessContent(
-    state: FitnessUiState,
-    modifier: Modifier = Modifier,
-    onLogSet: (String, Int, Int, SessionType) -> Unit,
-    onRest: () -> Unit
-) {
-    val dateKey = state.today.toString()
+    val dateKey = state.selected.toString()
+    val isToday = state.selected == state.today
     var justOne by rememberSaveable(dateKey) { mutableStateOf(false) }
     var trainAnyway by rememberSaveable(dateKey) { mutableStateOf(false) }
 
     val resting = !trainAnyway &&
-        (state.session == SessionType.REST || state.todayStatus == DayStatus.RESTED)
+        (state.session == SessionType.REST || state.status == DayStatus.RESTED)
     val session = if (state.session == SessionType.REST) SessionType.CHEST_TRICEPS else state.session
 
     Column(
@@ -76,15 +71,21 @@ private fun FitnessContent(
             .padding(horizontal = RootedSpacing.screenHorizontal)
     ) {
         ScreenHeader(
-            overline = "FITNESS",
-            title = if (resting) "Rest today." else session.title
+            overline = if (isToday) "FITNESS - TODAY" else "FITNESS - " +
+                state.selected.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
+            title = if (resting) "Rest day." else session.title
         )
         if (!state.isLoaded) return@Column
 
+        WeekRow(state, onSelect = viewModel::select)
+        Spacer(modifier = Modifier.height(RootedSpacing.lg))
+
         Text(
             text = when {
-                state.todayStatus == DayStatus.TRAINED -> "You showed up."
-                state.todayStatus == DayStatus.RESTED -> "Rest logged. That counts."
+                state.selected > state.today -> "Coming up. Log it on the day."
+                state.status == DayStatus.TRAINED -> "You showed up."
+                state.status == DayStatus.RESTED -> "Rest logged. That counts."
+                !isToday -> "Nothing logged."
                 state.isComeback -> "Rise again. One set is enough to start."
                 resting -> "Rest is part of the discipline. Log it."
                 else -> "One set is enough to show up."
@@ -92,45 +93,51 @@ private fun FitnessContent(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(modifier = Modifier.height(RootedSpacing.xl))
+        Spacer(modifier = Modifier.height(RootedSpacing.lg))
 
         if (resting) {
-            if (state.todayStatus == null) {
-                Button(onClick = onRest, modifier = Modifier.fillMaxWidth()) {
-                    Text("Log rest day")
+            if (isToday) {
+                if (state.status == null) {
+                    Button(onClick = viewModel::markRest, modifier = Modifier.fillMaxWidth()) {
+                        Text("Log rest day")
+                    }
                 }
+                TextButton(onClick = {
+                    trainAnyway = true
+                    justOne = true
+                }) { Text("Train anyway") }
             }
-            TextButton(onClick = {
-                trainAnyway = true
-                justOne = true
-            }) { Text("Train anyway") }
         } else {
             val exercises = WorkoutPlan.exercisesFor(session)
             val visible = if (justOne) exercises.take(1) else exercises
             visible.forEach { exercise ->
-                ExerciseBlock(
-                    exercise = exercise,
-                    dateKey = dateKey,
-                    done = state.sets.filter { it.exerciseId == exercise.id }.map { it.reps },
-                    onLog = { index, reps -> onLogSet(exercise.id, index, reps, session) }
-                )
+                key(dateKey, exercise.id) {
+                    ExerciseBlock(
+                        exercise = exercise,
+                        dateKey = dateKey,
+                        done = state.sets.filter { it.exerciseId == exercise.id },
+                        editable = isToday,
+                        onLog = { index, reps, seconds ->
+                            viewModel.logSet(exercise.id, index, reps, seconds, session)
+                        },
+                        onUndo = { index -> viewModel.undoSet(exercise.id, index) }
+                    )
+                }
             }
-            TextButton(onClick = { justOne = !justOne }) {
-                Text(if (justOne) "Show full session" else "Just do one set")
-            }
-            if (state.todayStatus == null) {
-                TextButton(onClick = {
-                    onRest()
-                    trainAnyway = false
-                }) { Text("Make today a rest day") }
+            if (isToday) {
+                TextButton(onClick = { justOne = !justOne }) {
+                    Text(if (justOne) "Show full session" else "Just do one set")
+                }
+                if (state.status == null) {
+                    TextButton(onClick = {
+                        viewModel.markRest()
+                        trainAnyway = false
+                    }) { Text("Make today a rest day") }
+                }
             }
         }
 
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
-        Hairline()
-        Spacer(modifier = Modifier.height(RootedSpacing.lg))
-        WeekRow(state.week)
-        Spacer(modifier = Modifier.height(RootedSpacing.lg))
         Text(
             text = "Days you showed up: ${state.daysShowedUp}",
             style = MaterialTheme.typography.titleMedium,
@@ -144,10 +151,28 @@ private fun FitnessContent(
 private fun ExerciseBlock(
     exercise: Exercise,
     dateKey: String,
-    done: List<Int>,
-    onLog: (Int, Int) -> Unit
+    done: List<SetLog>,
+    editable: Boolean,
+    onLog: (Int, Int, Int) -> Unit,
+    onUndo: (Int) -> Unit
 ) {
     var reps by rememberSaveable(dateKey, exercise.id) { mutableIntStateOf(exercise.minReps) }
+    var startedAt by rememberSaveable(dateKey, exercise.id) { mutableLongStateOf(0L) }
+    var seconds by rememberSaveable(dateKey, exercise.id) { mutableIntStateOf(0) }
+    var restEndsAt by rememberSaveable(dateKey, exercise.id) { mutableLongStateOf(0L) }
+    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+
+    LaunchedEffect(startedAt, restEndsAt) {
+        while (startedAt > 0L || restEndsAt > SystemClock.elapsedRealtime()) {
+            now = SystemClock.elapsedRealtime()
+            delay(250)
+        }
+        now = SystemClock.elapsedRealtime()
+    }
+
+    val running = startedAt > 0L
+    val elapsed = if (running) ((now - startedAt) / 1000).toInt().coerceAtLeast(0) else seconds
+    val restLeft = ((restEndsAt - now + 999) / 1000).toInt().coerceIn(0, REST_SECONDS)
 
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = RootedSpacing.md)) {
         Text(
@@ -160,15 +185,40 @@ private fun ExerciseBlock(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (done.isNotEmpty()) {
+        done.forEachIndexed { index, set ->
+            val time = if (set.durationSeconds > 0) " in ${set.durationSeconds}s" else ""
             Text(
-                text = "Done: ${done.joinToString(", ")}",
+                text = "Set ${index + 1}: ${set.reps} reps$time",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary
             )
         }
-        if (done.size < exercise.sets) {
+
+        if (editable && restLeft > 0) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = "Rest ${restLeft}s", style = MaterialTheme.typography.titleLarge)
+                TextButton(onClick = { restEndsAt = 0L }) { Text("Skip") }
+            }
+        }
+
+        if (editable && done.size < exercise.sets) {
             Spacer(modifier = Modifier.height(RootedSpacing.sm))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(RootedSpacing.md)
+            ) {
+                OutlinedButton(onClick = {
+                    if (running) {
+                        seconds = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
+                        startedAt = 0L
+                    } else {
+                        seconds = 0
+                        restEndsAt = 0L
+                        startedAt = SystemClock.elapsedRealtime()
+                    }
+                }) { Text(if (running) "Stop" else "Start set") }
+                Text(text = "${elapsed}s", style = MaterialTheme.typography.titleLarge)
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(RootedSpacing.md)
@@ -176,27 +226,46 @@ private fun ExerciseBlock(
                 OutlinedButton(onClick = { if (reps > 1) reps-- }) { Text("-") }
                 Text(text = "$reps", style = MaterialTheme.typography.titleLarge)
                 OutlinedButton(onClick = { reps++ }) { Text("+") }
-                Button(onClick = { onLog(done.size, reps) }) {
-                    Text("Log set ${done.size + 1}")
-                }
+                Button(enabled = !running, onClick = {
+                    onLog((done.lastOrNull()?.setIndex ?: -1) + 1, reps, seconds)
+                    seconds = 0
+                    restEndsAt = SystemClock.elapsedRealtime() + REST_SECONDS * 1000L
+                }) { Text("Log set ${done.size + 1}") }
             }
+        }
+
+        if (editable && done.isNotEmpty()) {
+            TextButton(onClick = {
+                restEndsAt = 0L
+                onUndo(done.last().setIndex)
+            }) { Text("Undo last set") }
         }
     }
     Hairline()
 }
 
 @Composable
-private fun WeekRow(week: List<Pair<LocalDate, DayStatus?>>) {
+private fun WeekRow(state: FitnessUiState, onSelect: (LocalDate) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        week.forEach { (date, status) ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        state.week.forEach { (date, status) ->
+            val color = if (date == state.selected) {
+                RootedTheme.colors.accentText
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Column(
+                modifier = Modifier
+                    .clickable { onSelect(date) }
+                    .padding(vertical = RootedSpacing.md, horizontal = RootedSpacing.xs),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Text(
                     text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = color
                 )
                 Text(
                     text = when (status) {
@@ -205,25 +274,9 @@ private fun WeekRow(week: List<Pair<LocalDate, DayStatus?>>) {
                         null -> "·"
                     },
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    color = color
                 )
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun FitnessContentPreview() {
-    RootedTheme {
-        FitnessContent(
-            state = FitnessUiState(
-                today = LocalDate.of(2026, 12, 14),
-                isLoaded = true,
-                session = SessionType.CHEST_TRICEPS
-            ),
-            onLogSet = { _, _, _, _ -> },
-            onRest = {}
-        )
     }
 }

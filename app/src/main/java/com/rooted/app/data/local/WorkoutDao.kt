@@ -30,4 +30,19 @@ interface WorkoutDao {
         upsertDay(day)
         upsertSet(set)
     }
+
+    @Query("DELETE FROM set_logs WHERE dateEpochDay = :epochDay AND exerciseId = :exerciseId AND setIndex = :setIndex")
+    suspend fun deleteSet(epochDay: Long, exerciseId: String, setIndex: Int)
+
+    @Query("SELECT COUNT(*) FROM set_logs WHERE dateEpochDay = :epochDay")
+    suspend fun countSets(epochDay: Long): Int
+
+    @Query("DELETE FROM workout_days WHERE dateEpochDay = :epochDay")
+    suspend fun deleteDay(epochDay: Long)
+
+    @Transaction
+    suspend fun undoSet(epochDay: Long, exerciseId: String, setIndex: Int) {
+        deleteSet(epochDay, exerciseId, setIndex)
+        if (countSets(epochDay) == 0) deleteDay(epochDay)
+    }
 }
