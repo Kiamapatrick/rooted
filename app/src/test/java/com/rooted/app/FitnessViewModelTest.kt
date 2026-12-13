@@ -75,6 +75,50 @@ class FakeWorkoutRepository : WorkoutRepository {
         }
     }
 
+    override suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long) {
+        val day = days[epochDay] ?: WorkoutDay(epochDay, DayStatus.TRAINED, SessionType.REST)
+        days[epochDay] = day.copy(
+            sessionStartEpochMillis = startEpochMillis,
+            sessionStartElapsedRealtime = startElapsedRealtime,
+            sessionDurationMillis = 0L,
+            sessionActive = true
+        )
+    }
+
+    override suspend fun endSession(epochDay: Long, durationMillis: Long) {
+        val day = days[epochDay]
+        if (day != null && day.sessionActive) {
+            days[epochDay] = day.copy(
+                sessionActive = false,
+                sessionDurationMillis = durationMillis
+            )
+        }
+    }
+
+    override suspend fun updateSessionDuration(epochDay: Long, durationMillis: Long) {
+        val day = days[epochDay]
+        if (day != null && day.sessionActive) {
+            days[epochDay] = day.copy(sessionDurationMillis = durationMillis)
+        }
+    }
+
+    override suspend fun getActiveSession(epochDay: Long): WorkoutDay? {
+        val day = days[epochDay]
+        return if (day?.sessionActive == true) day else null
+    }
+
+    override suspend fun clearSession(epochDay: Long) {
+        val day = days[epochDay]
+        if (day != null) {
+            days[epochDay] = day.copy(
+                sessionActive = false,
+                sessionStartEpochMillis = 0L,
+                sessionStartElapsedRealtime = 0L,
+                sessionDurationMillis = 0L
+            )
+        }
+    }
+
     fun setDaysForTest(days: Map<Long, WorkoutDay>) {
         this.days.clear()
         this.days.putAll(days)

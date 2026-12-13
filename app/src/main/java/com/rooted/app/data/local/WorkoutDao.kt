@@ -45,4 +45,20 @@ interface WorkoutDao {
         deleteSet(epochDay, exerciseId, setIndex)
         if (countSets(epochDay) == 0) deleteDay(epochDay)
     }
+
+    // Session timer methods
+    @Query("UPDATE workout_days SET sessionActive = 1, sessionStartEpochMillis = :startEpochMillis, sessionStartElapsedRealtime = :startElapsedRealtime, sessionDurationMillis = 0 WHERE dateEpochDay = :epochDay")
+    suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long)
+
+    @Query("UPDATE workout_days SET sessionActive = 0, sessionDurationMillis = :durationMillis WHERE dateEpochDay = :epochDay")
+    suspend fun endSession(epochDay: Long, durationMillis: Long)
+
+    @Query("UPDATE workout_days SET sessionDurationMillis = :durationMillis WHERE dateEpochDay = :epochDay")
+    suspend fun updateSessionDuration(epochDay: Long, durationMillis: Long)
+
+    @Query("SELECT * FROM workout_days WHERE dateEpochDay = :epochDay AND sessionActive = 1")
+    suspend fun getActiveSession(epochDay: Long): WorkoutDayEntity?
+
+    @Query("UPDATE workout_days SET sessionActive = 0, sessionDurationMillis = 0, sessionStartEpochMillis = 0, sessionStartElapsedRealtime = 0 WHERE dateEpochDay = :epochDay")
+    suspend fun clearSession(epochDay: Long)
 }

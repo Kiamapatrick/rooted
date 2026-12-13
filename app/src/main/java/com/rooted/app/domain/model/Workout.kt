@@ -1,5 +1,6 @@
 package com.rooted.app.domain.model
 
+import android.os.SystemClock
 import java.time.DayOfWeek
 
 enum class SessionType(val title: String) {
@@ -21,7 +22,26 @@ data class Exercise(
     val maxReps: Int
 )
 
-data class WorkoutDay(val dateEpochDay: Long, val status: DayStatus, val session: SessionType)
+data class WorkoutDay(
+    val dateEpochDay: Long,
+    val status: DayStatus,
+    val session: SessionType,
+    val sessionStartEpochMillis: Long = 0L,
+    val sessionStartElapsedRealtime: Long = 0L,
+    val sessionDurationMillis: Long = 0L,
+    val sessionActive: Boolean = false
+) {
+    /** Calculate current elapsed time in milliseconds, accounting for potential device reboot. */
+    fun elapsedMillis(): Long {
+        if (!sessionActive) return sessionDurationMillis
+        val nowEpoch = System.currentTimeMillis()
+        val nowElapsed = SystemClock.elapsedRealtime()
+        val monotonicElapsed = nowElapsed - sessionStartElapsedRealtime + sessionDurationMillis
+        val epochElapsed = nowEpoch - sessionStartEpochMillis + sessionDurationMillis
+        // Prefer monotonic if reasonable (non-negative and less than 24 hours), else use epoch fallback
+        return if (monotonicElapsed >= 0 && monotonicElapsed < 24 * 60 * 60 * 1000) monotonicElapsed else epochElapsed
+    }
+}
 
 data class SetLog(
     val dateEpochDay: Long,
