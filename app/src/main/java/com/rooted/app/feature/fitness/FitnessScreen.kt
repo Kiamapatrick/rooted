@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -164,6 +165,16 @@ fun FitnessScreen(
         (state.session == SessionType.REST || state.status == DayStatus.RESTED)
     val session = if (state.session == SessionType.REST) SessionType.CHEST_TRICEPS else state.session
 
+    // Periodically update the timer while session is active
+    LaunchedEffect(state.sessionActive) {
+        if (state.sessionActive) {
+            while (true) {
+                delay(1000)
+                viewModel.updateSessionTimer()
+            }
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -243,25 +254,15 @@ fun FitnessScreen(
                         Text("Start Workout")
                     }
                 } else {
-                    Button(
-                        onClick = viewModel::stopWorkoutSession,
-                        modifier = Modifier.fillMaxWidth().padding(top = RootedSpacing.md),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                    ) {
-                        Text("Stop Workout")
+                    TextButton(onClick = { justOne = !justOne }) {
+                        Text(if (justOne) "Show full session" else "Just do one set")
                     }
-                }
-                TextButton(onClick = { justOne = !justOne }) {
-                    Text(if (justOne) "Show full session" else "Just do one set")
-                }
-                if (state.status == null) {
-                    TextButton(onClick = {
-                        viewModel.markRest()
-                        trainAnyway = false
-                    }) { Text("Make today a rest day") }
+                    if (state.status == null) {
+                        TextButton(onClick = {
+                            viewModel.markRest()
+                            trainAnyway = false
+                        }) { Text("Make today a rest day") }
+                    }
                 }
             }
         }

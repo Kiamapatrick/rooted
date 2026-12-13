@@ -47,14 +47,42 @@ interface WorkoutDao {
     }
 
     // Session timer methods
-    @Query("UPDATE workout_days SET sessionActive = 1, sessionStartEpochMillis = :startEpochMillis, sessionStartElapsedRealtime = :startElapsedRealtime, sessionDurationMillis = 0 WHERE dateEpochDay = :epochDay")
-    suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long)
+    @Transaction
+    suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long) {
+        val existing = getDay(epochDay)
+        if (existing != null) {
+            // Update existing day - transition to TRAINED if it was RESTED, update timer fields
+            upsertDay(WorkoutDayEntity(
+                dateEpochDay = epochDay,
+                status = "TRAINED", // Always TRAINED when starting a workout session
+                sessionType = existing.sessionType,
+                sessionStartEpochMillis = startEpochMillis,
+                sessionStartElapsedRealtime = startElapsedRealtime,
+                sessionDurationMillis = 0L,
+                sessionActive = 1
+            ))
+        } else {
+            // Insert new day with session started
+            insertDayIfAbsent(WorkoutDayEntity(
+                dateEpochDay = epochDay,
+                status = "TRAINED",
+                sessionType = "CHEST_TRICEPS", // default, will be updated when sets are logged
+                sessionStartEpochMillis = startEpochMillis,
+                sessionStartElapsedRealtime = startElapsedRealtime,
+                sessionDurationMillis = 0L,
+                sessionActive = 1
+            ))
+        }
+    }
 
     @Query("UPDATE workout_days SET sessionActive = 0, sessionDurationMillis = :durationMillis WHERE dateEpochDay = :epochDay")
     suspend fun endSession(epochDay: Long, durationMillis: Long)
 
     @Query("UPDATE workout_days SET sessionDurationMillis = :durationMillis WHERE dateEpochDay = :epochDay")
     suspend fun updateSessionDuration(epochDay: Long, durationMillis: Long)
+
+    @Query("SELECT * FROM workout_days WHERE dateEpochDay = :epochDay")
+    suspend fun getDay(epochDay: Long): WorkoutDayEntity?
 
     @Query("SELECT * FROM workout_days WHERE dateEpochDay = :epochDay AND sessionActive = 1")
     suspend fun getActiveSession(epochDay: Long): WorkoutDayEntity?

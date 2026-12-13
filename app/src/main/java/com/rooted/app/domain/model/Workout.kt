@@ -2,6 +2,7 @@ package com.rooted.app.domain.model
 
 import android.os.SystemClock
 import java.time.DayOfWeek
+import kotlin.math.abs
 
 enum class SessionType(val title: String) {
     CHEST_TRICEPS("Chest & triceps"),
@@ -31,15 +32,24 @@ data class WorkoutDay(
     val sessionDurationMillis: Long = 0L,
     val sessionActive: Boolean = false
 ) {
-    /** Calculate current elapsed time in milliseconds, accounting for potential device reboot. */
+    /** Calculate current elapsed time in milliseconds, accounting for potential device reboot.
+     * Uses a dual-clock approach with fallback: prefers monotonic clock when valid,
+     * falls back to epoch time when monotonic clock has reset (reboot) or drifted significantly. */
     fun elapsedMillis(): Long {
         if (!sessionActive) return sessionDurationMillis
         val nowEpoch = System.currentTimeMillis()
         val nowElapsed = SystemClock.elapsedRealtime()
         val monotonicElapsed = nowElapsed - sessionStartElapsedRealtime + sessionDurationMillis
         val epochElapsed = nowEpoch - sessionStartEpochMillis + sessionDurationMillis
-        // Prefer monotonic if reasonable (non-negative and less than 24 hours), else use epoch fallback
-        return if (monotonicElapsed >= 0 && monotonicElapsed < 24 * 60 * 60 * 1000) monotonicElapsed else epochElapsed
+        
+        // Detect reboot: if monotonic clock appears to have reset (negative or too large elapsed)
+        // or if the two clocks disagree by more than a reasonable threshold (5 minutes),
+        // fall back to epoch time which is more reliable across reboots.
+        val monotonicValid = monotonicElapsed >= 0 && monotonicElapsed < 24 * 60 * 60 * 1000
+        val clocksAgree = abs(monotonicElapsed - epochElapsed) < 5 * 60 * 1000
+        
+        // Prefer monotonic when valid and clocks agree; otherwise use epoch fallback
+        return if (monotonicValid && clocksAgree) monotonicElapsed else epochElapsed
     }
 }
 
