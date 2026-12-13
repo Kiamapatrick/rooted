@@ -125,6 +125,9 @@ class FakeClockProvider(private var fixedDate: LocalDate) : ClockProvider {
     fun setDate(date: LocalDate) {
         fixedDate = date
     }
+
+    override fun nowMillis(): Long =
+        fixedDate.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -168,16 +171,16 @@ class HomeViewModelTest {
             viewModel.uiState.collect()
         }
 
-        viewModel.setStartDate(LocalDate.of(2026, 6, 13)) // 3 days ago
+        viewModel.setStartDate(LocalDate.of(2026, 6, 13)) // 3 days ago -> 2 completed days
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertEquals(3, viewModel.uiState.value.days)
+        assertEquals(2, viewModel.uiState.value.days)
         assertEquals(LocalDate.of(2026, 6, 13), viewModel.uiState.value.startDate)
         collectJob.cancel()
     }
 
     @Test
-    fun resetToday_resetsToDayOne() = runTest {
+    fun resetToday_resetsToZero() = runTest {
         val repository = FakeSobrietyRepository()
         val nutritionRepo = FakeNutritionRepository()
         val faithRepo = FakeFaithRepository()
@@ -189,12 +192,12 @@ class HomeViewModelTest {
 
         viewModel.setStartDate(LocalDate.of(2026, 6, 1))
         testDispatcher.scheduler.advanceUntilIdle()
-        assertEquals(15, viewModel.uiState.value.days)
+        assertEquals(14, viewModel.uiState.value.days)
 
         viewModel.resetToday()
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertEquals(1, viewModel.uiState.value.days)
+        assertEquals(0, viewModel.uiState.value.days)
         assertEquals(LocalDate.of(2026, 6, 15), viewModel.uiState.value.startDate)
         collectJob.cancel()
     }
@@ -212,13 +215,13 @@ class HomeViewModelTest {
 
         viewModel.setStartDate(LocalDate.of(2026, 6, 13))
         testDispatcher.scheduler.advanceUntilIdle()
-        assertEquals(3, viewModel.uiState.value.days)
+        assertEquals(2, viewModel.uiState.value.days)
 
         clock.setDate(LocalDate.of(2026, 6, 16))
         viewModel.refresh()
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertEquals(4, viewModel.uiState.value.days)
+        assertEquals(3, viewModel.uiState.value.days)
         collectJob.cancel()
     }
 

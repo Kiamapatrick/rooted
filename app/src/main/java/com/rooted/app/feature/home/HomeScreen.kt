@@ -41,7 +41,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -76,12 +78,16 @@ import com.rooted.app.domain.model.Reading
 import com.rooted.app.domain.model.ReadingKind
 import com.rooted.app.domain.model.ReadingSegment
 import com.rooted.app.domain.model.VerseOfTheDayText
+import com.rooted.app.domain.util.elapsedSince
+import com.rooted.app.domain.util.encouragement
 import com.rooted.app.feature.faith.displayLabel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 object HomeSessionState {
     var isFirstOpen = true
@@ -226,7 +232,7 @@ fun HomeScreenContent(
         )
 
         // 1. Day counter block (moved to the top)
-        val days = uiState.days
+        val startMillis = uiState.startMillis
         val startDate = uiState.startDate
         Column(
             modifier = Modifier
@@ -234,9 +240,9 @@ fun HomeScreenContent(
                 .rootedEnter(1, isFirstOpen),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (days != null && startDate != null) {
+            if (startMillis != null && startDate != null) {
                 CounterBlock(
-                    days = days,
+                    startMillis = startMillis,
                     startDate = startDate,
                     reducedMotion = reducedMotion,
                     onClick = onCounterClick,
@@ -252,7 +258,7 @@ fun HomeScreenContent(
             }
         }
 
-        if (days != null && startDate != null) {
+        if (startMillis != null && startDate != null) {
             Spacer(modifier = Modifier.height(RootedSpacing.xl))
             Hairline()
         }
@@ -470,12 +476,20 @@ private fun CompactVerseOfTheDayBlock(
 
 @Composable
 private fun CounterBlock(
-    days: Int,
+    startMillis: Long,
     startDate: LocalDate,
     reducedMotion: Boolean,
     onClick: () -> Unit,
     onBeginAgainClick: () -> Unit
 ) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(startMillis) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+    val elapsed = elapsedSince(startMillis, now)
     val formattedSince = remember(startDate) {
         startDate.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
     }
@@ -491,7 +505,7 @@ private fun CounterBlock(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AnimatedContent(
-            targetState = days,
+            targetState = elapsed.days,
             transitionSpec = {
                 if (reducedMotion) {
                     EnterTransition.None togetherWith ExitTransition.None
@@ -524,8 +538,13 @@ private fun CounterBlock(
             )
         }
         Text(
-            text = "days",
+            text = if (elapsed.days == 1L) "day" else "days",
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = "${elapsed.hours} hrs ${elapsed.minutes} min ${elapsed.seconds} s",
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(RootedSpacing.xs))
@@ -535,7 +554,12 @@ private fun CounterBlock(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-    Spacer(modifier = Modifier.height(RootedSpacing.xs))
+    Spacer(modifier = Modifier.height(RootedSpacing.md))
+    Text(
+        text = encouragement(elapsed),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary
+    )
     Box(
         modifier = Modifier
             .defaultMinSize(minHeight = 48.dp)
@@ -704,6 +728,7 @@ private fun previewHomeUiState(): HomeUiState {
     return HomeUiState(
         days = 42,
         startDate = today.minusDays(41),
+        startMillis = System.currentTimeMillis() - 42L * 86_400_000L,
         today = today,
         mealsSummary = "2 meals logged",
         dayReadings = DayReadings(

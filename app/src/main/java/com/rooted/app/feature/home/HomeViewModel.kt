@@ -11,7 +11,8 @@ import com.rooted.app.domain.repository.FaithRepository
 import com.rooted.app.domain.repository.NutritionRepository
 import com.rooted.app.domain.repository.SobrietyRepository
 import com.rooted.app.domain.util.ClockProvider
-import com.rooted.app.domain.util.daysSince
+import com.rooted.app.domain.util.elapsedSince
+import com.rooted.app.domain.util.startMillisFor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,7 @@ import java.time.LocalDate
 data class HomeUiState(
     val days: Int? = null,
     val startDate: LocalDate? = null,
+    val startMillis: Long? = null,
     val today: LocalDate = LocalDate.now(),
     val mealsSummary: String? = null,
     val verseOfTheDay: VerseOfTheDayText? = null,
@@ -54,12 +56,9 @@ class HomeViewModel(
                 nutritionRepository.observeDay(today.toEpochDay())
             ) { sobriety, nutritionDay -> Pair(sobriety, nutritionDay) }
         ) { (vod, readings), (sobriety, nutritionDay) ->
-            val (days, start) = if (sobriety == null) {
-                Pair(null, null)
-            } else {
-                val s = LocalDate.ofEpochDay(sobriety.startDateEpochDays)
-                Pair(daysSince(s.toEpochDay(), today.toEpochDay()), s)
-            }
+            val start = sobriety?.let { LocalDate.ofEpochDay(it.startDateEpochDays) }
+            val startMillis = sobriety?.let { startMillisFor(it.startDateEpochDays, it.startedAtMillis) }
+            val days = startMillis?.let { elapsedSince(it, clockProvider.nowMillis()).days.toInt() }
             val totalMeals = nutritionDay?.totalMeals ?: 0
             val mealsSummary = if (totalMeals > 0) {
                 "$totalMeals ${if (totalMeals == 1) "meal" else "meals"} logged"
@@ -69,6 +68,7 @@ class HomeViewModel(
             HomeUiState(
                 days = days,
                 startDate = start,
+                startMillis = startMillis,
                 today = today,
                 mealsSummary = mealsSummary,
                 verseOfTheDay = vod,
@@ -94,7 +94,12 @@ class HomeViewModel(
 
     fun resetToday() {
         viewModelScope.launch {
-            sobrietyRepository.reset(clockProvider.today().toEpochDay())
+            sobrietyRepository.saveSobriety(
+                com.rooted.app.domain.model.Sobriety(
+                    startDateEpochDays = clockProvider.today().toEpochDay(),
+                    startedAtMillis = clockProvider.nowMillis()
+                )
+            )
             refresh()
         }
     }

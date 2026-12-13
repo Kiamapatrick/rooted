@@ -5,6 +5,7 @@ import java.time.LocalDate
 interface ClockProvider {
     fun today(): LocalDate
     fun todayEpochDay(): Long = today().toEpochDay()
+    fun nowMillis(): Long = System.currentTimeMillis()
 }
 
 class SystemClockProvider : ClockProvider {
