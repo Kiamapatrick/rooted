@@ -5,6 +5,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -12,7 +13,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -22,6 +25,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -49,6 +53,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
@@ -485,69 +492,46 @@ private fun CounterBlock(
         }
     }
     val elapsed = elapsedSince(startMillis, now)
+    val progress by animateFloatAsState(
+        targetValue = (elapsed.hours * 3600 + elapsed.minutes * 60 + elapsed.seconds) / 86_400f,
+        animationSpec = if (reducedMotion) snap() else tween(durationMillis = 900),
+        label = "day_ring"
+    )
+    val trackColor = MaterialTheme.colorScheme.outline
+    val ringColor = RootedTheme.colors.accent
     val formattedSince = remember(startDate) {
         startDate.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
     }
 
-    Column(
+    Box(
         modifier = Modifier
-            .semantics(mergeDescendants = true) {}
-            .clickable(
-                onClickLabel = "Change start date",
-                onClick = onClick
-            )
-            .padding(horizontal = RootedSpacing.xl, vertical = RootedSpacing.sm),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .size(240.dp)
+            .clickable(onClickLabel = "Change start date", onClick = onClick)
+            .semantics(mergeDescendants = true) {},
+        contentAlignment = Alignment.Center
     ) {
-        AnimatedContent(
-            targetState = elapsed.days,
-            transitionSpec = {
-                if (reducedMotion) {
-                    EnterTransition.None togetherWith ExitTransition.None
-                } else {
-                    val slideSpec = tween<IntOffset>(
-                        durationMillis = RootedMotion.durationMedium,
-                        easing = RootedMotion.standard
-                    )
-                    val fadeSpec = tween<Float>(
-                        durationMillis = RootedMotion.durationMedium,
-                        easing = RootedMotion.standard
-                    )
-                    val forward = targetState >= initialState
-                    val enterOffset: (Int) -> Int = { height -> if (forward) height else -height }
-                    val exitOffset: (Int) -> Int = { height -> if (forward) -height else height }
-                    (slideInVertically(animationSpec = slideSpec, initialOffsetY = enterOffset) +
-                        fadeIn(animationSpec = fadeSpec))
-                        .togetherWith(
-                            slideOutVertically(animationSpec = slideSpec, targetOffsetY = exitOffset) +
-                                fadeOut(animationSpec = fadeSpec)
-                        )
-                }
-            },
-            label = "days_counter_animation"
-        ) { targetDays ->
+        Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
+            val stroke = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
+            drawArc(trackColor, -90f, 360f, false, style = stroke)
+            drawArc(ringColor, -90f, 360f * progress, false, style = stroke)
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = targetDays.toString(),
+                text = elapsed.days.toString(),
                 style = RootedTheme.type.displayCounter,
                 color = MaterialTheme.colorScheme.primary
             )
+            Text(
+                text = if (elapsed.days == 1L) "day" else "days",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = "${elapsed.hours} hrs ${elapsed.minutes} min ${elapsed.seconds} s",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-        Text(
-            text = if (elapsed.days == 1L) "day" else "days",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = "${elapsed.hours} hrs ${elapsed.minutes} min ${elapsed.seconds} s",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(RootedSpacing.xs))
-        Text(
-            text = "Since $formattedSince",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
     Spacer(modifier = Modifier.height(RootedSpacing.md))
     Text(
@@ -555,13 +539,15 @@ private fun CounterBlock(
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary
     )
+    Text(
+        text = "Since $formattedSince",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
     Box(
         modifier = Modifier
             .defaultMinSize(minHeight = 48.dp)
-            .clickable(
-                onClickLabel = "Begin again",
-                onClick = onBeginAgainClick
-            )
+            .clickable(onClickLabel = "Begin again", onClick = onBeginAgainClick)
             .padding(horizontal = RootedSpacing.lg),
         contentAlignment = Alignment.Center
     ) {
@@ -594,7 +580,9 @@ private fun TodayCard(
             .fillMaxWidth()
             .padding(bottom = RootedSpacing.md)
             .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(RootedSpacing.lg),
         verticalAlignment = Alignment.CenterVertically
