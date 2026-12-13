@@ -31,6 +31,39 @@ interface WorkoutDao {
         upsertSet(set)
     }
 
+    @Transaction
+    suspend fun logSetAtomic(
+        epochDay: Long,
+        exerciseId: String,
+        setIndex: Int,
+        reps: Int,
+        durationSeconds: Int,
+        sessionType: String
+    ) {
+        // Read current day state
+        val existingDay = getDay(epochDay)
+        val timerFields = existingDay?.let {
+            Triple(it.sessionStartEpochMillis, it.sessionStartElapsedRealtime, it.sessionDurationMillis)
+        } ?: Triple(0L, 0L, 0L)
+        
+        upsertDay(WorkoutDayEntity(
+            dateEpochDay = epochDay,
+            status = "TRAINED",
+            sessionType = sessionType,
+            sessionStartEpochMillis = timerFields.first,
+            sessionStartElapsedRealtime = timerFields.second,
+            sessionDurationMillis = timerFields.third,
+            sessionActive = 1
+        ))
+        upsertSet(SetLogEntity(
+            dateEpochDay = epochDay,
+            exerciseId = exerciseId,
+            setIndex = setIndex,
+            reps = reps,
+            durationSeconds = durationSeconds
+        ))
+    }
+
     @Query("DELETE FROM set_logs WHERE dateEpochDay = :epochDay AND exerciseId = :exerciseId AND setIndex = :setIndex")
     suspend fun deleteSet(epochDay: Long, exerciseId: String, setIndex: Int)
 
@@ -48,13 +81,17 @@ interface WorkoutDao {
 
     // Session timer methods
     @Transaction
-    suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long) {
+    suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long, sessionType: String) {
         val existing = getDay(epochDay)
         if (existing != null) {
+            // If session already active, preserve existing timer and don't reset
+            if (existing.sessionActive == 1) {
+                return
+            }
             // Update existing day - transition to TRAINED if it was RESTED, update timer fields
             upsertDay(WorkoutDayEntity(
                 dateEpochDay = epochDay,
-                status = "TRAINED", // Always TRAINED when starting a workout session
+                status = "TRAINED",
                 sessionType = existing.sessionType,
                 sessionStartEpochMillis = startEpochMillis,
                 sessionStartElapsedRealtime = startElapsedRealtime,
@@ -62,11 +99,11 @@ interface WorkoutDao {
                 sessionActive = 1
             ))
         } else {
-            // Insert new day with session started
+            // Insert new day with session started - use the correct session type
             insertDayIfAbsent(WorkoutDayEntity(
                 dateEpochDay = epochDay,
                 status = "TRAINED",
-                sessionType = "CHEST_TRICEPS", // default, will be updated when sets are logged
+                sessionType = sessionType,
                 sessionStartEpochMillis = startEpochMillis,
                 sessionStartElapsedRealtime = startElapsedRealtime,
                 sessionDurationMillis = 0L,

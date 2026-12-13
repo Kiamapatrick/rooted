@@ -3,6 +3,7 @@ package com.rooted.app.domain.model
 import android.os.SystemClock
 import java.time.DayOfWeek
 import kotlin.math.abs
+import kotlin.math.max
 
 enum class SessionType(val title: String) {
     CHEST_TRICEPS("Chest & triceps"),
@@ -49,7 +50,10 @@ data class WorkoutDay(
         val clocksAgree = abs(monotonicElapsed - epochElapsed) < 5 * 60 * 1000
         
         // Prefer monotonic when valid and clocks agree; otherwise use epoch fallback
-        return if (monotonicValid && clocksAgree) monotonicElapsed else epochElapsed
+        val elapsed = if (monotonicValid && clocksAgree) monotonicElapsed else epochElapsed
+        
+        // Never return negative duration, even if clocks are messed up
+        return max(elapsed, 0L)
     }
 }
 

@@ -11,7 +11,7 @@ interface WorkoutRepository {
     suspend fun logSet(set: SetLog, session: SessionType)
     suspend fun markRest(epochDay: Long)
     suspend fun undoSet(epochDay: Long, exerciseId: String, setIndex: Int)
-    suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long)
+    suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long, sessionType: String)
     suspend fun endSession(epochDay: Long, durationMillis: Long)
     suspend fun updateSessionDuration(epochDay: Long, durationMillis: Long)
     suspend fun getActiveSession(epochDay: Long): WorkoutDay?

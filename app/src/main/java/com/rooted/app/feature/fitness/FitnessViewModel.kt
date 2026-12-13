@@ -123,8 +123,9 @@ class FitnessViewModel(
         val epochDay = currentDate.value.toEpochDay()
         val startEpochMillis = System.currentTimeMillis()
         val startElapsedRealtime = SystemClock.elapsedRealtime()
+        val sessionType = WorkoutPlan.sessionFor(clockProvider.today().dayOfWeek).name
         viewModelScope.launch {
-            repository.startSession(epochDay, startEpochMillis, startElapsedRealtime)
+            repository.startSession(epochDay, startEpochMillis, startElapsedRealtime, sessionType)
         }
     }
 

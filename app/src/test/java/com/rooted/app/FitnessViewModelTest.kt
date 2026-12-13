@@ -75,8 +75,8 @@ class FakeWorkoutRepository : WorkoutRepository {
         }
     }
 
-    override suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long) {
-        val day = days[epochDay] ?: WorkoutDay(epochDay, DayStatus.TRAINED, SessionType.REST)
+    override suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long, sessionType: String) {
+        val day = days[epochDay] ?: WorkoutDay(epochDay, DayStatus.TRAINED, SessionType.valueOf(sessionType))
         days[epochDay] = day.copy(
             sessionStartEpochMillis = startEpochMillis,
             sessionStartElapsedRealtime = startElapsedRealtime,

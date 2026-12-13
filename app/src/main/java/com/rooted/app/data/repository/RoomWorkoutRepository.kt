@@ -44,26 +44,14 @@ class RoomWorkoutRepository(private val dao: WorkoutDao) : WorkoutRepository {
     }
 
     override suspend fun logSet(set: SetLog, session: SessionType) {
-        val epochDay = set.dateEpochDay
-        val existingDay = dao.getDay(epochDay)
-        
-        val dayEntity = WorkoutDayEntity(
-            dateEpochDay = set.dateEpochDay,
-            status = DayStatus.TRAINED.name,
-            sessionType = session.name,
-            sessionStartEpochMillis = existingDay?.sessionStartEpochMillis ?: 0L,
-            sessionStartElapsedRealtime = existingDay?.sessionStartElapsedRealtime ?: 0L,
-            sessionDurationMillis = existingDay?.sessionDurationMillis ?: 0L,
-            sessionActive = if (existingDay?.sessionActive == 1) 1 else 0
-        )
-        val setEntity = SetLogEntity(
-            dateEpochDay = set.dateEpochDay,
+        dao.logSetAtomic(
+            epochDay = set.dateEpochDay,
             exerciseId = set.exerciseId,
             setIndex = set.setIndex,
             reps = set.reps,
-            durationSeconds = set.durationSeconds
+            durationSeconds = set.durationSeconds,
+            sessionType = session.name
         )
-        dao.logSet(dayEntity, setEntity)
     }
 
     override suspend fun markRest(epochDay: Long) {
@@ -85,8 +73,8 @@ class RoomWorkoutRepository(private val dao: WorkoutDao) : WorkoutRepository {
         dao.undoSet(epochDay, exerciseId, setIndex)
     }
 
-    override suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long) {
-        dao.startSession(epochDay, startEpochMillis, startElapsedRealtime)
+    override suspend fun startSession(epochDay: Long, startEpochMillis: Long, startElapsedRealtime: Long, sessionType: String) {
+        dao.startSession(epochDay, startEpochMillis, startElapsedRealtime, sessionType)
     }
 
     override suspend fun endSession(epochDay: Long, durationMillis: Long) {
