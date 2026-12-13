@@ -83,6 +83,7 @@ import com.rooted.app.domain.util.encouragement
 import com.rooted.app.feature.faith.displayLabel
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -112,6 +113,7 @@ fun OnResumeEffect(onResumed: () -> Unit) {
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
+    todayViewModel: HomeTodayViewModel,
     modifier: Modifier = Modifier,
     onSettingsClick: () -> Unit,
     onNavigateToFaith: () -> Unit,
@@ -122,8 +124,10 @@ fun HomeScreen(
     onNavigateToReader: (Long, Int, Int, Int) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val todayState by todayViewModel.state.collectAsStateWithLifecycle()
     OnResumeEffect {
         viewModel.refresh()
+        todayViewModel.refresh()
     }
 
     var showDatePicker by remember { mutableStateOf(false) }
@@ -132,6 +136,7 @@ fun HomeScreen(
     HomeScreenContent(
         uiState = uiState,
         today = uiState.today,
+        todayState = todayState,
         modifier = modifier,
         onSettingsClick = onSettingsClick,
         onCounterClick = { showDatePicker = true },
@@ -165,6 +170,7 @@ fun HomeScreen(
 fun HomeScreenContent(
     uiState: HomeUiState,
     today: LocalDate,
+    todayState: HomeTodayState = HomeTodayState(),
     modifier: Modifier = Modifier,
     onSettingsClick: () -> Unit,
     onCounterClick: () -> Unit,
@@ -178,10 +184,12 @@ fun HomeScreenContent(
 ) {
     val reducedMotion = rememberReducedMotion()
 
-    val isFirstOpen = remember {
-        val first = HomeSessionState.isFirstOpen
-        HomeSessionState.isFirstOpen = false
-        first
+    var hour by remember { mutableStateOf(LocalTime.now().hour) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            hour = LocalTime.now().hour
+            delay(30_000)
+        }
     }
 
     val todayText = remember(today) {
@@ -208,7 +216,7 @@ fun HomeScreenContent(
         ScreenHeader(
             overline = todayText,
             title = "Welcome back.",
-            modifier = Modifier.rootedEnter(0, isFirstOpen),
+            modifier = Modifier.rootedEnter(0, true),
             trailing = {
                 Box(
                     modifier = Modifier
@@ -237,7 +245,7 @@ fun HomeScreenContent(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .rootedEnter(1, isFirstOpen),
+                .rootedEnter(1, true),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (startMillis != null && startDate != null) {
@@ -269,7 +277,7 @@ fun HomeScreenContent(
         TodaysReadingsBlock(
             dayReadings = uiState.dayReadings,
             onClick = { onNavigateToReadings(today) },
-            modifier = Modifier.rootedEnter(2, isFirstOpen)
+            modifier = Modifier.rootedEnter(2, true)
         )
 
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
@@ -282,50 +290,37 @@ fun HomeScreenContent(
             onClick = { verse ->
                 onNavigateToReader(verse.bookId, verse.chapter, verse.verseStart, verse.verseEnd)
             },
-            modifier = Modifier.rootedEnter(3, isFirstOpen)
+            modifier = Modifier.rootedEnter(3, true)
         )
 
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
         Hairline()
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
 
-        // 4. Today rows
-        Text(
-            text = "TODAY",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.rootedEnter(4, isFirstOpen)
-        )
-        Spacer(modifier = Modifier.height(RootedSpacing.sm))
-
-        ContentRow(
+        // 4. Today cards
+        TodayCard(
             title = "Prayer",
-            supporting = "Daily readings, Rosary, and prayers",
+            supporting = rosaryLine(todayState.today.dayOfWeek),
             onClick = onNavigateToFaith,
-            showChevron = true,
-            modifier = Modifier.rootedEnter(5, isFirstOpen)
+            modifier = Modifier.rootedEnter(4, true)
         )
-        ContentRow(
-            title = "Movement",
-            supporting = "Home workout and physical activity",
+        TodayCard(
+            title = "Fitness",
+            supporting = fitnessLine(todayState.today.dayOfWeek, todayState.workoutStatus),
             onClick = onNavigateToFitness,
-            showChevron = true,
-            modifier = Modifier.rootedEnter(5, isFirstOpen)
+            modifier = Modifier.rootedEnter(5, true)
         )
-        val mealsSupporting = uiState.mealsSummary ?: "Protein and meal tracking"
-        ContentRow(
+        TodayCard(
             title = "Meals",
-            supporting = mealsSupporting,
+            supporting = mealLine(hour, todayState.breakfast, todayState.lunch, todayState.dinner),
             onClick = onNavigateToNutrition,
-            showChevron = true,
-            modifier = Modifier.rootedEnter(5, isFirstOpen)
+            modifier = Modifier.rootedEnter(6, true)
         )
-        ContentRow(
+        TodayCard(
             title = "Journal",
-            supporting = "Private reflections and gratitude",
+            supporting = journalLine(hour, todayState.wroteToday),
             onClick = onNavigateToJournal,
-            showChevron = true,
-            modifier = Modifier.rootedEnter(5, isFirstOpen)
+            modifier = Modifier.rootedEnter(7, true)
         )
 
         Spacer(modifier = Modifier.height(RootedSpacing.xl))
@@ -441,7 +436,7 @@ private fun CompactVerseOfTheDayBlock(
                     lineHeight = 30.sp
                 ),
                 color = MaterialTheme.colorScheme.primary,
-                maxLines = 3,
+                maxLines = 8,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(RootedSpacing.sm))
@@ -461,7 +456,7 @@ private fun CompactVerseOfTheDayBlock(
                     lineHeight = 30.sp
                 ),
                 color = MaterialTheme.colorScheme.primary,
-                maxLines = 3,
+                maxLines = 8,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(RootedSpacing.sm))
@@ -574,6 +569,56 @@ private fun CounterBlock(
             text = "Begin again",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun TodayCard(
+    title: String,
+    supporting: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val reducedMotion = rememberReducedMotion()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && !reducedMotion) 0.97f else 1f,
+        label = "today_card_scale"
+    )
+    val shape = MaterialTheme.shapes.medium
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = RootedSpacing.md)
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .padding(RootedSpacing.lg),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(4.dp)
+                .height(36.dp)
+                .background(RootedTheme.colors.accent)
+        )
+        Spacer(modifier = Modifier.width(RootedSpacing.lg))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(
+                text = supporting,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Icon(
+            painter = painterResource(id = R.drawable.ic_chevron_right),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp)
         )
     }
 }

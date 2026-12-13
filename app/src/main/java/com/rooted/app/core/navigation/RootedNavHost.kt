@@ -38,6 +38,7 @@ import java.time.LocalDate
 import com.rooted.app.feature.fitness.FitnessScreen
 import com.rooted.app.feature.fitness.FitnessViewModel
 import com.rooted.app.feature.home.HomeScreen
+import com.rooted.app.feature.home.HomeTodayViewModel
 import com.rooted.app.feature.home.HomeViewModel
 import com.rooted.app.feature.journal.JournalEditorScreen
 import com.rooted.app.feature.journal.JournalEditorViewModel
@@ -121,8 +122,17 @@ fun RootedNavHost(
                     app.container.clockProvider
                 )
             )
+            val todayViewModel: HomeTodayViewModel = viewModel(
+                factory = HomeTodayViewModel.provideFactory(
+                    app.container.nutritionRepository,
+                    app.container.workoutRepository,
+                    app.container.journalRepository,
+                    app.container.clockProvider
+                )
+            )
             HomeScreen(
                 viewModel = homeViewModel,
+                todayViewModel = todayViewModel,
                 modifier = Modifier.fillMaxSize(),
                 onSettingsClick = { SettingsDestination.navigate(navController) },
                 onNavigateToFaith = { FaithDestination.navigate(navController) },
