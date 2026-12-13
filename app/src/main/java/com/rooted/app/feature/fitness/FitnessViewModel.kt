@@ -78,7 +78,7 @@ class FitnessViewModel(
                 val date = monday.plusDays(offset)
                 date to byDate[date.toEpochDay()]?.status
             },
-            daysShowedUp = days.size,
+            daysShowedUp = days.count { it.status == DayStatus.TRAINED || it.status == DayStatus.RESTED },
             isComeback = days.isNotEmpty() && byDate[today.toEpochDay()] == null &&
                 byDate[today.toEpochDay() - 1] == null
         )

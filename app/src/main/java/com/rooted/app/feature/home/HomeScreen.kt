@@ -585,7 +585,7 @@ private fun CounterBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "\${elapsed.hours} hrs \${elapsed.minutes} min \${elapsed.seconds} s",
+                text = "${elapsed.hours} hrs ${elapsed.minutes} min ${elapsed.seconds} s",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -599,7 +599,7 @@ private fun CounterBlock(
     )
     Spacer(modifier = Modifier.height(RootedSpacing.sm))
     Text(
-        text = "Since \$formattedSince",
+        text = "Since $formattedSince",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
