@@ -56,7 +56,8 @@ fun FaithScreen(
     viewModel: FaithViewModel,
     modifier: Modifier = Modifier,
     onDailyReadingsClick: () -> Unit = {},
-    onReadBibleClick: () -> Unit
+    onReadBibleClick: () -> Unit,
+    onRosaryClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -91,6 +92,13 @@ fun FaithScreen(
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
         Hairline()
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
+
+        ContentRow(
+            title = "Pray the Rosary",
+            supporting = "A guided, bead-by-bead prayer",
+            onClick = onRosaryClick,
+            showChevron = true
+        )
 
         ContentRow(
             title = "Daily Mass Readings",

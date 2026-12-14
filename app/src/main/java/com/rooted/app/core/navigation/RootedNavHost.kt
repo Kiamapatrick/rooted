@@ -34,6 +34,8 @@ import com.rooted.app.feature.faith.DailyReadingsScreen
 import com.rooted.app.feature.faith.DailyReadingsViewModel
 import com.rooted.app.feature.faith.FaithScreen
 import com.rooted.app.feature.faith.FaithViewModel
+import com.rooted.app.feature.faith.rosary.RosaryScreen
+import com.rooted.app.feature.faith.rosary.RosaryViewModel
 import java.time.LocalDate
 import com.rooted.app.feature.fitness.FitnessScreen
 import com.rooted.app.feature.fitness.FitnessViewModel
@@ -71,6 +73,7 @@ fun RootedNavHost(
         enterTransition = {
             if (targetState.destination.route?.startsWith("journal/edit") == true ||
                 targetState.destination.route?.startsWith("faith/readings") == true ||
+                targetState.destination.route == RosaryDestination.route ||
                 targetState.destination.route == BibleBooksDestination.route ||
                 targetState.destination.route?.startsWith("faith/chapters") == true ||
                 targetState.destination.route?.startsWith("faith/read") == true ||
@@ -95,6 +98,7 @@ fun RootedNavHost(
         popExitTransition = {
             if (initialState.destination.route?.startsWith("journal/edit") == true ||
                 initialState.destination.route?.startsWith("faith/readings") == true ||
+                initialState.destination.route == RosaryDestination.route ||
                 initialState.destination.route == BibleBooksDestination.route ||
                 initialState.destination.route?.startsWith("faith/chapters") == true ||
                 initialState.destination.route?.startsWith("faith/read") == true ||
@@ -159,6 +163,19 @@ fun RootedNavHost(
                 viewModel = faithViewModel,
                 onDailyReadingsClick = { navController.navigate(DailyReadingsDestination.createRoute()) },
                 onReadBibleClick = { navController.navigate(BibleBooksDestination.route) },
+                onRosaryClick = { navController.navigate(RosaryDestination.route) },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(RosaryDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val rosaryViewModel: RosaryViewModel = viewModel(
+                factory = RosaryViewModel.provideFactory(app.container.clockProvider)
+            )
+            RosaryScreen(
+                viewModel = rosaryViewModel,
+                onBack = { navController.popBackStack() },
                 modifier = Modifier.fillMaxSize()
             )
         }

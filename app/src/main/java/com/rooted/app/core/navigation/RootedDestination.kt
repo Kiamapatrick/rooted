@@ -26,6 +26,7 @@ sealed interface RootedDestination {
             return when {
                 route == "home" -> HomeDestination
                 route == "faith" -> FaithDestination
+                route == "faith/rosary" -> RosaryDestination
                 route.startsWith("faith/readings") -> DailyReadingsDestination
                 route == "faith/books" -> BibleBooksDestination
                 route.startsWith("faith/chapters") -> ChapterPickerDestination
@@ -54,6 +55,13 @@ object HomeDestination : RootedDestination {
 object FaithDestination : RootedDestination {
     override val route = "faith"
     override val label = "Faith"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_menu_book_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
+}
+
+object RosaryDestination : RootedDestination {
+    override val route = "faith/rosary"
+    override val label = "Rosary"
     override val outlinedIconRes = com.rooted.app.R.drawable.ic_menu_book_outlined
     override val filledIconRes = com.rooted.app.R.drawable.ic_menu_book_filled
 }
