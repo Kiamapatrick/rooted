@@ -105,8 +105,8 @@ fun RosaryScreenContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
                 .statusBarsPadding()
+                .height(56.dp)
                 .padding(horizontal = RootedSpacing.sm),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
