@@ -78,7 +78,6 @@ fun ScreenHeader(
     overline: String,
     title: String,
     modifier: Modifier = Modifier,
-    leading: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {}
 ) {
     Column(
@@ -92,19 +91,16 @@ fun ScreenHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                leading()
-                Column {
+            Column(modifier = Modifier.weight(1f)) {
+                if (overline.isNotEmpty()) {
                     Text(
                         text = overline.uppercase(),
                         style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(4.dp))
+                }
+                if (title.isNotEmpty()) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.headlineLarge,

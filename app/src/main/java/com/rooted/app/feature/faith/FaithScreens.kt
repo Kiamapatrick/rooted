@@ -20,8 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -41,7 +38,6 @@ import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.rooted.app.R
 import com.rooted.app.core.design.ContentRow
 import com.rooted.app.core.design.FigtreeFontFamily
 import com.rooted.app.core.design.Hairline
@@ -128,9 +124,8 @@ fun FaithScreen(
 @Composable
 fun BibleBookListScreen(
     viewModel: FaithViewModel,
-    modifier: Modifier = Modifier,
-    onBack: () -> Unit,
-    onBookClick: (Long) -> Unit
+    onBookClick: (Long) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -145,16 +140,7 @@ fun BibleBookListScreen(
     ) {
         ScreenHeader(
             overline = "BIBLE",
-            title = "Books of Scripture",
-            leading = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_back),
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+            title = "Books of Scripture"
         )
 
         LazyColumn(
@@ -243,9 +229,8 @@ fun BibleBookRow(
 fun ChapterPickerScreen(
     bookId: Long,
     viewModel: FaithViewModel,
-    modifier: Modifier = Modifier,
-    onBack: () -> Unit,
-    onChapterClick: (Int) -> Unit
+    onChapterClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val book = uiState.books.find { it.id == bookId }
@@ -257,16 +242,7 @@ fun ChapterPickerScreen(
     ) {
         ScreenHeader(
             overline = "CHAPTERS",
-            title = book?.name ?: "Select Chapter",
-            leading = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_back),
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+            title = book?.name ?: "Select Chapter"
         )
 
         val chapterCount = book?.chapterCount ?: 0
@@ -301,11 +277,10 @@ fun ChapterReaderScreen(
     bookId: Long,
     chapter: Int,
     viewModel: ChapterReaderViewModel,
+    onNavigateChapter: (Long, Int) -> Unit,
     modifier: Modifier = Modifier,
     startVerse: Int? = null,
-    endVerse: Int? = null,
-    onBack: () -> Unit,
-    onNavigateChapter: (Long, Int) -> Unit
+    endVerse: Int? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val book = uiState.book
@@ -342,16 +317,7 @@ fun ChapterReaderScreen(
         item(key = "header") {
             ScreenHeader(
                 overline = book?.name ?: "",
-                title = "Chapter $chapter",
-                leading = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_arrow_back),
-                            contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
+                title = "Chapter $chapter"
             )
         }
 

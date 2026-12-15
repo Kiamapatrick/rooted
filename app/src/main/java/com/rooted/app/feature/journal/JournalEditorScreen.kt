@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -87,18 +85,6 @@ fun JournalEditorScreen(
         ScreenHeader(
             overline = "JOURNAL ENTRY",
             title = "",
-            leading = {
-                IconButton(onClick = {
-                    viewModel.flush()
-                    onBack()
-                }) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_back),
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            },
             trailing = {
                 if (uiState.entryId > 0L) {
                     TextButton(onClick = { showDeleteDialog = true }) {

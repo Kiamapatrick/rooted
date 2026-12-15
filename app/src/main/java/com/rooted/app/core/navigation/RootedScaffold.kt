@@ -44,7 +44,7 @@ fun RootedScaffoldPreview() {
         val navController = rememberNavController()
         RootedScaffold(
             navController = navController,
-            topBar = { RootedTopBar(title = "Home") },
+            topBar = {},
             bottomBar = { RootedBottomNavigation(navController) },
         ) { innerPadding ->
             androidx.compose.material3.Text(

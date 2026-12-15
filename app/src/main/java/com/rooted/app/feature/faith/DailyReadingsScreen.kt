@@ -19,7 +19,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -119,16 +118,7 @@ fun DailyReadingsContent(
     ) {
         ScreenHeader(
             overline = overlineDate,
-            title = dayReadings?.title ?: "Daily Readings",
-            leading = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_back),
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+            title = dayReadings?.title ?: "Daily Readings"
         )
 
         Row(

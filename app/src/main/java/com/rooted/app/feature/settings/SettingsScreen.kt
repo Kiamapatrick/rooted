@@ -5,15 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.rooted.app.R
 import com.rooted.app.core.design.ContentRow
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
@@ -22,7 +16,6 @@ import com.rooted.app.core.design.ScreenHeader
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    onBack: () -> Unit,
     onAppearanceClick: () -> Unit = {},
     onNutritionGoalsClick: () -> Unit = {},
     onPrivacyClick: () -> Unit = {}
@@ -35,16 +28,7 @@ fun SettingsScreen(
     ) {
         ScreenHeader(
             overline = "SETTINGS",
-            title = "Settings",
-            leading = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_back),
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+            title = "Settings"
         )
 
         ContentRow(
@@ -90,6 +74,6 @@ fun SettingsScreen(
 @Composable
 fun SettingsScreenPreview() {
     RootedTheme {
-        SettingsScreen(onBack = {})
+        SettingsScreen()
     }
 }

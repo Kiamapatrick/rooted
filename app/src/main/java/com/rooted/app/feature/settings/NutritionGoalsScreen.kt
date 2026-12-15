@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -20,10 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.rooted.app.R
 import com.rooted.app.core.design.ContentRow
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.ScreenHeader
@@ -31,8 +27,7 @@ import com.rooted.app.core.design.ScreenHeader
 @Composable
 fun NutritionGoalsScreen(
     viewModel: SettingsViewModel,
-    modifier: Modifier = Modifier,
-    onBack: () -> Unit
+    modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -47,16 +42,7 @@ fun NutritionGoalsScreen(
     ) {
         ScreenHeader(
             overline = "SETTINGS",
-            title = "Nutrition goals",
-            leading = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_back),
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+            title = "Nutrition goals"
         )
 
         ContentRow(

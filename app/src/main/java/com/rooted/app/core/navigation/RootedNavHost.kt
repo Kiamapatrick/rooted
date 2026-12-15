@@ -219,7 +219,6 @@ fun RootedNavHost(
             )
             BibleBookListScreen(
                 viewModel = faithViewModel,
-                onBack = { navController.popBackStack() },
                 onBookClick = { bookId -> navController.navigate(ChapterPickerDestination.createRoute(bookId)) },
                 modifier = Modifier.fillMaxSize()
             )
@@ -237,7 +236,6 @@ fun RootedNavHost(
             ChapterPickerScreen(
                 bookId = bookId,
                 viewModel = faithViewModel,
-                onBack = { navController.popBackStack() },
                 onChapterClick = { chapter -> navController.navigate(ChapterReaderDestination.createRoute(bookId, chapter)) },
                 modifier = Modifier.fillMaxSize()
             )
@@ -266,7 +264,6 @@ fun RootedNavHost(
                 startVerse = startVerse,
                 endVerse = endVerse,
                 viewModel = readerViewModel,
-                onBack = { navController.popBackStack() },
                 onNavigateChapter = { targetBookId, targetChapter ->
                     navController.navigate(ChapterReaderDestination.createRoute(targetBookId, targetChapter)) {
                         popUpTo(ChapterReaderDestination.route) { inclusive = true }
@@ -342,7 +339,6 @@ fun RootedNavHost(
             )
             SettingsScreen(
                 modifier = Modifier.fillMaxSize(),
-                onBack = { navController.popBackStack() },
                 onAppearanceClick = { navController.navigate(AppearanceDestination.route) },
                 onNutritionGoalsClick = { navController.navigate(NutritionGoalsDestination.route) },
                 onPrivacyClick = { navController.navigate(PrivacyDestination.route) }
@@ -356,7 +352,6 @@ fun RootedNavHost(
             )
             AppearanceScreen(
                 viewModel = settingsViewModel,
-                onBack = { navController.popBackStack() },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -369,7 +364,6 @@ fun RootedNavHost(
             val activity = context as? MainActivity
             PrivacyScreen(
                 viewModel = settingsViewModel,
-                onBack = { navController.popBackStack() },
                 onAuthenticateAndToggleAppLock = { checked ->
                     if (checked) {
                         activity?.promptBiometricForEnabling(
@@ -395,7 +389,6 @@ fun RootedNavHost(
             )
             NutritionGoalsScreen(
                 viewModel = settingsViewModel,
-                onBack = { navController.popBackStack() },
                 modifier = Modifier.fillMaxSize()
             )
         }

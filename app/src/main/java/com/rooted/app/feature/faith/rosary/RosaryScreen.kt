@@ -101,51 +101,39 @@ fun RosaryScreenContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Single 56dp Header Row: Back arrow, Mystery Name Dropdown, Restart button
+        // Single 56dp Header Row: Mystery Name Dropdown, Restart button
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
                 .height(56.dp)
-                .padding(horizontal = RootedSpacing.sm),
+                .padding(horizontal = RootedSpacing.screenHorizontal),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                IconButton(onClick = onBack) {
+            Box {
+                Row(
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable { showMysteryMenu = true }
+                        .padding(vertical = RootedSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = uiState.selectedType.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(RootedSpacing.xs))
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_back),
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface
+                        painter = painterResource(id = R.drawable.ic_chevron_right),
+                        contentDescription = "Change mystery set",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
                     )
                 }
 
-                Box {
-                    Row(
-                        modifier = Modifier
-                            .clip(MaterialTheme.shapes.small)
-                            .clickable { showMysteryMenu = true }
-                            .padding(horizontal = RootedSpacing.xs, vertical = RootedSpacing.xs),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = uiState.selectedType.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(RootedSpacing.xs))
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_chevron_right),
-                            contentDescription = "Change mystery set",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-
-                    DropdownMenu(
+                DropdownMenu(
                         expanded = showMysteryMenu,
                         onDismissRequest = { showMysteryMenu = false }
                     ) {
@@ -207,7 +195,6 @@ fun RosaryScreenContent(
                         )
                     }
                 }
-            }
 
             IconButton(onClick = onRequestRestart) {
                 Icon(
