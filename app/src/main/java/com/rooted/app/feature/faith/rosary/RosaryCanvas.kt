@@ -1,9 +1,15 @@
 package com.rooted.app.feature.faith.rosary
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +20,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -26,8 +34,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.core.design.rememberReducedMotion
@@ -40,13 +48,6 @@ fun RosaryCanvas(
     reducedMotion: Boolean = rememberReducedMotion()
 ) {
     val activeBeadId = currentStep.beadId
-    val goldAccent = RootedTheme.colors.accent
-    val sageCompleted = MaterialTheme.colorScheme.tertiary
-    val forestPrimary = MaterialTheme.colorScheme.primary
-    val deepGreenBorder = MaterialTheme.colorScheme.secondary
-    val upcomingFill = MaterialTheme.colorScheme.surface
-    val strandColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f)
-    val beadOutlineColor = MaterialTheme.colorScheme.secondary
 
     val activeScale by animateFloatAsState(
         targetValue = 1.35f,
@@ -57,7 +58,22 @@ fun RosaryCanvas(
         label = "rosary_bead_scale"
     )
 
-    val canvasHeight = 420.dp
+    val infiniteTransition = rememberInfiniteTransition(label = "rosary_halo_pulse")
+    val haloAlpha by if (reducedMotion) {
+        rememberUpdatedState(0.45f)
+    } else {
+        infiniteTransition.animateFloat(
+            initialValue = 0.25f,
+            targetValue = 0.70f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1400, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "rosary_halo_alpha"
+        )
+    }
+
+    val canvasHeight = 360.dp
     val density = LocalDensity.current
 
     Box(
@@ -71,154 +87,106 @@ fun RosaryCanvas(
         Canvas(modifier = Modifier.fillMaxWidth().height(canvasHeight)) {
             val layoutResult = RosaryLayout.calculateLayout(size.width, size.height, density)
 
-            // 1. Stem strand (crucifix to medal)
-            val stemPath = Path().apply {
-                val stemSpotOffsets = layoutResult.stemOrder.mapNotNull { layoutResult.spots[it]?.center }
-                if (stemSpotOffsets.isNotEmpty()) {
-                    moveTo(stemSpotOffsets.first().x, stemSpotOffsets.first().y)
-                    for (i in 1 until stemSpotOffsets.size) {
-                        lineTo(stemSpotOffsets[i].x, stemSpotOffsets[i].y)
-                    }
-                }
-            }
-            drawPath(
-                path = stemPath,
-                color = strandColor,
-                style = Stroke(width = 2.2f.dp.toPx(), cap = StrokeCap.Round)
-            )
+            // Thread color: #29453A at alpha 0.55
+            val threadColor = Color(0xFF29453A).copy(alpha = 0.55f)
+            val threadStrokeWidth = 1.6.dp.toPx()
 
-            // 2. Main loop strand
+            // 1. Stem thread: straight line from medal to crucifix
             val medalSpot = layoutResult.spots[BeadId.MEDAL]
-            val loopPath = Path().apply {
-                if (medalSpot != null) {
-                    moveTo(medalSpot.center.x, medalSpot.center.y)
-                    layoutResult.loopOrder.forEach { beadId ->
-                        layoutResult.spots[beadId]?.let { spot ->
-                            lineTo(spot.center.x, spot.center.y)
-                        }
-                    }
-                    lineTo(medalSpot.center.x, medalSpot.center.y)
-                }
-            }
-            drawPath(
-                path = loopPath,
-                color = strandColor,
-                style = Stroke(width = 2.2f.dp.toPx(), cap = StrokeCap.Round)
-            )
+            val crucifixSpot = layoutResult.spots[BeadId.CRUCIFIX]
 
-            // 3. Draw Bead Spots
+            if (medalSpot != null && crucifixSpot != null) {
+                drawLine(
+                    color = threadColor,
+                    start = medalSpot.center,
+                    end = crucifixSpot.center,
+                    strokeWidth = threadStrokeWidth,
+                    cap = StrokeCap.Round
+                )
+            }
+
+            // 2. Main loop thread: smooth curve through medal and loop beads
+            val loopCenters = layoutResult.loopOrder.mapNotNull { layoutResult.spots[it]?.center }
+            if (medalSpot != null && loopCenters.isNotEmpty()) {
+                val points = listOf(medalSpot.center) + loopCenters + listOf(medalSpot.center)
+                val loopPath = Path().apply {
+                    moveTo(points.first().x, points.first().y)
+                    for (i in 0 until points.size - 1) {
+                        val p0 = points[i]
+                        val p1 = points[i + 1]
+                        val midX = (p0.x + p1.x) / 2f
+                        val midY = (p0.y + p1.y) / 2f
+                        quadraticTo(p0.x, p0.y, midX, midY)
+                    }
+                    lineTo(points.last().x, points.last().y)
+                }
+                drawPath(
+                    path = loopPath,
+                    color = threadColor,
+                    style = Stroke(width = threadStrokeWidth, cap = StrokeCap.Round)
+                )
+            }
+
+            // 3. Draw Hardware & Beads
             layoutResult.spots.values.forEach { spot ->
                 val isActive = spot.beadId.key == activeBeadId.key
                 val isCompleted = completedBeadIds.contains(spot.beadId)
-
                 val radius = if (isActive) spot.radius * activeScale else spot.radius
 
                 when {
                     spot.isCrucifix -> drawCrucifix(
-                        spot.center,
-                        isActive,
-                        isCompleted,
-                        goldAccent,
-                        sageCompleted,
-                        beadOutlineColor,
-                        forestPrimary
+                        center = spot.center,
+                        isActive = isActive,
+                        haloAlpha = haloAlpha
                     )
 
                     spot.isMedal -> drawMedal(
-                        spot.center,
-                        isActive,
-                        isCompleted,
-                        goldAccent,
-                        sageCompleted,
-                        beadOutlineColor,
-                        forestPrimary
+                        center = spot.center,
+                        isActive = isActive,
+                        haloAlpha = haloAlpha
                     )
 
-                    else -> {
-                        val fillColor = when {
-                            isActive -> forestPrimary
-                            isCompleted -> sageCompleted
-                            else -> upcomingFill
-                        }
-
-                        val strokeColor = when {
-                            isActive -> goldAccent
-                            isCompleted -> deepGreenBorder
-                            else -> beadOutlineColor
-                        }
-
-                        // Active outer halo
-                        if (isActive) {
-                            drawCircle(
-                                color = goldAccent.copy(alpha = 0.6f),
-                                radius = radius + 5.5f.dp.toPx(),
-                                center = spot.center,
-                                style = Stroke(width = 2.5f.dp.toPx())
-                            )
-                        }
-
-                        // Bead Fill
-                        drawCircle(
-                            color = fillColor,
-                            radius = radius,
-                            center = spot.center
-                        )
-
-                        // Bead Outline / Border
-                        drawCircle(
-                            color = strokeColor,
-                            radius = radius,
-                            center = spot.center,
-                            style = Stroke(width = if (isActive) 2.5f.dp.toPx() else 1.8f.dp.toPx())
-                        )
-
-                        // Solid gold inner core when active
-                        if (isActive) {
-                            drawCircle(
-                                color = goldAccent,
-                                radius = radius * 0.45f,
-                                center = spot.center
-                            )
-                        }
-                    }
+                    else -> drawPearlBead(
+                        spot = spot,
+                        radius = radius,
+                        isActive = isActive,
+                        isCompleted = isCompleted,
+                        haloAlpha = haloAlpha
+                    )
                 }
             }
         }
 
-        // Inside-The-Loop Content (Centered inside the upper loop area)
+        // Inside-The-Loop Content
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 55.dp, start = 32.dp, end = 32.dp),
+                .padding(top = 45.dp, start = 32.dp, end = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val mystery = currentStep.mystery
-            val mysteryText = if (mystery != null) {
-                "Decade ${mystery.number}: ${mystery.title}"
-            } else {
-                currentStep.subtitle ?: ""
-            }
-
-            if (mysteryText.isNotBlank()) {
-                Text(
-                    text = mysteryText,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center
-                )
-            }
-
-            val countText = when {
+            val line1 = mystery?.title ?: currentStep.title
+            val line2 = when {
                 currentStep.repetitionTotal > 0 -> "${currentStep.title} · ${currentStep.repetitionIndex} of ${currentStep.repetitionTotal}"
-                else -> currentStep.title
+                mystery != null -> currentStep.title
+                else -> null
             }
 
             Text(
-                text = countText,
-                style = RootedTheme.type.scriptureReference,
-                color = RootedTheme.colors.accentText,
+                text = line1,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center
             )
+
+            if (!line2.isNullOrBlank()) {
+                Text(
+                    text = line2,
+                    style = RootedTheme.type.scriptureReference,
+                    color = RootedTheme.colors.accentText,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -232,134 +200,263 @@ fun readableBeadDescription(beadId: BeadId): String {
     }
 }
 
+private fun DrawScope.drawPearlBead(
+    spot: BeadSpot,
+    radius: Float,
+    isActive: Boolean,
+    isCompleted: Boolean,
+    haloAlpha: Float
+) {
+    val center = spot.center
+    val goldColor = Color(0xFFD7B982)
+
+    // Active outer halo
+    if (isActive) {
+        drawCircle(
+            color = goldColor.copy(alpha = haloAlpha),
+            radius = radius + 5.5.dp.toPx(),
+            center = center,
+            style = Stroke(width = 2.5.dp.toPx())
+        )
+    }
+
+    // Soft shadow
+    drawCircle(
+        color = Color.Black.copy(alpha = 0.12f),
+        radius = radius,
+        center = Offset(center.x, center.y + 1.5.dp.toPx())
+    )
+
+    // Pearl Radial Gradient Fill
+    val gradientCenter = Offset(center.x - radius * 0.30f, center.y - radius * 0.40f)
+    val pearlGradient = if (isCompleted) {
+        Brush.radialGradient(
+            colors = listOf(
+                Color(0xFFDCE8DF),
+                Color(0xFFA1BEAA),
+                Color(0xFF6D9879)
+            ),
+            center = gradientCenter,
+            radius = radius * 1.35f
+        )
+    } else {
+        Brush.radialGradient(
+            colors = listOf(
+                Color(0xFFFFFFFF),
+                Color(0xFFE8E5DC),
+                Color(0xFFCFC9B8)
+            ),
+            center = gradientCenter,
+            radius = radius * 1.35f
+        )
+    }
+
+    drawCircle(
+        brush = pearlGradient,
+        radius = radius,
+        center = center
+    )
+
+    // Subtle edge stroke (no hard outline, 0.8dp)
+    val strokeColor = when {
+        isActive -> goldColor
+        isCompleted -> Color(0xFF6D9879)
+        else -> Color(0xFFCFC9B8)
+    }
+
+    drawCircle(
+        color = strokeColor,
+        radius = radius,
+        center = center,
+        style = Stroke(width = if (isActive) 2.5.dp.toPx() else 0.8.dp.toPx())
+    )
+
+    // Top-left white highlight
+    drawCircle(
+        color = Color.White.copy(alpha = 0.85f),
+        radius = radius * 0.22f,
+        center = Offset(center.x - radius * 0.35f, center.y - radius * 0.35f)
+    )
+
+    // Gold band around middle of large beads
+    if (spot.isLarge) {
+        drawLine(
+            color = goldColor,
+            start = Offset(center.x - radius * 0.95f, center.y),
+            end = Offset(center.x + radius * 0.95f, center.y),
+            strokeWidth = 1.2.dp.toPx()
+        )
+    }
+}
+
 private fun DrawScope.drawCrucifix(
     center: Offset,
     isActive: Boolean,
-    isCompleted: Boolean,
-    goldAccent: Color,
-    sageCompleted: Color,
-    outlineColor: Color,
-    primaryColor: Color
+    haloAlpha: Float
 ) {
-    val armV = 22.dp.toPx() // 44dp height
-    val armH = 15.dp.toPx() // 30dp width
-    val beamWidth = 6.dp.toPx()
-
-    val fillColor = when {
-        isActive -> primaryColor
-        isCompleted -> sageCompleted
-        else -> outlineColor
-    }
-
-    val strokeColor = when {
-        isActive -> goldAccent
-        isCompleted -> primaryColor
-        else -> outlineColor
-    }
-
-    // Top loop ring connecting to strand
-    drawCircle(
-        color = strokeColor,
-        radius = 4.dp.toPx(),
-        center = Offset(center.x, center.y - armV - 3.dp.toPx()),
-        style = Stroke(width = 2.dp.toPx())
-    )
-
-    // Vertical Cross Beam
-    drawLine(
-        color = fillColor,
-        start = Offset(center.x, center.y - armV),
-        end = Offset(center.x, center.y + armV),
-        strokeWidth = beamWidth,
-        cap = StrokeCap.Square
-    )
-
-    // Horizontal Cross Beam
-    drawLine(
-        color = fillColor,
-        start = Offset(center.x - armH, center.y - armV * 0.3f),
-        end = Offset(center.x + armH, center.y - armV * 0.3f),
-        strokeWidth = beamWidth,
-        cap = StrokeCap.Square
-    )
-
-    // Inner cross accent line
-    drawLine(
-        color = if (isActive) goldAccent else Color.White.copy(alpha = 0.5f),
-        start = Offset(center.x, center.y - armV + 3.dp.toPx()),
-        end = Offset(center.x, center.y + armV - 3.dp.toPx()),
-        strokeWidth = 1.8f.dp.toPx()
-    )
+    val goldColor = Color(0xFFD7B982)
 
     if (isActive) {
         drawCircle(
-            color = goldAccent.copy(alpha = 0.6f),
-            radius = 26.dp.toPx(),
+            color = goldColor.copy(alpha = haloAlpha),
+            radius = 38.dp.toPx(),
             center = center,
-            style = Stroke(width = 2.5f.dp.toPx())
+            style = Stroke(width = 2.5.dp.toPx())
         )
     }
+
+    val armV = 33.dp.toPx() // 66dp vertical height (1.5x of 44dp)
+    val armH = 22.5f.dp.toPx() // 45dp horizontal width (1.5x of 30dp)
+    val crossY = center.y - armV * 0.3f
+
+    val goldGradient = Brush.linearGradient(
+        colors = listOf(Color(0xFFE9D5A6), Color(0xFFB8975A)),
+        start = Offset(center.x, center.y - armV),
+        end = Offset(center.x, center.y + armV)
+    )
+
+    val vWidthHalf = 3.5f.dp.toPx() // 7dp vertical beam width
+    val vFlareHalf = 5.5f.dp.toPx() // 11dp flared end width
+    val hHeightHalf = 3.0f.dp.toPx() // 6dp horizontal beam height
+    val hFlareHalf = 5.0f.dp.toPx() // 10dp flared end height
+    val flareDepth = 6.0f.dp.toPx()
+
+    // Vertical Beam Path with flared top & bottom
+    val verticalBeamPath = Path().apply {
+        moveTo(center.x - vFlareHalf, center.y - armV)
+        lineTo(center.x + vFlareHalf, center.y - armV)
+        lineTo(center.x + vWidthHalf, center.y - armV + flareDepth)
+        lineTo(center.x + vWidthHalf, center.y + armV - flareDepth)
+        lineTo(center.x + vFlareHalf, center.y + armV)
+        lineTo(center.x - vFlareHalf, center.y + armV)
+        lineTo(center.x - vWidthHalf, center.y + armV - flareDepth)
+        lineTo(center.x - vWidthHalf, center.y - armV + flareDepth)
+        close()
+    }
+
+    // Horizontal Beam Path with flared left & right
+    val horizontalBeamPath = Path().apply {
+        moveTo(center.x - armH, crossY - hFlareHalf)
+        lineTo(center.x - armH + flareDepth, crossY - hHeightHalf)
+        lineTo(center.x + armH - flareDepth, crossY - hHeightHalf)
+        lineTo(center.x + armH, crossY - hFlareHalf)
+        lineTo(center.x + armH, crossY + hFlareHalf)
+        lineTo(center.x + armH - flareDepth, crossY + hHeightHalf)
+        lineTo(center.x - armH + flareDepth, crossY + hHeightHalf)
+        lineTo(center.x - armH, crossY + hFlareHalf)
+        close()
+    }
+
+    drawPath(path = verticalBeamPath, brush = goldGradient)
+    drawPath(path = horizontalBeamPath, brush = goldGradient)
+
+    // Subtle outline for depth
+    drawPath(path = verticalBeamPath, color = Color(0xFF8A6E3B), style = Stroke(width = 1.0.dp.toPx()))
+    drawPath(path = horizontalBeamPath, color = Color(0xFF8A6E3B), style = Stroke(width = 1.0.dp.toPx()))
 }
 
 private fun DrawScope.drawMedal(
     center: Offset,
     isActive: Boolean,
-    isCompleted: Boolean,
-    goldAccent: Color,
-    sageCompleted: Color,
-    outlineColor: Color,
-    primaryColor: Color
+    haloAlpha: Float
 ) {
-    val medalWidth = 22.dp.toPx()
-    val medalHeight = 28.dp.toPx()
+    val goldColor = Color(0xFFD7B982)
 
-    val fillColor = when {
-        isActive -> primaryColor
-        isCompleted -> sageCompleted
-        else -> outlineColor.copy(alpha = 0.35f)
+    if (isActive) {
+        drawCircle(
+            color = goldColor.copy(alpha = haloAlpha),
+            radius = 24.dp.toPx(),
+            center = center,
+            style = Stroke(width = 2.5.dp.toPx())
+        )
     }
 
-    val borderColor = when {
-        isActive -> goldAccent
-        isCompleted -> primaryColor
-        else -> outlineColor
-    }
+    val medalWidth = 26.dp.toPx()
+    val medalHeight = 34.dp.toPx()
+
+    val goldGradient = Brush.linearGradient(
+        colors = listOf(Color(0xFFE9D5A6), Color(0xFFB8975A)),
+        start = Offset(center.x, center.y - medalHeight / 2f),
+        end = Offset(center.x, center.y + medalHeight / 2f)
+    )
 
     // Oval Medal Shield
     drawOval(
-        color = fillColor,
+        brush = goldGradient,
         topLeft = Offset(center.x - medalWidth / 2f, center.y - medalHeight / 2f),
         size = Size(medalWidth, medalHeight)
     )
 
     drawOval(
-        color = borderColor,
+        color = Color(0xFF8A6E3B),
         topLeft = Offset(center.x - medalWidth / 2f, center.y - medalHeight / 2f),
         size = Size(medalWidth, medalHeight),
-        style = Stroke(width = if (isActive) 2.8f.dp.toPx() else 2.0f.dp.toPx())
+        style = Stroke(width = 1.5.dp.toPx())
     )
 
-    // Inner Marian Cross/Monogram etching lines inside medal
+    // Small embossed cross inside in #8A6E3B
+    val crossColor = Color(0xFF8A6E3B)
     val crossY = center.y - 1.dp.toPx()
     drawLine(
-        color = if (isActive) goldAccent else borderColor,
-        start = Offset(center.x, center.y - 7.dp.toPx()),
-        end = Offset(center.x, center.y + 7.dp.toPx()),
-        strokeWidth = 1.8f.dp.toPx()
+        color = crossColor,
+        start = Offset(center.x, center.y - 9.dp.toPx()),
+        end = Offset(center.x, center.y + 9.dp.toPx()),
+        strokeWidth = 2.2.dp.toPx()
     )
     drawLine(
-        color = if (isActive) goldAccent else borderColor,
-        start = Offset(center.x - 5.dp.toPx(), crossY),
-        end = Offset(center.x + 5.dp.toPx(), crossY),
-        strokeWidth = 1.8f.dp.toPx()
+        color = crossColor,
+        start = Offset(center.x - 6.dp.toPx(), crossY),
+        end = Offset(center.x + 6.dp.toPx(), crossY),
+        strokeWidth = 2.2.dp.toPx()
     )
+}
 
-    if (isActive) {
-        drawCircle(
-            color = goldAccent.copy(alpha = 0.6f),
-            radius = 20.dp.toPx(),
-            center = center,
-            style = Stroke(width = 2.5f.dp.toPx())
+@Preview(showBackground = true, name = "Canvas Step 1 Light")
+@Composable
+fun RosaryCanvasStep1LightPreview() {
+    val steps = RosarySequenceBuilder.buildSequence(RosaryMysteries.JOYFUL, true)
+    RootedTheme(darkTheme = false) {
+        RosaryCanvas(
+            currentStep = steps[0], // Step 1: Sign of the Cross
+            completedBeadIds = emptySet()
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Canvas Step 1 Dark")
+@Composable
+fun RosaryCanvasStep1DarkPreview() {
+    val steps = RosarySequenceBuilder.buildSequence(RosaryMysteries.JOYFUL, true)
+    RootedTheme(darkTheme = true) {
+        RosaryCanvas(
+            currentStep = steps[0], // Step 1: Sign of the Cross
+            completedBeadIds = emptySet()
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Canvas Step 25 Light")
+@Composable
+fun RosaryCanvasStep25LightPreview() {
+    val steps = RosarySequenceBuilder.buildSequence(RosaryMysteries.JOYFUL, true)
+    val completed = steps.take(24).map { it.beadId }.toSet()
+    RootedTheme(darkTheme = false) {
+        RosaryCanvas(
+            currentStep = steps[24], // Step 25
+            completedBeadIds = completed
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Canvas Step 25 Dark")
+@Composable
+fun RosaryCanvasStep25DarkPreview() {
+    val steps = RosarySequenceBuilder.buildSequence(RosaryMysteries.JOYFUL, true)
+    val completed = steps.take(24).map { it.beadId }.toSet()
+    RootedTheme(darkTheme = true) {
+        RosaryCanvas(
+            currentStep = steps[24], // Step 25
+            completedBeadIds = completed
         )
     }
 }

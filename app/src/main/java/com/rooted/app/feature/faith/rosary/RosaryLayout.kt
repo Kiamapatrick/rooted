@@ -62,26 +62,26 @@ object RosaryLayout {
         val cx = widthPx / 2f
         val smallRadius = with(density) { 6.0f.dp.toPx() }  // 12dp diameter
         val largeRadius = with(density) { 8.0f.dp.toPx() }  // 16dp diameter
-        val medalWidth = with(density) { 22.0f.dp.toPx() }
-        val medalHeight = with(density) { 28.0f.dp.toPx() }
-        val crucifixHeight = with(density) { 44.0f.dp.toPx() }
+        val medalWidth = with(density) { 26.0f.dp.toPx() }  // 26dp width
+        val medalHeight = with(density) { 34.0f.dp.toPx() } // 34dp height
+        val crucifixHeight = with(density) { 66.0f.dp.toPx() } // 44dp * 1.5 = 66dp
 
-        // Geometry dimensions
-        val loopCenterY = heightPx * 0.31f
-        val radiusX = (widthPx * 0.43f).coerceAtMost(with(density) { 165.dp.toPx() })
-        val radiusY = (heightPx * 0.25f).coerceAtMost(with(density) { 120.dp.toPx() })
+        // Loop geometry dimensions
+        val loopCenterY = heightPx * 0.27f
+        val radiusX = (widthPx * 0.43f).coerceAtMost(with(density) { 160.dp.toPx() })
+        val radiusY = (radiusX * 0.9f).coerceAtMost(heightPx * 0.30f)
 
-        val medalY = loopCenterY + radiusY + with(density) { 15.dp.toPx() }
+        val medalY = loopCenterY + radiusY + with(density) { 12.dp.toPx() }
         val medalCenter = Offset(cx, medalY)
         val medalBottom = Offset(cx, medalY + medalHeight / 2f)
 
-        val crucifixY = heightPx - with(density) { 28.dp.toPx() }
+        val crucifixY = heightPx - with(density) { 26.dp.toPx() }
         val crucifixCenter = Offset(cx, crucifixY)
         val crucifixTop = Offset(cx, crucifixY - crucifixHeight / 2f)
 
-        // 1. Stem Positions (going UP from Crucifix to Medal)
-        val stemStartY = crucifixTop.y - with(density) { 12.dp.toPx() }
-        val stemEndY = medalBottom.y + with(density) { 14.dp.toPx() }
+        // Stem positions: five stem beads spaced evenly between crucifix and medal
+        val stemStartY = crucifixTop.y - with(density) { 10.dp.toPx() }
+        val stemEndY = medalBottom.y + with(density) { 12.dp.toPx() }
         val stemSpan = stemStartY - stemEndY
         val stemStep = stemSpan / 4f
 
@@ -97,12 +97,12 @@ object RosaryLayout {
         spots[BeadId.INTRO_HAIL_MARY_2] = BeadSpot(BeadId.INTRO_HAIL_MARY_2, introHm2Offset, smallRadius, isLarge = false)
         spots[BeadId.INTRO_HAIL_MARY_3] = BeadSpot(BeadId.INTRO_HAIL_MARY_3, introHm3Offset, smallRadius, isLarge = false)
         spots[BeadId.decadeLargeBead(1)] = BeadSpot(BeadId.decadeLargeBead(1), decade1OfOffset, largeRadius, isLarge = true)
-        spots[BeadId.MEDAL] = BeadSpot(BeadId.MEDAL, medalCenter, with(density) { 7.5f.dp.toPx() }, isLarge = false, isMedal = true)
+        spots[BeadId.MEDAL] = BeadSpot(BeadId.MEDAL, medalCenter, with(density) { 13.0f.dp.toPx() }, isLarge = false, isMedal = true)
 
         strandPoints.add(crucifixTop)
         strandPoints.add(medalBottom)
 
-        // 2. Teardrop Loop Positions (54 beads: 50 small + 4 large)
+        // Teardrop loop positions
         val loopPoints = sampleTeardropCurve(
             cx = cx,
             loopCenterY = loopCenterY,
@@ -148,7 +148,7 @@ object RosaryLayout {
         val tEnd = 2.0 * PI - 0.16
         val tSpan = tEnd - tStart
         val dt = tSpan / steps
-        val k = 0.18f
+        val k = 0.15f
 
         for (i in 0..steps) {
             val t = tStart + i * dt
