@@ -1,8 +1,11 @@
 package com.rooted.app
 
+import androidx.compose.ui.unit.Density
 import com.rooted.app.domain.util.ClockProvider
+import com.rooted.app.feature.faith.rosary.BeadId
 import com.rooted.app.feature.faith.rosary.BeadType
 import com.rooted.app.feature.faith.rosary.MysteryType
+import com.rooted.app.feature.faith.rosary.RosaryLayout
 import com.rooted.app.feature.faith.rosary.RosaryMysteries
 import com.rooted.app.feature.faith.rosary.RosaryPrayers
 import com.rooted.app.feature.faith.rosary.RosarySequenceBuilder
@@ -10,6 +13,7 @@ import com.rooted.app.feature.faith.rosary.RosaryViewModel
 import com.rooted.app.feature.faith.rosary.StepCategory
 import java.time.DayOfWeek
 import java.time.LocalDate
+import kotlin.math.hypot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -22,6 +26,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -72,6 +77,7 @@ class RosaryTest {
 
         assertEquals("Glory Be", openingSteps[6].title)
         assertEquals(RosaryPrayers.GLORY_BE, openingSteps[6].text)
+        assertEquals(BeadId.INTRO_HAIL_MARY_3, openingSteps[6].beadId)
     }
 
     @Test
@@ -155,6 +161,7 @@ class RosaryTest {
         fatimaSteps.forEach { step ->
             assertTrue(step.title.contains("Fatima"))
             assertEquals(RosaryPrayers.FATIMA_PRAYER, step.text)
+            assertEquals(BeadId.decadeSmallBead(step.decadeNumber, 10), step.beadId)
         }
 
         // Without Fatima
@@ -193,6 +200,154 @@ class RosaryTest {
         assertEquals(MysteryType.SORROWFUL, RosaryMysteries.suggestedMysteryType(DayOfWeek.FRIDAY))
         assertEquals(MysteryType.JOYFUL, RosaryMysteries.suggestedMysteryType(DayOfWeek.SATURDAY))
         assertEquals(MysteryType.GLORIOUS, RosaryMysteries.suggestedMysteryType(DayOfWeek.SUNDAY))
+    }
+
+    @Test
+    fun verticalOrderOfHangingSection_matchesSection1() {
+        val expectedOrder = listOf(
+            BeadId.CRUCIFIX,
+            BeadId.INTRO_OUR_FATHER,
+            BeadId.INTRO_HAIL_MARY_1,
+            BeadId.INTRO_HAIL_MARY_2,
+            BeadId.INTRO_HAIL_MARY_3,
+            BeadId.decadeLargeBead(1),
+            BeadId.MEDAL
+        )
+
+        assertEquals(expectedOrder, RosaryLayout.STEM_ORDER_UPWARDS)
+
+        val density = Density(2.0f, 1.0f)
+        val layout = RosaryLayout.calculateLayout(363f * 2.0f, 420f * 2.0f, density)
+
+        // Check Y positions decrease monotonically going UP
+        val yPositions = expectedOrder.map { layout.spots[it]!!.center.y }
+        for (i in 0 until yPositions.size - 1) {
+            assertTrue(
+                "Y at $i (${yPositions[i]}) should be greater than Y at ${i+1} (${yPositions[i+1]})",
+                yPositions[i] > yPositions[i + 1]
+            )
+        }
+    }
+
+    @Test
+    fun walkingTheLoop_givesOrderInSection1() {
+        val expectedLoop = mutableListOf<BeadId>().apply {
+            for (h in 1..10) add(BeadId.decadeSmallBead(1, h))
+            add(BeadId.decadeLargeBead(2))
+            for (h in 1..10) add(BeadId.decadeSmallBead(2, h))
+            add(BeadId.decadeLargeBead(3))
+            for (h in 1..10) add(BeadId.decadeSmallBead(3, h))
+            add(BeadId.decadeLargeBead(4))
+            for (h in 1..10) add(BeadId.decadeSmallBead(4, h))
+            add(BeadId.decadeLargeBead(5))
+            for (h in 1..10) add(BeadId.decadeSmallBead(5, h))
+        }
+
+        assertEquals(expectedLoop, RosaryLayout.LOOP_ORDER)
+
+        // Loop has 4 large beads (decades 2, 3, 4, 5) + 50 small beads
+        val largeInLoop = RosaryLayout.LOOP_ORDER.filter { it.type == BeadType.LARGE_BEAD }
+        assertEquals(4, largeInLoop.size)
+        assertEquals(
+            listOf(
+                BeadId.decadeLargeBead(2),
+                BeadId.decadeLargeBead(3),
+                BeadId.decadeLargeBead(4),
+                BeadId.decadeLargeBead(5)
+            ),
+            largeInLoop
+        )
+    }
+
+    @Test
+    fun everyBeadId_inEveryMysterySet_hasPosition() {
+        val density = Density(2.0f, 1.0f)
+        val layout = RosaryLayout.calculateLayout(363f * 2.0f, 420f * 2.0f, density)
+
+        for (set in RosaryMysteries.ALL_SETS) {
+            for (fatima in listOf(true, false)) {
+                val sequence = RosarySequenceBuilder.buildSequence(set, includeFatima = fatima)
+                for (step in sequence) {
+                    assertNotNull("Position for ${step.beadId.key} must exist", layout.spots[step.beadId])
+                }
+            }
+        }
+    }
+
+    @Test
+    fun noOverlapsAtBothWidths() {
+        val density = Density(2.0f, 1.0f)
+        val widthsDp = listOf(312f, 363f)
+        val heightDp = 420f
+
+        for (widthDp in widthsDp) {
+            val layout = RosaryLayout.calculateLayout(widthDp * 2.0f, heightDp * 2.0f, density)
+            val spotsList = layout.spots.values.toList()
+
+            for (i in 0 until spotsList.size) {
+                for (j in i + 1 until spotsList.size) {
+                    val a = spotsList[i]
+                    val b = spotsList[j]
+
+                    val distance = hypot(a.center.x - b.center.x, a.center.y - b.center.y)
+                    val minDistance = a.radius + b.radius
+
+                    assertTrue(
+                        "Overlapping beads at width ${widthDp}dp: ${a.beadId.key} and ${b.beadId.key}. " +
+                            "Distance: $distance, Min required: $minDistance",
+                        distance >= minDistance - 0.001f
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun togglingFatimaInDecade3_keepsSamePrayer_bothWays() = runTest {
+        val clock = RosaryFakeClock(DayOfWeek.MONDAY)
+        val viewModel = RosaryViewModel(clock)
+
+        val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect()
+        }
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Advance to Decade 3, Hail Mary 5 of 10
+        val targetIndex = viewModel.uiState.value.steps.indexOfFirst {
+            it.decadeNumber == 3 && it.title == "Hail Mary" && it.repetitionIndex == 5
+        }
+        repeat(targetIndex) {
+            viewModel.nextStep()
+        }
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val initialStep = viewModel.uiState.value.currentStep
+        assertEquals(3, initialStep.decadeNumber)
+        assertEquals("Hail Mary", initialStep.title)
+        assertEquals(5, initialStep.repetitionIndex)
+        assertTrue(viewModel.uiState.value.includeFatima)
+
+        // Toggle Fatima OFF
+        viewModel.toggleFatima(false)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val afterToggleOff = viewModel.uiState.value.currentStep
+        assertFalse(viewModel.uiState.value.includeFatima)
+        assertEquals(3, afterToggleOff.decadeNumber)
+        assertEquals("Hail Mary", afterToggleOff.title)
+        assertEquals(5, afterToggleOff.repetitionIndex)
+
+        // Toggle Fatima back ON
+        viewModel.toggleFatima(true)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val afterToggleOn = viewModel.uiState.value.currentStep
+        assertTrue(viewModel.uiState.value.includeFatima)
+        assertEquals(3, afterToggleOn.decadeNumber)
+        assertEquals("Hail Mary", afterToggleOn.title)
+        assertEquals(5, afterToggleOn.repetitionIndex)
+
+        collectJob.cancel()
     }
 
     @Test

@@ -46,8 +46,27 @@ class RosaryViewModel(
 
     fun toggleFatima(enabled: Boolean) {
         _uiState.update { currentState ->
+            val currentPrayer = currentState.currentStep
             val newSteps = RosarySequenceBuilder.buildSequence(currentState.mysterySet, enabled)
-            val newIndex = currentState.currentStepIndex.coerceAtMost(newSteps.lastIndex)
+
+            val targetPrayer = if (!enabled && currentPrayer.isOptional) {
+                currentState.steps.getOrNull(currentState.currentStepIndex + 1)
+            } else {
+                currentPrayer
+            }
+
+            val newIndex = if (targetPrayer != null) {
+                val matchedIndex = newSteps.indexOfFirst { step ->
+                    step.category == targetPrayer.category &&
+                        step.decadeNumber == targetPrayer.decadeNumber &&
+                        step.title == targetPrayer.title &&
+                        step.repetitionIndex == targetPrayer.repetitionIndex
+                }
+                if (matchedIndex >= 0) matchedIndex else currentState.currentStepIndex.coerceAtMost(newSteps.lastIndex)
+            } else {
+                currentState.currentStepIndex.coerceAtMost(newSteps.lastIndex)
+            }
+
             val completed = newSteps.take(newIndex).map { it.beadId }.toSet()
             currentState.copy(
                 includeFatima = enabled,

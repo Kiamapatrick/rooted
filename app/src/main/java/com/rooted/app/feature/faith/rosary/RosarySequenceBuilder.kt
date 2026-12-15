@@ -69,9 +69,9 @@ object RosarySequenceBuilder {
                 id = stepId++,
                 category = StepCategory.OPENING,
                 title = "Glory Be",
-                subtitle = "Central Medal",
+                subtitle = "Third Hail Mary Bead",
                 text = RosaryPrayers.GLORY_BE,
-                beadId = BeadId.MEDAL
+                beadId = BeadId.INTRO_HAIL_MARY_3
             )
         )
 
@@ -154,7 +154,7 @@ object RosarySequenceBuilder {
                         title = "Fatima Prayer (Optional)",
                         subtitle = "Decade $d · Optional Prayer",
                         text = RosaryPrayers.FATIMA_PRAYER,
-                        beadId = BeadId.MEDAL,
+                        beadId = BeadId.decadeSmallBead(d, 10),
                         mystery = mystery,
                         decadeNumber = d,
                         isOptional = true

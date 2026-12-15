@@ -19,22 +19,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.core.design.rememberReducedMotion
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
-
-private data class BeadNode(
-    val beadId: BeadId,
-    val center: Offset,
-    val isLarge: Boolean,
-    val isMedal: Boolean = false,
-    val isCrucifix: Boolean = false
-)
 
 @Composable
 fun RosaryCanvas(
@@ -60,107 +50,47 @@ fun RosaryCanvas(
         label = "rosary_bead_scale"
     )
 
-    val canvasHeight = 230.dp
+    val canvasHeight = 420.dp
+    val density = LocalDensity.current
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(canvasHeight)
             .semantics {
-                contentDescription = "Guided Rosary diagram showing bead positions. Current prayer: ${activeBeadId.key}"
+                contentDescription = readableBeadDescription(activeBeadId)
             }
     ) {
         Canvas(modifier = Modifier.fillMaxWidth().height(canvasHeight)) {
-            val width = size.width
-            val height = size.height
+            val layoutResult = RosaryLayout.calculateLayout(size.width, size.height, density)
 
-            // Dimensions & Geometry
-            val cx = width / 2f
-            val loopCenterY = height * 0.35f
-            val radiusX = (width * 0.38f).coerceAtMost(160.dp.toPx())
-            val radiusY = (height * 0.27f).coerceAtMost(85.dp.toPx())
-
-            val medalY = loopCenterY + radiusY
-            val tailLength = (height - medalY - 20.dp.toPx()).coerceAtLeast(65.dp.toPx())
-            val crucifixY = medalY + tailLength
-
-            val nodes = mutableListOf<BeadNode>()
-
-            // 1. Crucifix at bottom of tail
-            val crucifixOffset = Offset(cx, crucifixY)
-            nodes.add(BeadNode(BeadId.CRUCIFIX, crucifixOffset, isLarge = false, isCrucifix = true))
-
-            // 2. Tail intro beads
-            val tailStartY = crucifixY - 18.dp.toPx()
-            val tailEndY = medalY + 10.dp.toPx()
-            val tailStep = (tailStartY - tailEndY) / 5f
-
-            val introHm3 = Offset(cx, tailStartY - tailStep * 1f)
-            val introHm2 = Offset(cx, tailStartY - tailStep * 2f)
-            val introHm1 = Offset(cx, tailStartY - tailStep * 3f)
-            val introOf = Offset(cx, tailStartY - tailStep * 4f)
-
-            nodes.add(BeadNode(BeadId.INTRO_HAIL_MARY_3, introHm3, isLarge = false))
-            nodes.add(BeadNode(BeadId.INTRO_HAIL_MARY_2, introHm2, isLarge = false))
-            nodes.add(BeadNode(BeadId.INTRO_HAIL_MARY_1, introHm1, isLarge = false))
-            nodes.add(BeadNode(BeadId.INTRO_OUR_FATHER, introOf, isLarge = true))
-
-            // 3. Central Medal
-            val medalOffset = Offset(cx, medalY)
-            nodes.add(BeadNode(BeadId.MEDAL, medalOffset, isLarge = false, isMedal = true))
-
-            // 4. Main Loop Decades (5 decades around the loop)
-            val startAngle = PI / 2.0 + 0.24
-            val availableAngle = 2.0 * PI - 0.48
-            val totalDecades = 5
-            val anglePerDecade = availableAngle / totalDecades
-
-            for (d in 1..5) {
-                val decadeStartAngle = startAngle + (d - 1) * anglePerDecade
-
-                // Large Our Father bead
-                val ofAngle = decadeStartAngle
-                val ofPos = Offset(
-                    (cx + radiusX * cos(ofAngle)).toFloat(),
-                    (loopCenterY + radiusY * sin(ofAngle)).toFloat()
-                )
-                nodes.add(BeadNode(BeadId.decadeLargeBead(d), ofPos, isLarge = true))
-
-                // 10 Small Hail Mary beads
-                val smallBeadArc = anglePerDecade * 0.82
-                val smallStepAngle = smallBeadArc / 10.0
-                val smallStartAngle = decadeStartAngle + anglePerDecade * 0.12
-
-                for (h in 1..10) {
-                    val hmAngle = smallStartAngle + (h - 1) * smallStepAngle
-                    val hmPos = Offset(
-                        (cx + radiusX * cos(hmAngle)).toFloat(),
-                        (loopCenterY + radiusY * sin(hmAngle)).toFloat()
-                    )
-                    nodes.add(BeadNode(BeadId.decadeSmallBead(d, h), hmPos, isLarge = false))
+            // 1. Draw Tail Connecting Strand (going UP from Crucifix to Medal)
+            val stemPath = Path().apply {
+                val stemSpotOffsets = layoutResult.stemOrder.mapNotNull { layoutResult.spots[it]?.center }
+                if (stemSpotOffsets.isNotEmpty()) {
+                    moveTo(stemSpotOffsets.first().x, stemSpotOffsets.first().y)
+                    for (i in 1 until stemSpotOffsets.size) {
+                        lineTo(stemSpotOffsets[i].x, stemSpotOffsets[i].y)
+                    }
                 }
             }
-
-            // --- DRAWING ---
-
-            // 1. Draw Tail Connecting Strand
-            drawLine(
+            drawPath(
+                path = stemPath,
                 color = strandColor,
-                start = crucifixOffset,
-                end = medalOffset,
-                strokeWidth = 2.2f.dp.toPx(),
-                cap = StrokeCap.Round
+                style = Stroke(width = 2.2f.dp.toPx(), cap = StrokeCap.Round)
             )
 
-            // 2. Draw Main Loop Connecting Strand
+            // 2. Draw Main Loop Connecting Strand (starting at Medal, looping counter-clockwise back to Medal)
+            val medalSpot = layoutResult.spots[BeadId.MEDAL]
             val loopPath = Path().apply {
-                val loopNodes = nodes.filter { !it.isCrucifix && !it.isMedal && it.beadId.decadeIndex > 0 }
-                if (loopNodes.isNotEmpty()) {
-                    moveTo(medalOffset.x, medalOffset.y)
-                    loopNodes.forEach { node ->
-                        lineTo(node.center.x, node.center.y)
+                if (medalSpot != null) {
+                    moveTo(medalSpot.center.x, medalSpot.center.y)
+                    layoutResult.loopOrder.forEach { beadId ->
+                        layoutResult.spots[beadId]?.let { spot ->
+                            lineTo(spot.center.x, spot.center.y)
+                        }
                     }
-                    lineTo(medalOffset.x, medalOffset.y)
+                    lineTo(medalSpot.center.x, medalSpot.center.y)
                 }
             }
             drawPath(
@@ -169,17 +99,16 @@ fun RosaryCanvas(
                 style = Stroke(width = 2.2f.dp.toPx(), cap = StrokeCap.Round)
             )
 
-            // 3. Draw Beads & Components
-            nodes.forEach { node ->
-                val isActive = node.beadId.key == activeBeadId.key
-                val isCompleted = completedBeadIds.contains(node.beadId)
+            // 3. Draw Bead Spots
+            layoutResult.spots.values.forEach { spot ->
+                val isActive = spot.beadId.key == activeBeadId.key
+                val isCompleted = completedBeadIds.contains(spot.beadId)
 
-                val baseRadius = if (node.isLarge) 10.0f.dp.toPx() else 6.5f.dp.toPx()
-                val radius = if (isActive) baseRadius * activeScale else baseRadius
+                val radius = if (isActive) spot.radius * activeScale else spot.radius
 
                 when {
-                    node.isCrucifix -> drawCrucifix(
-                        node.center,
+                    spot.isCrucifix -> drawCrucifix(
+                        spot.center,
                         isActive,
                         isCompleted,
                         goldAccent,
@@ -188,8 +117,8 @@ fun RosaryCanvas(
                         forestPrimary
                     )
 
-                    node.isMedal -> drawMedal(
-                        node.center,
+                    spot.isMedal -> drawMedal(
+                        spot.center,
                         isActive,
                         isCompleted,
                         goldAccent,
@@ -216,7 +145,7 @@ fun RosaryCanvas(
                             drawCircle(
                                 color = goldAccent.copy(alpha = 0.6f),
                                 radius = radius + 5.5f.dp.toPx(),
-                                center = node.center,
+                                center = spot.center,
                                 style = Stroke(width = 2.5f.dp.toPx())
                             )
                         }
@@ -225,14 +154,14 @@ fun RosaryCanvas(
                         drawCircle(
                             color = fillColor,
                             radius = radius,
-                            center = node.center
+                            center = spot.center
                         )
 
                         // Bead Outline / Border
                         drawCircle(
                             color = strokeColor,
                             radius = radius,
-                            center = node.center,
+                            center = spot.center,
                             style = Stroke(width = if (isActive) 2.5f.dp.toPx() else 1.8f.dp.toPx())
                         )
 
@@ -241,26 +170,35 @@ fun RosaryCanvas(
                             drawCircle(
                                 color = goldAccent,
                                 radius = radius * 0.45f,
-                                center = node.center
+                                center = spot.center
                             )
-                        } else if (node.isLarge) {
+                        } else if (spot.isLarge) {
                             // Large Our Father bead outer accent ring
                             drawCircle(
                                 color = strokeColor.copy(alpha = 0.6f),
                                 radius = radius + 2.5f.dp.toPx(),
-                                center = node.center,
+                                center = spot.center,
                                 style = Stroke(width = 1.2f.dp.toPx())
                             )
                             drawCircle(
                                 color = if (isCompleted) Color.White.copy(alpha = 0.8f) else strokeColor,
                                 radius = 2.2f.dp.toPx(),
-                                center = node.center
+                                center = spot.center
                             )
                         }
                     }
                 }
             }
         }
+    }
+}
+
+fun readableBeadDescription(beadId: BeadId): String {
+    return when (beadId.type) {
+        BeadType.CRUCIFIX -> "Crucifix"
+        BeadType.MEDAL -> "Central Medal"
+        BeadType.LARGE_BEAD -> if (beadId.decadeIndex == 0) "Introductory Our Father Bead" else "Decade ${beadId.decadeIndex}, Our Father Bead"
+        BeadType.SMALL_BEAD -> if (beadId.decadeIndex == 0) "Introductory Hail Mary ${beadId.beadIndex} of 3" else "Decade ${beadId.decadeIndex}, Hail Mary ${beadId.beadIndex} of 10"
     }
 }
 
