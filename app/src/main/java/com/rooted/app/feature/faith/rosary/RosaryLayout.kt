@@ -21,7 +21,9 @@ data class RosaryLayoutResult(
     val spots: Map<BeadId, BeadSpot>,
     val stemOrder: List<BeadId>,
     val loopOrder: List<BeadId>,
-    val strandPoints: List<Offset>
+    val strandPoints: List<Offset>,
+    val medalCenter: Offset,
+    val crucifixCenter: Offset
 )
 
 object RosaryLayout {
@@ -58,59 +60,60 @@ object RosaryLayout {
         val strandPoints = mutableListOf<Offset>()
 
         val cx = widthPx / 2f
-        val smallRadius = with(density) { 5.0f.dp.toPx() }
-        val largeRadius = with(density) { 8.0f.dp.toPx() }
-        val medalRadius = with(density) { 7.0f.dp.toPx() }
-        val crucifixRadius = with(density) { 11.0f.dp.toPx() }
+        val smallRadius = with(density) { 6.0f.dp.toPx() }  // 12dp diameter
+        val largeRadius = with(density) { 8.0f.dp.toPx() }  // 16dp diameter
+        val medalWidth = with(density) { 22.0f.dp.toPx() }
+        val medalHeight = with(density) { 28.0f.dp.toPx() }
+        val crucifixHeight = with(density) { 44.0f.dp.toPx() }
 
-        // Geometry parameters
-        val loopCenterY = heightPx * 0.30f
-        val radiusX = (widthPx * 0.44f).coerceAtMost(with(density) { 180.dp.toPx() })
-        val radiusY = (heightPx * 0.26f).coerceAtMost(with(density) { 130.dp.toPx() })
+        // Geometry dimensions
+        val loopCenterY = heightPx * 0.31f
+        val radiusX = (widthPx * 0.43f).coerceAtMost(with(density) { 165.dp.toPx() })
+        val radiusY = (heightPx * 0.25f).coerceAtMost(with(density) { 120.dp.toPx() })
 
-        val medalY = loopCenterY + radiusY
+        val medalY = loopCenterY + radiusY + with(density) { 15.dp.toPx() }
+        val medalCenter = Offset(cx, medalY)
+        val medalBottom = Offset(cx, medalY + medalHeight / 2f)
+
         val crucifixY = heightPx - with(density) { 28.dp.toPx() }
+        val crucifixCenter = Offset(cx, crucifixY)
+        val crucifixTop = Offset(cx, crucifixY - crucifixHeight / 2f)
 
         // 1. Stem Positions (going UP from Crucifix to Medal)
-        val stemStartY = crucifixY - with(density) { 32.dp.toPx() }
-        val stemEndY = medalY + with(density) { 18.dp.toPx() }
+        val stemStartY = crucifixTop.y - with(density) { 12.dp.toPx() }
+        val stemEndY = medalBottom.y + with(density) { 14.dp.toPx() }
         val stemSpan = stemStartY - stemEndY
-        val stemStep = stemSpan / 5f
+        val stemStep = stemSpan / 4f
 
-        val crucifixOffset = Offset(cx, crucifixY)
         val introOfOffset = Offset(cx, stemStartY)
         val introHm1Offset = Offset(cx, stemStartY - stemStep * 1f)
         val introHm2Offset = Offset(cx, stemStartY - stemStep * 2f)
         val introHm3Offset = Offset(cx, stemStartY - stemStep * 3f)
         val decade1OfOffset = Offset(cx, stemStartY - stemStep * 4f)
-        val medalOffset = Offset(cx, medalY)
 
-        spots[BeadId.CRUCIFIX] = BeadSpot(BeadId.CRUCIFIX, crucifixOffset, crucifixRadius, isLarge = false, isCrucifix = true)
+        spots[BeadId.CRUCIFIX] = BeadSpot(BeadId.CRUCIFIX, crucifixCenter, crucifixHeight / 2f, isLarge = false, isCrucifix = true)
         spots[BeadId.INTRO_OUR_FATHER] = BeadSpot(BeadId.INTRO_OUR_FATHER, introOfOffset, largeRadius, isLarge = true)
         spots[BeadId.INTRO_HAIL_MARY_1] = BeadSpot(BeadId.INTRO_HAIL_MARY_1, introHm1Offset, smallRadius, isLarge = false)
         spots[BeadId.INTRO_HAIL_MARY_2] = BeadSpot(BeadId.INTRO_HAIL_MARY_2, introHm2Offset, smallRadius, isLarge = false)
         spots[BeadId.INTRO_HAIL_MARY_3] = BeadSpot(BeadId.INTRO_HAIL_MARY_3, introHm3Offset, smallRadius, isLarge = false)
         spots[BeadId.decadeLargeBead(1)] = BeadSpot(BeadId.decadeLargeBead(1), decade1OfOffset, largeRadius, isLarge = true)
-        spots[BeadId.MEDAL] = BeadSpot(BeadId.MEDAL, medalOffset, medalRadius, isLarge = false, isMedal = true)
+        spots[BeadId.MEDAL] = BeadSpot(BeadId.MEDAL, medalCenter, with(density) { 7.5f.dp.toPx() }, isLarge = false, isMedal = true)
 
-        // Strand points for stem
-        strandPoints.add(crucifixOffset)
-        strandPoints.add(medalOffset)
+        strandPoints.add(crucifixTop)
+        strandPoints.add(medalBottom)
 
-        // 2. Loop Positions using Equal Arc-Length Sampling (55 items around loop: Medal + 54 beads)
-        val loopPoints = sampleEllipseEqualArc(
+        // 2. Teardrop Loop Positions (54 beads: 50 small + 4 large)
+        val loopPoints = sampleTeardropCurve(
             cx = cx,
-            cy = loopCenterY,
+            loopCenterY = loopCenterY,
             radiusX = radiusX,
             radiusY = radiusY,
-            count = 55,
-            startAngle = PI / 2.0
+            beadOrder = LOOP_ORDER,
+            density = density
         )
 
-        // Point 0 is at MEDAL position at bottom of loop
-        // Points 1..54 correspond to LOOP_ORDER
         LOOP_ORDER.forEachIndexed { index, beadId ->
-            val pos = loopPoints[index + 1]
+            val pos = loopPoints[index]
             val isLarge = beadId.type == BeadType.LARGE_BEAD
             spots[beadId] = BeadSpot(
                 beadId = beadId,
@@ -124,49 +127,77 @@ object RosaryLayout {
             spots = spots,
             stemOrder = STEM_ORDER_UPWARDS,
             loopOrder = LOOP_ORDER,
-            strandPoints = strandPoints
+            strandPoints = strandPoints,
+            medalCenter = medalCenter,
+            crucifixCenter = crucifixCenter
         )
     }
 
-    private fun sampleEllipseEqualArc(
+    private fun sampleTeardropCurve(
         cx: Float,
-        cy: Float,
+        loopCenterY: Float,
         radiusX: Float,
         radiusY: Float,
-        count: Int,
-        startAngle: Double
+        beadOrder: List<BeadId>,
+        density: Density
     ): List<Offset> {
         val steps = 2000
-        val dTheta = 2.0 * PI / steps
+        val curvePoints = mutableListOf<Offset>()
+
+        val tStart = 0.16
+        val tEnd = 2.0 * PI - 0.16
+        val tSpan = tEnd - tStart
+        val dt = tSpan / steps
+        val k = 0.18f
+
+        for (i in 0..steps) {
+            val t = tStart + i * dt
+            val sinT = sin(t).toFloat()
+            val cosT = cos(t).toFloat()
+
+            val teardropFactor = 1.0f - k * cosT
+            val x = cx - radiusX * sinT * teardropFactor
+            val y = loopCenterY + radiusY * cosT
+
+            curvePoints.add(Offset(x, y))
+        }
+
         val arcLengths = FloatArray(steps + 1)
         var totalArc = 0f
         arcLengths[0] = 0f
 
-        var prevX = cx + radiusX * cos(startAngle).toFloat()
-        var prevY = cy + radiusY * sin(startAngle).toFloat()
-
         for (i in 1..steps) {
-            val angle = startAngle + i * dTheta
-            val x = cx + radiusX * cos(angle).toFloat()
-            val y = cy + radiusY * sin(angle).toFloat()
-            val dist = hypot(x - prevX, y - prevY)
-            totalArc += dist
+            val p1 = curvePoints[i - 1]
+            val p2 = curvePoints[i]
+            totalArc += hypot(p2.x - p1.x, p2.y - p1.y)
             arcLengths[i] = totalArc
-            prevX = x
-            prevY = y
         }
 
-        val stepArc = totalArc / count
-        val points = mutableListOf<Offset>()
+        val smallGap = with(density) { 13.5f.dp.toPx() }
+        val largeGap = with(density) { 18.0f.dp.toPx() }
+        val initialMargin = with(density) { 16.0f.dp.toPx() }
 
-        for (k in 0 until count) {
-            val targetArc = k * stepArc
+        val totalRequiredArc = beadOrder.sumOf { beadId ->
+            if (beadId.type == BeadType.LARGE_BEAD) largeGap.toDouble() else smallGap.toDouble()
+        }.toFloat() + (initialMargin * 2f)
+
+        val scale = totalArc / totalRequiredArc
+
+        val resultPoints = mutableListOf<Offset>()
+        var currentArc = initialMargin * scale
+
+        beadOrder.forEach { beadId ->
+            val required = if (beadId.type == BeadType.LARGE_BEAD) largeGap else smallGap
+            val targetArc = (currentArc + (required * scale) / 2f).coerceAtMost(totalArc)
+            currentArc += required * scale
+
             var idx = arcLengths.binarySearch(targetArc)
             if (idx < 0) idx = -idx - 1
             idx = idx.coerceIn(0, steps)
-            val angle = startAngle + idx * dTheta
-            points.add(Offset(cx + radiusX * cos(angle).toFloat(), cy + radiusY * sin(angle).toFloat()))
+
+            resultPoints.add(curvePoints[idx])
         }
-        return points
+
+        return resultPoints
     }
 }

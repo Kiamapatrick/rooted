@@ -1,7 +1,6 @@
 package com.rooted.app.feature.faith.rosary
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,9 +10,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +25,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +50,6 @@ import com.rooted.app.R
 import com.rooted.app.core.design.Hairline
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
-import com.rooted.app.core.design.ScreenHeader
 
 @Composable
 fun RosaryScreen(
@@ -100,58 +101,39 @@ fun RosaryScreenContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Main Scrollable Area
-        Column(
+        // Single 56dp Header Row: Back arrow, Mystery Name Dropdown, Restart button
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(scrollState)
-                .padding(horizontal = RootedSpacing.screenHorizontal)
+                .fillMaxWidth()
+                .height(56.dp)
+                .statusBarsPadding()
+                .padding(horizontal = RootedSpacing.sm),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Screen Header
-            ScreenHeader(
-                overline = "FAITH · ROSARY",
-                title = "Guided Rosary",
-                leading = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_arrow_back),
-                            contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                },
-                trailing = {
-                    IconButton(onClick = onRequestRestart) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_restart),
-                            contentDescription = "Restart Rosary",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            )
-
-            // Options Row (Mystery Picker + Fatima Toggle)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), MaterialTheme.shapes.medium)
-                    .padding(horizontal = RootedSpacing.md, vertical = RootedSpacing.xs),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
             ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_arrow_back),
+                        contentDescription = "Back",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
                 Box {
                     Row(
                         modifier = Modifier
+                            .clip(MaterialTheme.shapes.small)
                             .clickable { showMysteryMenu = true }
-                            .padding(vertical = RootedSpacing.xs),
+                            .padding(horizontal = RootedSpacing.xs, vertical = RootedSpacing.xs),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = uiState.selectedType.title,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(RootedSpacing.xs))
@@ -193,134 +175,118 @@ fun RosaryScreenContent(
                                 }
                             )
                         }
-                    }
-                }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .clickable { onToggleFatima(!uiState.includeFatima) }
-                        .padding(vertical = RootedSpacing.xs)
-                ) {
-                    Checkbox(
-                        checked = uiState.includeFatima,
-                        onCheckedChange = { onToggleFatima(it) },
-                        colors = CheckboxDefaults.colors(
-                            checkedColor = RootedTheme.colors.accent,
-                            uncheckedColor = MaterialTheme.colorScheme.outline
+                        HorizontalDivider(modifier = Modifier.padding(vertical = RootedSpacing.xs))
+
+                        DropdownMenuItem(
+                            text = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = "Include Fatima Prayer",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.width(RootedSpacing.sm))
+                                    Checkbox(
+                                        checked = uiState.includeFatima,
+                                        onCheckedChange = null,
+                                        colors = CheckboxDefaults.colors(
+                                            checkedColor = RootedTheme.colors.accent,
+                                            uncheckedColor = MaterialTheme.colorScheme.outline
+                                        )
+                                    )
+                                }
+                            },
+                            onClick = {
+                                onToggleFatima(!uiState.includeFatima)
+                            }
                         )
-                    )
-                    Text(
-                        text = "Fatima Prayer",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(RootedSpacing.xs))
+            IconButton(onClick = onRequestRestart) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_restart),
+                    contentDescription = "Restart Rosary",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
 
-            Text(
-                text = "Suggested for ${uiState.selectedType.daysSuggested}",
-                style = RootedTheme.type.scriptureReference,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = RootedSpacing.xs)
-            )
-
-            Spacer(modifier = Modifier.height(RootedSpacing.sm))
-
-            // Visual Rosary Canvas (Height 420dp to prevent any bead overlap)
+        // Main Scrollable Body Area
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(scrollState)
+                .padding(horizontal = RootedSpacing.screenHorizontal)
+        ) {
+            // Visual Rosary Canvas (450dp height, draped teardrop geometry)
             RosaryCanvas(
-                activeBeadId = currentStep.beadId,
+                currentStep = currentStep,
                 completedBeadIds = uiState.completedBeadIds,
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(RootedSpacing.sm))
-            Hairline()
-            Spacer(modifier = Modifier.height(RootedSpacing.sm))
+            Spacer(modifier = Modifier.height(RootedSpacing.md))
 
-            // Current Step Header & Eyebrow
-            if (!currentStep.subtitle.isNullOrBlank()) {
-                Text(
-                    text = currentStep.subtitle.uppercase(),
-                    style = RootedTheme.type.label,
-                    color = RootedTheme.colors.accentText
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-            }
-
+            // Prayer Title directly on background
             Text(
                 text = currentStep.title,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.primary
             )
 
-            // Decade Mystery Info Box
+            Spacer(modifier = Modifier.height(RootedSpacing.sm))
+
+            // Prayer Text directly on background (no box)
+            Text(
+                text = currentStep.text,
+                style = RootedTheme.type.prayer,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            // Scripture Reference & Fruit of Mystery BELOW prayer text
             val mystery = currentStep.mystery
-            if (mystery != null && (currentStep.category == StepCategory.DECADE_ANNOUNCE || currentStep.repetitionIndex == 1)) {
-                Spacer(modifier = Modifier.height(RootedSpacing.xs))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = RootedSpacing.xs),
-                    verticalAlignment = Alignment.CenterVertically
+            if (mystery != null) {
+                Spacer(modifier = Modifier.height(RootedSpacing.md))
+                Column(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .width(3.dp)
-                            .height(32.dp)
-                            .background(RootedTheme.colors.accent)
-                    )
-                    Spacer(modifier = Modifier.width(RootedSpacing.sm))
-                    Column {
-                        if (mystery.scriptureRef.isNotBlank()) {
-                            Text(
-                                text = "Scripture: ${mystery.scriptureRef}",
-                                style = RootedTheme.type.scriptureReference,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        if (mystery.fruit.isNotBlank()) {
-                            Text(
-                                text = "Fruit: ${mystery.fruit}",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = RootedTheme.colors.accentText
-                            )
-                        }
+                    if (mystery.scriptureRef.isNotBlank()) {
+                        Text(
+                            text = "Scripture: ${mystery.scriptureRef}",
+                            style = RootedTheme.type.scriptureReference,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (mystery.fruit.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "Fruit of the Mystery: ${mystery.fruit}",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                            color = RootedTheme.colors.accentText
+                        )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(RootedSpacing.sm))
-
-            // Prayer Text Container
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), MaterialTheme.shapes.medium)
-                    .padding(RootedSpacing.lg)
-            ) {
-                Text(
-                    text = currentStep.text,
-                    style = RootedTheme.type.prayer,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            Spacer(modifier = Modifier.height(RootedSpacing.lg))
+            Spacer(modifier = Modifier.height(RootedSpacing.xl))
         }
 
-        // Pinned Bottom Navigation Controls
+        // Pinned Bottom Navigation Bar (~72dp height plus bottom insets)
         Hairline()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 72.dp)
                 .background(MaterialTheme.colorScheme.background)
                 .navigationBarsPadding()
-                .padding(horizontal = RootedSpacing.screenHorizontal, vertical = RootedSpacing.md),
+                .padding(horizontal = RootedSpacing.screenHorizontal),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -399,7 +365,7 @@ fun RosaryScreenContent(
 
 @Preview(showBackground = true)
 @Composable
-fun RosaryScreenLightPreview() {
+fun RosaryScreenStep1Preview() {
     val sampleSet = RosaryMysteries.JOYFUL
     val steps = RosarySequenceBuilder.buildSequence(sampleSet, true)
     val state = RosaryUiState(
@@ -407,7 +373,63 @@ fun RosaryScreenLightPreview() {
         mysterySet = sampleSet,
         includeFatima = true,
         steps = steps,
-        currentStepIndex = 12
+        currentStepIndex = 0 // Step 1: Sign of the Cross
+    )
+
+    RootedTheme(darkTheme = false) {
+        RosaryScreenContent(
+            uiState = state,
+            onBack = {},
+            onSelectMystery = {},
+            onToggleFatima = {},
+            onNextStep = {},
+            onPreviousStep = {},
+            onRequestRestart = {},
+            onConfirmRestart = {},
+            onDismissRestart = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RosaryScreenStep2Preview() {
+    val sampleSet = RosaryMysteries.JOYFUL
+    val steps = RosarySequenceBuilder.buildSequence(sampleSet, true)
+    val state = RosaryUiState(
+        selectedType = MysteryType.JOYFUL,
+        mysterySet = sampleSet,
+        includeFatima = true,
+        steps = steps,
+        currentStepIndex = 1 // Step 2: Apostles' Creed
+    )
+
+    RootedTheme(darkTheme = false) {
+        RosaryScreenContent(
+            uiState = state,
+            onBack = {},
+            onSelectMystery = {},
+            onToggleFatima = {},
+            onNextStep = {},
+            onPreviousStep = {},
+            onRequestRestart = {},
+            onConfirmRestart = {},
+            onDismissRestart = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RosaryScreenStep12Preview() {
+    val sampleSet = RosaryMysteries.JOYFUL
+    val steps = RosarySequenceBuilder.buildSequence(sampleSet, true)
+    val state = RosaryUiState(
+        selectedType = MysteryType.JOYFUL,
+        mysterySet = sampleSet,
+        includeFatima = true,
+        steps = steps,
+        currentStepIndex = 11 // Step 12: Decade 1, Hail Mary 4 of 10
     )
 
     RootedTheme(darkTheme = false) {
@@ -435,7 +457,7 @@ fun RosaryScreenDarkPreview() {
         mysterySet = sampleSet,
         includeFatima = true,
         steps = steps,
-        currentStepIndex = 0
+        currentStepIndex = 11
     )
 
     RootedTheme(darkTheme = true) {

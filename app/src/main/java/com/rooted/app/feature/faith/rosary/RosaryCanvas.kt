@@ -6,11 +6,15 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -22,17 +26,20 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.core.design.rememberReducedMotion
 
 @Composable
 fun RosaryCanvas(
-    activeBeadId: BeadId,
+    currentStep: PrayerStep,
     completedBeadIds: Set<BeadId>,
     modifier: Modifier = Modifier,
     reducedMotion: Boolean = rememberReducedMotion()
 ) {
+    val activeBeadId = currentStep.beadId
     val goldAccent = RootedTheme.colors.accent
     val sageCompleted = MaterialTheme.colorScheme.tertiary
     val forestPrimary = MaterialTheme.colorScheme.primary
@@ -64,7 +71,7 @@ fun RosaryCanvas(
         Canvas(modifier = Modifier.fillMaxWidth().height(canvasHeight)) {
             val layoutResult = RosaryLayout.calculateLayout(size.width, size.height, density)
 
-            // 1. Draw Tail Connecting Strand (going UP from Crucifix to Medal)
+            // 1. Stem strand (crucifix to medal)
             val stemPath = Path().apply {
                 val stemSpotOffsets = layoutResult.stemOrder.mapNotNull { layoutResult.spots[it]?.center }
                 if (stemSpotOffsets.isNotEmpty()) {
@@ -80,7 +87,7 @@ fun RosaryCanvas(
                 style = Stroke(width = 2.2f.dp.toPx(), cap = StrokeCap.Round)
             )
 
-            // 2. Draw Main Loop Connecting Strand (starting at Medal, looping counter-clockwise back to Medal)
+            // 2. Main loop strand
             val medalSpot = layoutResult.spots[BeadId.MEDAL]
             val loopPath = Path().apply {
                 if (medalSpot != null) {
@@ -140,7 +147,7 @@ fun RosaryCanvas(
                             else -> beadOutlineColor
                         }
 
-                        // Outer halo focus indicator for active bead
+                        // Active outer halo
                         if (isActive) {
                             drawCircle(
                                 color = goldAccent.copy(alpha = 0.6f),
@@ -165,30 +172,53 @@ fun RosaryCanvas(
                             style = Stroke(width = if (isActive) 2.5f.dp.toPx() else 1.8f.dp.toPx())
                         )
 
-                        // Inner core highlight / dot for active and large beads
+                        // Solid gold inner core when active
                         if (isActive) {
                             drawCircle(
                                 color = goldAccent,
                                 radius = radius * 0.45f,
                                 center = spot.center
                             )
-                        } else if (spot.isLarge) {
-                            // Large Our Father bead outer accent ring
-                            drawCircle(
-                                color = strokeColor.copy(alpha = 0.6f),
-                                radius = radius + 2.5f.dp.toPx(),
-                                center = spot.center,
-                                style = Stroke(width = 1.2f.dp.toPx())
-                            )
-                            drawCircle(
-                                color = if (isCompleted) Color.White.copy(alpha = 0.8f) else strokeColor,
-                                radius = 2.2f.dp.toPx(),
-                                center = spot.center
-                            )
                         }
                     }
                 }
             }
+        }
+
+        // Inside-The-Loop Content (Centered inside the upper loop area)
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 55.dp, start = 32.dp, end = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            val mystery = currentStep.mystery
+            val mysteryText = if (mystery != null) {
+                "Decade ${mystery.number}: ${mystery.title}"
+            } else {
+                currentStep.subtitle ?: ""
+            }
+
+            if (mysteryText.isNotBlank()) {
+                Text(
+                    text = mysteryText,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            val countText = when {
+                currentStep.repetitionTotal > 0 -> "${currentStep.title} · ${currentStep.repetitionIndex} of ${currentStep.repetitionTotal}"
+                else -> currentStep.title
+            }
+
+            Text(
+                text = countText,
+                style = RootedTheme.type.scriptureReference,
+                color = RootedTheme.colors.accentText,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -211,9 +241,9 @@ private fun DrawScope.drawCrucifix(
     outlineColor: Color,
     primaryColor: Color
 ) {
-    val armV = 15.dp.toPx()
-    val armH = 10.dp.toPx()
-    val beamWidth = 5.dp.toPx()
+    val armV = 22.dp.toPx() // 44dp height
+    val armH = 15.dp.toPx() // 30dp width
+    val beamWidth = 6.dp.toPx()
 
     val fillColor = when {
         isActive -> primaryColor
@@ -230,9 +260,9 @@ private fun DrawScope.drawCrucifix(
     // Top loop ring connecting to strand
     drawCircle(
         color = strokeColor,
-        radius = 3.5f.dp.toPx(),
-        center = Offset(center.x, center.y - armV - 2.5f.dp.toPx()),
-        style = Stroke(width = 1.8f.dp.toPx())
+        radius = 4.dp.toPx(),
+        center = Offset(center.x, center.y - armV - 3.dp.toPx()),
+        style = Stroke(width = 2.dp.toPx())
     )
 
     // Vertical Cross Beam
@@ -255,18 +285,18 @@ private fun DrawScope.drawCrucifix(
 
     // Inner cross accent line
     drawLine(
-        color = if (isActive) goldAccent else Color.White.copy(alpha = 0.4f),
-        start = Offset(center.x, center.y - armV + 2.dp.toPx()),
-        end = Offset(center.x, center.y + armV - 2.dp.toPx()),
-        strokeWidth = 1.5f.dp.toPx()
+        color = if (isActive) goldAccent else Color.White.copy(alpha = 0.5f),
+        start = Offset(center.x, center.y - armV + 3.dp.toPx()),
+        end = Offset(center.x, center.y + armV - 3.dp.toPx()),
+        strokeWidth = 1.8f.dp.toPx()
     )
 
     if (isActive) {
         drawCircle(
             color = goldAccent.copy(alpha = 0.6f),
-            radius = 19.dp.toPx(),
+            radius = 26.dp.toPx(),
             center = center,
-            style = Stroke(width = 2.2f.dp.toPx())
+            style = Stroke(width = 2.5f.dp.toPx())
         )
     }
 }
@@ -280,8 +310,8 @@ private fun DrawScope.drawMedal(
     outlineColor: Color,
     primaryColor: Color
 ) {
-    val medalWidth = 15.dp.toPx()
-    val medalHeight = 19.dp.toPx()
+    val medalWidth = 22.dp.toPx()
+    val medalHeight = 28.dp.toPx()
 
     val fillColor = when {
         isActive -> primaryColor
@@ -306,30 +336,30 @@ private fun DrawScope.drawMedal(
         color = borderColor,
         topLeft = Offset(center.x - medalWidth / 2f, center.y - medalHeight / 2f),
         size = Size(medalWidth, medalHeight),
-        style = Stroke(width = if (isActive) 2.5f.dp.toPx() else 1.8f.dp.toPx())
+        style = Stroke(width = if (isActive) 2.8f.dp.toPx() else 2.0f.dp.toPx())
     )
 
     // Inner Marian Cross/Monogram etching lines inside medal
     val crossY = center.y - 1.dp.toPx()
     drawLine(
         color = if (isActive) goldAccent else borderColor,
-        start = Offset(center.x, center.y - 5.5f.dp.toPx()),
-        end = Offset(center.x, center.y + 5.5f.dp.toPx()),
-        strokeWidth = 1.5f.dp.toPx()
+        start = Offset(center.x, center.y - 7.dp.toPx()),
+        end = Offset(center.x, center.y + 7.dp.toPx()),
+        strokeWidth = 1.8f.dp.toPx()
     )
     drawLine(
         color = if (isActive) goldAccent else borderColor,
-        start = Offset(center.x - 4.dp.toPx(), crossY),
-        end = Offset(center.x + 4.dp.toPx(), crossY),
-        strokeWidth = 1.5f.dp.toPx()
+        start = Offset(center.x - 5.dp.toPx(), crossY),
+        end = Offset(center.x + 5.dp.toPx(), crossY),
+        strokeWidth = 1.8f.dp.toPx()
     )
 
     if (isActive) {
         drawCircle(
             color = goldAccent.copy(alpha = 0.6f),
-            radius = 16.dp.toPx(),
+            radius = 20.dp.toPx(),
             center = center,
-            style = Stroke(width = 2.2f.dp.toPx())
+            style = Stroke(width = 2.5f.dp.toPx())
         )
     }
 }
