@@ -73,7 +73,7 @@ fun SettingsScreen(
                 )
             }
 
-            RootedGroupedCard(header = "Privacy") {
+            RootedGroupedCard(header = "Security and data") {
                 RootedListRow(
                     title = "Privacy",
                     supporting = "App lock, biometric security, and recent apps protection",

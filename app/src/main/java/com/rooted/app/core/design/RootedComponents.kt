@@ -1,9 +1,6 @@
 package com.rooted.app.core.design
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,7 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -56,8 +53,7 @@ fun RootedLargeTopBar(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 4.dp),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -131,19 +127,20 @@ fun RootedListRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     val reducedMotion = rememberReducedMotion()
 
-    val scale by animateFloatAsState(
-        targetValue = if (isInteractive && isPressed && !reducedMotion) 0.985f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "rooted_list_row_scale"
+    val backgroundColor by animateColorAsState(
+        targetValue = if (isInteractive && isPressed) {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+        } else {
+            Color.Transparent
+        },
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else RootedMotion.durationShort),
+        label = "rooted_list_row_background"
     )
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .background(backgroundColor)
             .then(
                 if (isInteractive) {
                     Modifier.clickable(
@@ -230,7 +227,7 @@ fun <T> RootedSegmentedControl(
             val isSelected = option == selectedOption
             val containerColor by animateColorAsState(
                 targetValue = if (isSelected) {
-                    RootedTheme.colors.surfaceRaised
+                    RootedTheme.colors.segmentSelected
                 } else {
                     MaterialTheme.colorScheme.surfaceVariant
                 },
@@ -239,7 +236,7 @@ fun <T> RootedSegmentedControl(
             )
             val contentColor by animateColorAsState(
                 targetValue = if (isSelected) {
-                    MaterialTheme.colorScheme.primary
+                    RootedTheme.colors.segmentSelectedContent
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
@@ -272,3 +269,4 @@ fun <T> RootedSegmentedControl(
         }
     }
 }
+
