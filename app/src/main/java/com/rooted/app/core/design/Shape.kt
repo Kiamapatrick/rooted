@@ -14,7 +14,8 @@ val RootedShapes = Shapes(
 
 object RootedShape {
     val default = RoundedCornerShape(4.dp)
+    val segmented = RoundedCornerShape(10.dp)
     val button = RoundedCornerShape(12.dp)
     val bottomSheet = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    val card = RoundedCornerShape(8.dp)
+    val card = RoundedCornerShape(16.dp)
 }

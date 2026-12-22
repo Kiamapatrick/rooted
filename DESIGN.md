@@ -49,12 +49,17 @@ Roles (all in sp so system font scaling works):
 Screens must never hardcode fontSize. Use the typography tokens only.
 
 ## Spacing
-4, 8, 12, 16, 24, 32, 48, 64 dp in a RootedSpacing object.
-Screen horizontal padding 24dp. Sections separated by 32dp and a hairline divider.
+4, 8, 12, 16, 20, 24, 32, 48, 64 dp in a RootedSpacing object (8pt base grid).
+Screen horizontal padding 20dp. Sections separated by 24-32dp.
+Minimum touch target 48dp.
 
 ## Shape
-Default corner radius 4dp. Buttons 12dp. Bottom sheets 24dp top corners.
-Most content sits directly on the background with no container.
+Default corner radius 4dp. Segmented controls 10dp. Buttons 12dp. Cards 16dp.
+Bottom sheets 24dp top corners.
+Grouped cards (16dp corners, flat surfaceRaised, hairline dividers inside) are
+allowed ONLY for lists and controls (e.g., Settings, Preferences).
+Reading content (scripture, prayers, journal text) stays directly on the background.
+No cards inside cards, no heavy shadows.
 
 ## Icons
 Material Symbols Rounded only, imported as vector drawables, with outlined
