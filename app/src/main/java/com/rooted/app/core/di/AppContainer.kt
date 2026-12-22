@@ -8,12 +8,14 @@ import androidx.room.Room
 import com.rooted.app.data.local.FaithDatabase
 import com.rooted.app.data.local.RootedDatabase
 import com.rooted.app.data.preferences.DataStoreSettingsRepository
+import com.rooted.app.data.repository.RoomAcademicRepository
 import com.rooted.app.data.repository.RoomFaithRepository
 import com.rooted.app.data.repository.RoomJournalRepository
 import com.rooted.app.data.repository.RoomNutritionRepository
 import com.rooted.app.data.repository.RoomSobrietyRepository
 import com.rooted.app.data.repository.RoomWorkoutRepository
 import com.rooted.app.domain.model.LockTimeout
+import com.rooted.app.domain.repository.AcademicRepository
 import com.rooted.app.domain.repository.FaithRepository
 import com.rooted.app.domain.repository.JournalRepository
 import com.rooted.app.domain.repository.NutritionRepository
@@ -37,6 +39,7 @@ interface AppContainer {
     val journalRepository: JournalRepository
     val faithRepository: FaithRepository
     val workoutRepository: WorkoutRepository
+    val academicRepository: AcademicRepository
     val clockProvider: ClockProvider
     val database: RootedDatabase
     val faithDatabase: FaithDatabase
@@ -89,6 +92,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val workoutRepository: WorkoutRepository by lazy {
         RoomWorkoutRepository(database.workoutDao())
+    }
+
+    override val academicRepository: AcademicRepository by lazy {
+        RoomAcademicRepository(context, database.academicDao())
     }
 
     override val clockProvider: ClockProvider by lazy {
