@@ -1,0 +1,5322 @@
+{
+ "version": 1,
+ "examsBegin": "2027-01-18",
+ "units": [
+  {
+   "key": "Cloud",
+   "name": "Cloud Computing (code not supplied)"
+  },
+  {
+   "key": "DAA",
+   "name": "Design and Analysis of Algorithms (ICS 2301)"
+  },
+  {
+   "key": "Distributed",
+   "name": "Distributed Systems (ICS 2306)"
+  },
+  {
+   "key": "Economics",
+   "name": "General Economics (HRD 2103)"
+  },
+  {
+   "key": "Mobile",
+   "name": "Mobile App Design and Development (ICS 2300)"
+  },
+  {
+   "key": "Multimedia",
+   "name": "Multimedia Systems and Applications (BCT 2207)"
+  },
+  {
+   "key": "OR",
+   "name": "Operations Research for Statistics (STA 2209)"
+  },
+  {
+   "key": "SE",
+   "name": "Software Engineering 1 (ICS 2302)"
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-12-21",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-21:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: M1: Python primer, OOP",
+     "alarm": "full",
+     "required": true,
+     "initialDone": true
+    },
+    {
+     "id": "2026-12-21:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "OR: M1: LPP intro, formulation, graphical method",
+     "alarm": "full",
+     "required": true,
+     "initialDone": true
+    },
+    {
+     "id": "2026-12-21:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Multimedia: M1: signals, sampling, Nyquist, quantisation, image types",
+     "alarm": "full",
+     "required": true,
+     "initialDone": true
+    },
+    {
+     "id": "2026-12-21:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Phone (optional): flashcards and quick re-read of today's three blocks",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-21:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on M1: Python primer, OOP",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-21:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "OR: closed-book questions on M1: LPP intro, formulation, graphical method",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-21:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Multimedia: closed-book questions on M1: signals, sampling, Nyquist, quantisation, image types",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-21:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-22:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "Cloud: M1: fundamentals, NIST, deployment and service models",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-22:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Economics: T1-3: scarcity, PPF, factors of production, market systems",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-22:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "SE: W1-3: ethics, process models, RUP, agile, XP",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-22:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Phone (optional): flashcards and quick re-read of today's three blocks",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-22:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Cloud: closed-book questions on M1: fundamentals, NIST, deployment and service models",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-22:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Economics: closed-book questions on T1-3: scarcity, PPF, factors of production, market systems",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-22:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "SE: closed-book questions on W1-3: ethics, process models, RUP, agile, XP",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-22:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-23:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: M1: algorithm analysis, recursion",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-23:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "OR: M2: standard form, simplex, duality",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-23:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Mobile: M1: APK, DVM/ART, tooling + Lab 1 lifecycle",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-23:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Phone (optional): flashcards and quick re-read of today's three blocks",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-23:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on M1: algorithm analysis, recursion",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-23:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "OR: closed-book questions on M2: standard form, simplex, duality",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-23:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Mobile: explain + write code from memory - M1: APK, DVM/ART, tooling + Lab 1 lifecycle",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-23:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-24:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "Distributed: M1-2: models, fallacies, transparencies, scalability",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-24:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Cloud: M2: virtualisation, hypervisors, MapReduce",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-24:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Multimedia: M2: sampling standards, file-size calculations",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-24:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Phone (optional): flashcards and quick re-read of today's three blocks",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-24:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Distributed: closed-book questions on M1-2: models, fallacies, transparencies, scalability",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-24:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Cloud: closed-book questions on M2: virtualisation, hypervisors, MapReduce",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-24:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Multimedia: closed-book questions on M2: sampling standards, file-size calculations",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-24:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-25:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: M2: arrays, stacks/queues/deques, linked lists",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-25:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "OR: M3: transportation (IBFS, MODI, Stepping Stone)",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-25:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Economics: T4-5: demand/supply, elasticity, costs and revenue",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-25:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Overflow (afternoon): Economics T6 market structures (perfect competition, monopoly, monopolistic competition, oligopoly)",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-25:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on M2: arrays, stacks/queues/deques, linked lists",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-25:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "OR: closed-book questions on M3: transportation (IBFS, MODI, Stepping Stone)",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-25:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Block 3 key points (10 min), then overflow topic (20 min): Economics T6 market structures (perfect competition, monopoly, monopolistic competition, oligopoly) | Block 3 = Economics: closed-book questions on T4-5: demand/supply, elasticity, costs and revenue",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-25:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-26:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "SE: W4-5: functional/non-functional requirements, SRS, RE processes",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-26:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Cloud: M3: ECS, IMS, Auto Scaling, BMS, serverless",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-26:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Mobile: Labs 2-3: input forms, AlertDialog, options menu, Toast",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-26:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Overflow (afternoon): SE W6-7 system modelling (context, interaction, structural, behavioural models, MDE, UML)",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-26:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "SE: closed-book questions on W4-5: functional/non-functional requirements, SRS, RE processes",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-26:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Cloud: closed-book questions on M3: ECS, IMS, Auto Scaling, BMS, serverless",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-26:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Block 3 key points (10 min), then overflow topic (20 min): SE W6-7 system modelling (context, interaction, structural, behavioural models, MDE, UML) | Block 3 = Mobile: explain + write code from memory - Labs 2-3: input forms, AlertDialog, options menu, Toast",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-26:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-27",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-27:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: M2-3: trees, priority queues, maps, hash tables",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-27:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Distributed: M3: architectures, RPC/RMI, indirect communication",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-27:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Multimedia: M3A: entropy, RLE, Huffman, arithmetic, LZ77/LZ78/LZW",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-27:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Phone (optional): flashcards and quick re-read of today's three blocks",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-27:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on M2-3: trees, priority queues, maps, hash tables",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-27:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Distributed: closed-book questions on M3: architectures, RPC/RMI, indirect communication",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-27:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Multimedia: closed-book questions on M3A: entropy, RLE, Huffman, arithmetic, LZ77/LZ78/LZW",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-27:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-28:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "OR: M4: Hungarian method, job sequencing",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-28:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Cloud: M4 (part 1): containers vs VMs, Docker, Dockerfile, CLI",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-28:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Economics: T7-10: national income, money, inflation, unemployment, trade",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-28:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Overflow (afternoon): Cloud M4 (part 2) Kubernetes, CCE, messaging, Kafka",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-28:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "OR: closed-book questions on M4: Hungarian method, job sequencing",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-28:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Cloud: closed-book questions on M4 (part 1): containers vs VMs, Docker, Dockerfile, CLI",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-28:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Block 3 key points (10 min), then overflow topic (20 min): Cloud M4 (part 2) Kubernetes, CCE, messaging, Kafka | Block 3 = Economics: closed-book questions on T7-10: national income, money, inflation, unemployment, trade",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-28:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-29:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: M3-4: sorted maps, skip lists, BST, AVL",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-29:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Distributed: M4: replication, consistency, protocols",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-29:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Mobile: Labs 4-5: Spinner/ArrayAdapter, sensor inventory",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-29:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Overflow (afternoon): DAA M4 splay trees, (2,4) trees, red-black trees",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-29:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on M3-4: sorted maps, skip lists, BST, AVL",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-29:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Distributed: closed-book questions on M4: replication, consistency, protocols",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-29:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Block 3 key points (10 min), then overflow topic (20 min): DAA M4 splay trees, (2,4) trees, red-black trees | Block 3 = Mobile: explain + write code from memory - Labs 4-5: Spinner/ArrayAdapter, sensor inventory",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-29:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-30:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "OR: M5: CPM, crashing, PERT",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-30:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Multimedia: M3B: JPEG and MPEG pipelines, H.264/H.265",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-30:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "SE: W8-9: architecture, 4+1 views, patterns",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-30:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Overflow (afternoon): SE W10-12 OO design, design patterns, testing, evolution",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-30:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "OR: closed-book questions on M5: CPM, crashing, PERT",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-30:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Multimedia: closed-book questions on M3B: JPEG and MPEG pipelines, H.264/H.265",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-30:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Block 3 key points (10 min), then overflow topic (20 min): SE W10-12 OO design, design patterns, testing, evolution | Block 3 = SE: closed-book questions on W8-9: architecture, 4+1 views, patterns",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-30:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2026-12-31:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: M5: merge/quick/bucket/radix sort, selection",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-31:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Cloud: M5: VPC, NAT, ELB, VPN, security",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-31:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Distributed: M5: fault tolerance, Paxos, BFT, transactions",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-31:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Phone (optional): flashcards and quick re-read of today's three blocks",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-31:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on M5: merge/quick/bucket/radix sort, selection",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-31:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Cloud: closed-book questions on M5: VPC, NAT, ELB, VPN, security",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-31:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Distributed: closed-book questions on M5: fault tolerance, Paxos, BFT, transactions",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2026-12-31:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-01",
+   "phase": "Content coverage",
+   "note": "Half day: after the morning blocks, one 60-minute mixed test (7:00-8:00 PM) then rest.",
+   "items": [
+    {
+     "id": "2027-01-01:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "OR: M6: inventory, EOQ, EPQ, discounts, ABC/FNSD/MEC",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-01:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "DAA: M6: strings, pattern matching, DP, Huffman, tries",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-01:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Mobile: Labs 6-7: live sensors, data-collection app comparison",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-01:t1",
+     "kind": "test",
+     "start": "19:00",
+     "end": "20:00",
+     "title": "Mixed 60-minute test 7:00-8:00 PM: OR M6, DAA M6, Mobile Labs 6-7",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-01:corr",
+     "kind": "review",
+     "start": "20:00",
+     "end": "20:30",
+     "title": "Quick correction of any wrong answers, then rest",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-02",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2027-01-02:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "OR: M7: game theory (saddle points, mixed strategies, dominance, graphical)",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-02:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Distributed: M6: NFS, AFS, Coda, Bigtable",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-02:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Multimedia: M4-6: authoring, VR/VRML, databases, QoS",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-02:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Overflow (afternoon): OR M8 queuing (M/M/1: Lq, Ls, Wq, Ws) and M9 replacement models and simulation",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-02:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "OR: closed-book questions on M7: game theory (saddle points, mixed strategies, dominance, graphical)",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-02:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Distributed: closed-book questions on M6: NFS, AFS, Coda, Bigtable",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-02:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Block 3 key points (10 min), then overflow topic (20 min): OR M8 queuing (M/M/1: Lq, Ls, Wq, Ws) and M9 replacement models and simulation | Block 3 = Multimedia: closed-book questions on M4-6: authoring, VR/VRML, databases, QoS",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-02:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-03",
+   "phase": "Content coverage",
+   "note": "",
+   "items": [
+    {
+     "id": "2027-01-03:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: M7: graphs, BFS/DFS, DAGs, B-trees",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-03:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Cloud: M6: O&M, IAM, CES, LTS, CTS, APIG, CDN",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-03:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Mobile: Lab 8: persistence, Room, API calls, offline sync (Android)",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-03:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Overflow (afternoon): Cloud M7 AI integration, AI-enhanced SDLC, DevOps case studies",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-03:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on M7: graphs, BFS/DFS, DAGs, B-trees",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-03:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Cloud: closed-book questions on M6: O&M, IAM, CES, LTS, CTS, APIG, CDN",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-03:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Block 3 key points (10 min), then overflow topic (20 min): Cloud M7 AI integration, AI-enhanced SDLC, DevOps case studies | Block 3 = Mobile: explain + write code from memory - Lab 8: persistence, Room, API calls, offline sync (Android)",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-03:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-04",
+   "phase": "Active revision",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-04:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: Revise M1-2 plus complexity and tracing questions",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-04:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "OR: Revise M1-2: LPP, simplex, duality",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-04:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Economics: Revise T1-6: PPF, elasticity, costs, market structures",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-04:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-04:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on Revise M1-2 plus complexity and tracing questions",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-04:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "OR: closed-book questions on Revise M1-2: LPP, simplex, duality",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-04:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Economics: closed-book questions on Revise T1-6: PPF, elasticity, costs, market structures",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-04:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-05",
+   "phase": "Active revision",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-05:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "Cloud: Revise M1-4: models, virtualisation, ECS, Docker/K8s",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-05:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Distributed: Revise M1-3: models, scalability, communication",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-05:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "SE: Revise W1-7: process, agile, requirements, UML",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-05:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-05:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Cloud: closed-book questions on Revise M1-4: models, virtualisation, ECS, Docker/K8s",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-05:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Distributed: closed-book questions on Revise M1-3: models, scalability, communication",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-05:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "SE: closed-book questions on Revise W1-7: process, agile, requirements, UML",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-05:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-06",
+   "phase": "Active revision",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-06:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "OR: Revise M3-4: transportation, assignment, sequencing",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-06:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Multimedia: Revise M1-3A: signals, file sizes, entropy, coding",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-06:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Mobile: Android Labs 1-8 code from memory; Lab 10 first pass; Lab 9 (iOS, secondary) read once",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-06:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-06:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "OR: closed-book questions on Revise M3-4: transportation, assignment, sequencing",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-06:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Multimedia: closed-book questions on Revise M1-3A: signals, file sizes, entropy, coding",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-06:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Mobile: explain + write code from memory - Android Labs 1-8 code from memory; Lab 10 first pass; Lab 9 (iOS, secondary) read once",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-06:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-07",
+   "phase": "Active revision",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-07:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: Revise M2-5: structures, trees, hashing, sorting",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-07:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Distributed: Revise M4: consistency and replication",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-07:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Cloud: Revise M5: networking and security",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-07:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-07:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on Revise M2-5: structures, trees, hashing, sorting",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-07:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Distributed: closed-book questions on Revise M4: consistency and replication",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-07:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Cloud: closed-book questions on Revise M5: networking and security",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-07:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-08",
+   "phase": "Active revision",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-08:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "OR: Revise M5-9: CPM/PERT, inventory, games, queuing, replacement",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-08:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Economics: Revise T7-10: macro, money, inflation, trade",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-08:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Multimedia: Revise M3B-6: JPEG/MPEG, authoring, VR, QoS",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-08:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-08:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "OR: closed-book questions on Revise M5-9: CPM/PERT, inventory, games, queuing, replacement",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-08:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Economics: closed-book questions on Revise T7-10: macro, money, inflation, trade",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-08:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Multimedia: closed-book questions on Revise M3B-6: JPEG/MPEG, authoring, VR, QoS",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-08:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-09",
+   "phase": "Active revision",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-09:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "Mobile: Labs 1-10: explain + write code from memory, then compare",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-09:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "SE: Revise W8-12 (and W13 if examinable)",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-09:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "DAA: Revise M6-7: strings, DP, tries, graphs",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-09:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-09:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Mobile: explain + write code from memory - Labs 1-10: explain + write code from memory, then compare",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-09:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "SE: closed-book questions on Revise W8-12 (and W13 if examinable)",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-09:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "DAA: closed-book questions on Revise M6-7: strings, DP, tries, graphs",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-09:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-10",
+   "phase": "Active revision",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-10:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "Cloud: Revise M6-7: governance, monitoring, AI/DevOps",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-10:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Distributed: Revise M5-6: consensus, BFT, storage",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-10:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "All units: Gap audit: every blank Read/Recall tick on the Master Checklist, ranked weakest first",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-10:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-10:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Cloud: closed-book questions on Revise M6-7: governance, monitoring, AI/DevOps",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-10:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Distributed: closed-book questions on Revise M5-6: consensus, BFT, storage",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-10:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Gap audit: every blank Read/Recall tick on the Master Checklist, ranked weakest first",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-10:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-11",
+   "phase": "Exam practice",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-11:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "DAA: Timed questions: M1-5",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-11:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "OR: Timed: LPP, simplex, transportation, assignment",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-11:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Cloud: Scenario drill: models, ECS, scaling, Docker/K8s",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-11:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-11:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "DAA: closed-book questions on Timed questions: M1-5",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-11:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "OR: closed-book questions on Timed: LPP, simplex, transportation, assignment",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-11:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Cloud: closed-book questions on Scenario drill: models, ECS, scaling, Docker/K8s",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-11:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-12",
+   "phase": "Exam practice",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-12:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "Distributed: Timed paper: models to replication",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-12:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "SE: Timed paper: process, requirements, UML, testing",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-12:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Mobile: Timed explain-and-code questions, Labs 1-10",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-12:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-12:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Distributed: closed-book questions on Timed paper: models to replication",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-12:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "SE: closed-book questions on Timed paper: process, requirements, UML, testing",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-12:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Mobile: explain + write code from memory - Timed explain-and-code questions, Labs 1-10",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-12:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-13",
+   "phase": "Exam practice",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-13:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "Multimedia: Timed: file sizes, entropy, JPEG/MPEG",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-13:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Economics: Timed: elasticity, costs, market structures, macro",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-13:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "DAA: Weak-topic repair from the error log",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-13:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-13:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Multimedia: closed-book questions on Timed: file sizes, entropy, JPEG/MPEG",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-13:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Economics: closed-book questions on Timed: elasticity, costs, market structures, macro",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-13:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "DAA: closed-book questions on Weak-topic repair from the error log",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-13:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-14",
+   "phase": "Exam practice",
+   "note": "Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-14:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "OR: Timed: transportation, CPM/PERT, inventory, games, queues",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-14:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "Cloud: Timed mock: networking, security, IAM, services",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-14:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Distributed: Weak-topic repair: consistency, Paxos/BFT, Bigtable",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-14:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-14:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "OR: closed-book questions on Timed: transportation, CPM/PERT, inventory, games, queues",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-14:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Cloud: closed-book questions on Timed mock: networking, security, IAM, services",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-14:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Distributed: closed-book questions on Weak-topic repair: consistency, Paxos/BFT, Bigtable",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-14:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-15",
+   "phase": "Exam practice",
+   "note": "Last likely class day. Classes may run: if a block clashes, move it to the phone slot or the next free slot.",
+   "items": [
+    {
+     "id": "2027-01-15:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "Mobile: Final code-from-memory + any late lecture topics",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-15:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "SE: Final: SRS, UML, 4+1, agile, testing, evolution",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-15:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "Multimedia: Weak-topic repair: calculations, pipelines, QoS",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-15:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Class catch-up: add any new lecture topics to the Master Checklist (Mobile first) and read them",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-15:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Mobile: explain + write code from memory - Final code-from-memory + any late lecture topics",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-15:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "SE: closed-book questions on Final: SRS, UML, 4+1, agile, testing, evolution",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-15:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Multimedia: closed-book questions on Weak-topic repair: calculations, pipelines, QoS",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-15:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-16",
+   "phase": "Exam practice",
+   "note": "Rearrange once the official exam timetable is known.",
+   "items": [
+    {
+     "id": "2027-01-16:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "All units: Mock exam 1: earliest exam unit (set once exam timetable is known)",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-16:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "All units: Mock exam 2: next exam unit (or second-weakest)",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-16:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "All units: Corrections; one-page weak-topic and formula sheet",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-16:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Light phone recall only",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-16:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "Mock exam 1: earliest exam unit (set once exam timetable is known)",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-16:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Mock exam 2: next exam unit (or second-weakest)",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-16:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Corrections; one-page weak-topic and formula sheet",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-16:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  },
+  {
+   "date": "2027-01-17",
+   "phase": "Exam practice",
+   "note": "Light day. Sleep at 10:00 PM. Exams begin 18 Jan.",
+   "items": [
+    {
+     "id": "2027-01-17:b1",
+     "kind": "study",
+     "start": "05:30",
+     "end": "07:30",
+     "title": "All units: First exam unit: short notes, formulas, diagrams, error log",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-17:b2",
+     "kind": "study",
+     "start": "08:00",
+     "end": "10:00",
+     "title": "All units: Second exam unit: error log only, no new topics",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-17:b3",
+     "kind": "study",
+     "start": "10:30",
+     "end": "12:30",
+     "title": "All units: Light recall across other units; exam logistics; stop early",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-17:phone",
+     "kind": "optional",
+     "start": "15:30",
+     "end": "17:00",
+     "title": "Light phone recall only",
+     "alarm": "none",
+     "required": false,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-17:t1",
+     "kind": "test",
+     "start": "18:00",
+     "end": "19:15",
+     "title": "First exam unit: short notes, formulas, diagrams, error log",
+     "alarm": "full",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-17:t2",
+     "kind": "test",
+     "start": "19:30",
+     "end": "20:45",
+     "title": "Second exam unit: error log only, no new topics",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-17:recall",
+     "kind": "review",
+     "start": "21:00",
+     "end": "21:30",
+     "title": "Light recall across other units; exam logistics; stop early",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    },
+    {
+     "id": "2027-01-17:corr",
+     "kind": "review",
+     "start": "21:30",
+     "end": "22:00",
+     "title": "Mark, redo wrong answers, log 3 weak points in Error Log, tick the Master Checklist",
+     "alarm": "notify",
+     "required": true,
+     "initialDone": false
+    }
+   ]
+  }
+ ],
+ "topics": [
+  {
+   "id": "CLD-001",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "ICT evolution and trends: PC era, mobile era, IoE/IoT era, ecosystem competition (hardware, chips, OS)",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-002",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "Conventional IT infrastructure: high TCO, slow rollout, resource silos, I/O bottlenecks",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-003",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "Virtualised architecture",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-004",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "Cloud architecture",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-005",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "NIST definition of cloud computing",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-006",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "Five essential characteristics: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-007",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "Eight common cloud characteristics: massive scale, homogeneity, virtualisation, resilient computing, low-cost software, advanced security, geographical distribution, service orientation",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-008",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "Deployment models: private, public, hybrid",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-009",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "Service delivery models: IaaS, PaaS, SaaS",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-010",
+   "unit": "Cloud",
+   "section": "M1 Fundamentals and architectural evolution",
+   "topic": "Public cloud advantages: utilisation, pay-per-use, scalability, reduced maintenance, rapid deployment",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "CLD-011",
+   "unit": "Cloud",
+   "section": "M2 Virtualisation and distributed computing",
+   "topic": "Virtualisation principles; decoupling software from hardware",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "CLD-012",
+   "unit": "Cloud",
+   "section": "M2 Virtualisation and distributed computing",
+   "topic": "VM disk and configuration files",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "CLD-013",
+   "unit": "Cloud",
+   "section": "M2 Virtualisation and distributed computing",
+   "topic": "Hypervisors and VM management",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "CLD-014",
+   "unit": "Cloud",
+   "section": "M2 Virtualisation and distributed computing",
+   "topic": "VMware, VirtualBox, Hyper-V",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "CLD-015",
+   "unit": "Cloud",
+   "section": "M2 Virtualisation and distributed computing",
+   "topic": "Physical bare-metal architectures",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "CLD-016",
+   "unit": "Cloud",
+   "section": "M2 Virtualisation and distributed computing",
+   "topic": "Distributed data storage: high throughput, fault tolerance",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "CLD-017",
+   "unit": "Cloud",
+   "section": "M2 Virtualisation and distributed computing",
+   "topic": "Massive data management: random read-rate optimisation, high-speed updating",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "CLD-018",
+   "unit": "Cloud",
+   "section": "M2 Virtualisation and distributed computing",
+   "topic": "Distributed programming models: parallel execution, MapReduce, task scheduling, dataset processing",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "CLD-019",
+   "unit": "Cloud",
+   "section": "M2 Virtualisation and distributed computing",
+   "topic": "Platform management of geographically distributed hardware clusters",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "CLD-020",
+   "unit": "Cloud",
+   "section": "M3 Cloud compute services (IaaS)",
+   "topic": "Elastic Cloud Server (ECS): vCPUs, memory, OS, EVS disks, SSD types, High I/O, security groups, billing",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "CLD-021",
+   "unit": "Cloud",
+   "section": "M3 Cloud compute services (IaaS)",
+   "topic": "Image Management Service (IMS): public, private, shared images; creating/deploying ECS",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "CLD-022",
+   "unit": "Cloud",
+   "section": "M3 Cloud compute services (IaaS)",
+   "topic": "Auto Scaling: AS groups, configurations, alarm/scheduled/periodic policies, cooldown, capacity and bandwidth",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "CLD-023",
+   "unit": "Cloud",
+   "section": "M3 Cloud compute services (IaaS)",
+   "topic": "Bare Metal Server (BMS): dedicated hardware, HPC, low latency, big data and heavy databases",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "CLD-024",
+   "unit": "Cloud",
+   "section": "M3 Cloud compute services (IaaS)",
+   "topic": "Specialised compute: Dedicated Hosts (DeH), Cloud Phone (CPH), FunctionGraph and serverless",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "CLD-025",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Containers versus virtual machines",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-026",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Operating-system-level virtualisation",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-027",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Linux cgroups and namespaces",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-028",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Docker fundamentals: Engine, images, containers, Docker Hub and private registries",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-029",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Docker Build-Ship-Run workflow",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-030",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Dockerfile instructions: FROM, RUN, WORKDIR, COPY, EXPOSE, CMD",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-031",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Container layers and Docker volumes",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-032",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Docker CLI: pull, run, build, ps, stop, rm",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-033",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Kubernetes architecture: master/worker nodes, desired state, auto-healing, load balancing, scaling, RBAC (afternoon overflow)",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-034",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Cloud Container Engine (CCE): managed K8s, multi-AZ HA, Application Service Mesh (ASM), Helm charts (afternoon overflow)",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-035",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Distributed environment messaging (afternoon overflow)",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-036",
+   "unit": "Cloud",
+   "section": "M4 Containers, Kubernetes, cloud native",
+   "topic": "Apache Kafka and event-streaming architectures (afternoon overflow)",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "CLD-037",
+   "unit": "Cloud",
+   "section": "M5 Networking, load balancing, security",
+   "topic": "Virtual Private Cloud (VPC): isolated networks, subnet CIDR planning, route tables, ENIs, IP address groups",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "CLD-038",
+   "unit": "Cloud",
+   "section": "M5 Networking, load balancing, security",
+   "topic": "Elastic IP (EIP)",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "CLD-039",
+   "unit": "Cloud",
+   "section": "M5 Networking, load balancing, security",
+   "topic": "NAT gateways: public NAT, SNAT, DNAT, private NAT",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "CLD-040",
+   "unit": "Cloud",
+   "section": "M5 Networking, load balancing, security",
+   "topic": "Elastic Load Balance (ELB): traffic distribution, HA, no single point of failure, Auto Scaling integration",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "CLD-041",
+   "unit": "Cloud",
+   "section": "M5 Networking, load balancing, security",
+   "topic": "Hybrid connectivity: VPN, IPsec, L2TP, PPTP",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "CLD-042",
+   "unit": "Cloud",
+   "section": "M5 Networking, load balancing, security",
+   "topic": "Shared Responsibility Model",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "CLD-043",
+   "unit": "Cloud",
+   "section": "M5 Networking, load balancing, security",
+   "topic": "Network isolation: security groups, network ACLs",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "CLD-044",
+   "unit": "Cloud",
+   "section": "M5 Networking, load balancing, security",
+   "topic": "Host and application defence: HSS, WTP, WAF, DEW",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "CLD-045",
+   "unit": "Cloud",
+   "section": "M6 O&M, governance, platform services",
+   "topic": "O&M principles: system stability, cost optimisation, performance efficiency",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-046",
+   "unit": "Cloud",
+   "section": "M6 O&M, governance, platform services",
+   "topic": "IAM: users, passwords, access keys, permission policies, IAM projects, enterprise projects",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-047",
+   "unit": "Cloud",
+   "section": "M6 O&M, governance, platform services",
+   "topic": "Cloud Eye Service (CES): CPU/memory/disk/network monitoring, custom panels, threshold alarms",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-048",
+   "unit": "Cloud",
+   "section": "M6 O&M, governance, platform services",
+   "topic": "Simple Message Notification (SMN)",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-049",
+   "unit": "Cloud",
+   "section": "M6 O&M, governance, platform services",
+   "topic": "Log Tank Service (LTS)",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-050",
+   "unit": "Cloud",
+   "section": "M6 O&M, governance, platform services",
+   "topic": "Cloud Trace Service (CTS)",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-051",
+   "unit": "Cloud",
+   "section": "M6 O&M, governance, platform services",
+   "topic": "API Gateway (APIG): API design, authentication, request throttling",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-052",
+   "unit": "Cloud",
+   "section": "M6 O&M, governance, platform services",
+   "topic": "Content Delivery Network (CDN)",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-053",
+   "unit": "Cloud",
+   "section": "M6 O&M, governance, platform services",
+   "topic": "Enterprise Intelligence (EI) services",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-054",
+   "unit": "Cloud",
+   "section": "M7 Cloud computing and AI integration",
+   "topic": "Cloud infrastructure and AI convergence",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-055",
+   "unit": "Cloud",
+   "section": "M7 Cloud computing and AI integration",
+   "topic": "Machine Learning integration",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-056",
+   "unit": "Cloud",
+   "section": "M7 Cloud computing and AI integration",
+   "topic": "Generative AI integration",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-057",
+   "unit": "Cloud",
+   "section": "M7 Cloud computing and AI integration",
+   "topic": "AI-enhanced SDLC: automated testing, coding assistance, release pipeline optimisation, DevOps",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "CLD-058",
+   "unit": "Cloud",
+   "section": "M7 Cloud computing and AI integration",
+   "topic": "Enterprise case studies: public-sector platforms, AI/ML analytics, GenAI developer assistance, continuous DevOps",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "DAA-001",
+   "unit": "DAA",
+   "section": "M1 Python foundations and algorithm analysis",
+   "topic": "Python primer",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "DAA-002",
+   "unit": "DAA",
+   "section": "M1 Python foundations and algorithm analysis",
+   "topic": "Object-oriented programming",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "DAA-003",
+   "unit": "DAA",
+   "section": "M1 Python foundations and algorithm analysis",
+   "topic": "Algorithm analysis: time complexity, space complexity, efficiency",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "DAA-004",
+   "unit": "DAA",
+   "section": "M1 Python foundations and algorithm analysis",
+   "topic": "Recursion: recursive functions, base cases, recursive problem-solving",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "DAA-005",
+   "unit": "DAA",
+   "section": "M2 Fundamental data structures",
+   "topic": "Array-based sequences",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "DAA-006",
+   "unit": "DAA",
+   "section": "M2 Fundamental data structures",
+   "topic": "Stacks, queues and deques",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "DAA-007",
+   "unit": "DAA",
+   "section": "M2 Fundamental data structures",
+   "topic": "Linked lists",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "DAA-008",
+   "unit": "DAA",
+   "section": "M2 Fundamental data structures",
+   "topic": "Trees",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DAA-009",
+   "unit": "DAA",
+   "section": "M2 Fundamental data structures",
+   "topic": "Priority queues",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DAA-010",
+   "unit": "DAA",
+   "section": "M3 Maps, dictionaries, hashing",
+   "topic": "Maps, hash tables and skip lists (overview)",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DAA-011",
+   "unit": "DAA",
+   "section": "M3 Maps, dictionaries, hashing",
+   "topic": "Maps and dictionaries",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DAA-012",
+   "unit": "DAA",
+   "section": "M3 Maps, dictionaries, hashing",
+   "topic": "Hash tables: hash functions, collision handling, load factors, rehashing",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DAA-013",
+   "unit": "DAA",
+   "section": "M3 Maps, dictionaries, hashing",
+   "topic": "Sorted maps and sorted search tables",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DAA-014",
+   "unit": "DAA",
+   "section": "M3 Maps, dictionaries, hashing",
+   "topic": "Skip lists",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DAA-015",
+   "unit": "DAA",
+   "section": "M4 Search trees and balanced trees",
+   "topic": "Search trees",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DAA-016",
+   "unit": "DAA",
+   "section": "M4 Search trees and balanced trees",
+   "topic": "Binary search trees: navigation, search, insertion, deletion",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DAA-017",
+   "unit": "DAA",
+   "section": "M4 Search trees and balanced trees",
+   "topic": "Balanced search trees",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DAA-018",
+   "unit": "DAA",
+   "section": "M4 Search trees and balanced trees",
+   "topic": "AVL trees",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DAA-019",
+   "unit": "DAA",
+   "section": "M4 Search trees and balanced trees",
+   "topic": "Splay trees (phone slot)",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DAA-020",
+   "unit": "DAA",
+   "section": "M4 Search trees and balanced trees",
+   "topic": "(2,4) trees (phone slot)",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DAA-021",
+   "unit": "DAA",
+   "section": "M4 Search trees and balanced trees",
+   "topic": "Red-black trees (phone slot)",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DAA-022",
+   "unit": "DAA",
+   "section": "M5 Sorting and selection",
+   "topic": "Sorting and selection",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DAA-023",
+   "unit": "DAA",
+   "section": "M5 Sorting and selection",
+   "topic": "Merge-sort: divide-and-conquer, merging sorted sequences",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DAA-024",
+   "unit": "DAA",
+   "section": "M5 Sorting and selection",
+   "topic": "Quick-sort",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DAA-025",
+   "unit": "DAA",
+   "section": "M5 Sorting and selection",
+   "topic": "Linear-time sorting: bucket-sort, radix-sort",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DAA-026",
+   "unit": "DAA",
+   "section": "M6 Text processing and compression",
+   "topic": "Text processing",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "DAA-027",
+   "unit": "DAA",
+   "section": "M6 Text processing and compression",
+   "topic": "String notations and Python's string class",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "DAA-028",
+   "unit": "DAA",
+   "section": "M6 Text processing and compression",
+   "topic": "Pattern matching: brute force, Boyer-Moore, KMP",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "DAA-029",
+   "unit": "DAA",
+   "section": "M6 Text processing and compression",
+   "topic": "Dynamic programming: matrix chain-product, sequence alignment",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "DAA-030",
+   "unit": "DAA",
+   "section": "M6 Text processing and compression",
+   "topic": "Text compression and greedy methods: Huffman coding",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "DAA-031",
+   "unit": "DAA",
+   "section": "M6 Text processing and compression",
+   "topic": "Tries: standard and compressed",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "DAA-032",
+   "unit": "DAA",
+   "section": "M7 Graph algorithms and memory management",
+   "topic": "Graph algorithms (overview)",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "DAA-033",
+   "unit": "DAA",
+   "section": "M7 Graph algorithms and memory management",
+   "topic": "Graph ADTs and structures: edge list, adjacency list, adjacency map, adjacency matrix",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "DAA-034",
+   "unit": "DAA",
+   "section": "M7 Graph algorithms and memory management",
+   "topic": "Graph traversals: DFS, BFS",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "DAA-035",
+   "unit": "DAA",
+   "section": "M7 Graph algorithms and memory management",
+   "topic": "Transitive closure",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "DAA-036",
+   "unit": "DAA",
+   "section": "M7 Graph algorithms and memory management",
+   "topic": "Directed acyclic graphs: topological ordering",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "DAA-037",
+   "unit": "DAA",
+   "section": "M7 Graph algorithms and memory management",
+   "topic": "Memory management and B-trees",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "DAA-038",
+   "unit": "DAA",
+   "section": "M7 Graph algorithms and memory management",
+   "topic": "Appendix: character strings in Python",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "DAA-039",
+   "unit": "DAA",
+   "section": "M7 Graph algorithms and memory management",
+   "topic": "Appendix: useful mathematical facts",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "DST-001",
+   "unit": "Distributed",
+   "section": "M1 Introduction and fundamentals",
+   "topic": "Definition and characterisation: autonomous elements, single coherent system",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-002",
+   "unit": "Distributed",
+   "section": "M1 Introduction and fundamentals",
+   "topic": "Design goals: resource sharing, openness, availability, performance, scalability, security, fault tolerance",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-003",
+   "unit": "Distributed",
+   "section": "M1 Introduction and fundamentals",
+   "topic": "System models: physical, architectural, fundamental",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-004",
+   "unit": "Distributed",
+   "section": "M1 Introduction and fundamentals",
+   "topic": "Fundamental model categories: interaction, failure, security",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-005",
+   "unit": "Distributed",
+   "section": "M1 Introduction and fundamentals",
+   "topic": "Evolution: early, internet-scale, ultra-large-scale (ULS) systems",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-006",
+   "unit": "Distributed",
+   "section": "M1 Introduction and fundamentals",
+   "topic": "Network fallacies (reliable, secure, static, homogeneous, zero latency, infinite bandwidth)",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-007",
+   "unit": "Distributed",
+   "section": "M2 Design challenges, transparencies, scalability",
+   "topic": "Design challenges: heterogeneity, openness, security, failure handling, concurrency, transparency, QoS",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-008",
+   "unit": "Distributed",
+   "section": "M2 Design challenges, transparencies, scalability",
+   "topic": "Distribution transparencies: access, location, concurrency, replication, failure, mobility, scaling",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-009",
+   "unit": "Distributed",
+   "section": "M2 Design challenges, transparencies, scalability",
+   "topic": "Scalability dimensions: size, geographical, administrative, architectural",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-010",
+   "unit": "Distributed",
+   "section": "M2 Design challenges, transparencies, scalability",
+   "topic": "Bondi's classification: load, space, space-time, structural",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-011",
+   "unit": "Distributed",
+   "section": "M2 Design challenges, transparencies, scalability",
+   "topic": "Scaling techniques: scale up/out, latency hiding, work distribution, replication, caching",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "DST-012",
+   "unit": "Distributed",
+   "section": "M3 Architectures and communication",
+   "topic": "Layered software architecture",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DST-013",
+   "unit": "Distributed",
+   "section": "M3 Architectures and communication",
+   "topic": "Middleware and distribution transparency",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DST-014",
+   "unit": "Distributed",
+   "section": "M3 Architectures and communication",
+   "topic": "Client-server: simple, multi-tier, vertical distribution",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DST-015",
+   "unit": "Distributed",
+   "section": "M3 Architectures and communication",
+   "topic": "Peer-to-peer: decentralised, horizontal distribution, hypercube, Chord",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DST-016",
+   "unit": "Distributed",
+   "section": "M3 Architectures and communication",
+   "topic": "Processes and concurrency: multithreaded clients/servers, avoiding blocking",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DST-017",
+   "unit": "Distributed",
+   "section": "M3 Architectures and communication",
+   "topic": "Direct communication: request-reply, RPC, RMI",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DST-018",
+   "unit": "Distributed",
+   "section": "M3 Architectures and communication",
+   "topic": "Indirect communication: MOM, queues, group communication, multicast, pub-sub, DSM, tuple spaces (JavaSpaces write/read/take)",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "DST-019",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Replication: availability, fault tolerance, read performance, bandwidth/consistency overheads",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-020",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Execution constraints: R1 single-copy semantics, R2 program order, R3 global real-time ordering",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-021",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Data-centric consistency: strict, linearizability, sequential, eventual, continuous",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-022",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Consistency relationships: R1+R3 (strict/linearizability per outline), R1+R2 (sequential)",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-023",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Client-centric models: monotonic reads/writes, read-your-writes, writes-follow-reads",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-024",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Replica management: server placement, content placement",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-025",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Update propagation: invalidation, full data transfer, operation propagation, active replication",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-026",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Primary-based protocols: remote-write, local-write",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-027",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Replicated-write protocols: sequencers, majority voting, quorums",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-028",
+   "unit": "Distributed",
+   "section": "M4 Replication and consistency",
+   "topic": "Gossip architectures: lazy propagation, vector timestamps, executed operation tables",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "DST-029",
+   "unit": "Distributed",
+   "section": "M5 Fault tolerance, consensus, transactions",
+   "topic": "Fault tolerance and failure models: masking, crash, omission, Byzantine",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DST-030",
+   "unit": "Distributed",
+   "section": "M5 Fault tolerance, consensus, transactions",
+   "topic": "Process groups: k-fault-tolerant groups",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DST-031",
+   "unit": "Distributed",
+   "section": "M5 Fault tolerance, consensus, transactions",
+   "topic": "Consensus under crash failures",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DST-032",
+   "unit": "Distributed",
+   "section": "M5 Fault tolerance, consensus, transactions",
+   "topic": "Paxos algorithm",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DST-033",
+   "unit": "Distributed",
+   "section": "M5 Fault tolerance, consensus, transactions",
+   "topic": "Atomic multicast",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DST-034",
+   "unit": "Distributed",
+   "section": "M5 Fault tolerance, consensus, transactions",
+   "topic": "Byzantine fault tolerance: k corrupt nodes, 3k+1 members",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DST-035",
+   "unit": "Distributed",
+   "section": "M5 Fault tolerance, consensus, transactions",
+   "topic": "Distributed transactions: recoverable objects, ACID, one-copy serializability, available copies",
+   "firstPass": "2026-12-31"
+  },
+  {
+   "id": "DST-036",
+   "unit": "Distributed",
+   "section": "M6 Distributed storage and case studies",
+   "topic": "Distributed file systems",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "DST-037",
+   "unit": "Distributed",
+   "section": "M6 Distributed storage and case studies",
+   "topic": "NFS: stateless protocols, client caching",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "DST-038",
+   "unit": "Distributed",
+   "section": "M6 Distributed storage and case studies",
+   "topic": "AFS: whole-file serving and caching, stateful server",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "DST-039",
+   "unit": "Distributed",
+   "section": "M6 Distributed storage and case studies",
+   "topic": "Coda: disconnected operation, volume storage groups",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "DST-040",
+   "unit": "Distributed",
+   "section": "M6 Distributed storage and case studies",
+   "topic": "Google infrastructure case study",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "DST-041",
+   "unit": "Distributed",
+   "section": "M6 Distributed storage and case studies",
+   "topic": "Bigtable data model: multi-dimensional sparse tables, row/column keys, timestamps",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "DST-042",
+   "unit": "Distributed",
+   "section": "M6 Distributed storage and case studies",
+   "topic": "Bigtable architecture: tablets (100-200 MB), client library, master, tablet servers, allocation, GC",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "DST-043",
+   "unit": "Distributed",
+   "section": "M6 Distributed storage and case studies",
+   "topic": "Bigtable storage: SSTables, memtables, commit logs in GFS, Chubby",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ECO-001",
+   "unit": "Economics",
+   "section": "T1 Introduction to economics",
+   "topic": "Definition of economics",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-002",
+   "unit": "Economics",
+   "section": "T1 Introduction to economics",
+   "topic": "Scarcity",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-003",
+   "unit": "Economics",
+   "section": "T1 Introduction to economics",
+   "topic": "Choices and decisions",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-004",
+   "unit": "Economics",
+   "section": "T1 Introduction to economics",
+   "topic": "Opportunity cost",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-005",
+   "unit": "Economics",
+   "section": "T1 Introduction to economics",
+   "topic": "Production Possibility Frontier (PPF)",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-006",
+   "unit": "Economics",
+   "section": "T1 Introduction to economics",
+   "topic": "Central economic problem",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-007",
+   "unit": "Economics",
+   "section": "T1 Introduction to economics",
+   "topic": "Resource allocation",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-008",
+   "unit": "Economics",
+   "section": "T2 Factors of production",
+   "topic": "Classification of economic resources",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-009",
+   "unit": "Economics",
+   "section": "T2 Factors of production",
+   "topic": "Primary factors: land, labour",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-010",
+   "unit": "Economics",
+   "section": "T2 Factors of production",
+   "topic": "Secondary factors: capital, enterprise/entrepreneurship",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-011",
+   "unit": "Economics",
+   "section": "T2 Factors of production",
+   "topic": "Factor rewards: rent, wages and salaries, interest, profit",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-012",
+   "unit": "Economics",
+   "section": "T2 Factors of production",
+   "topic": "Role and mobility of entrepreneurs",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-013",
+   "unit": "Economics",
+   "section": "T2 Factors of production",
+   "topic": "Entrepreneurial functions: uncertainty bearing, production decisions, directing operations",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-014",
+   "unit": "Economics",
+   "section": "T2 Factors of production",
+   "topic": "Mobility of production factors",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-015",
+   "unit": "Economics",
+   "section": "T2 Factors of production",
+   "topic": "Barriers to mobility",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-016",
+   "unit": "Economics",
+   "section": "T2 Factors of production",
+   "topic": "Structural and technological unemployment",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-017",
+   "unit": "Economics",
+   "section": "T3 Market systems",
+   "topic": "Definition of market systems",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-018",
+   "unit": "Economics",
+   "section": "T3 Market systems",
+   "topic": "Basic allocation questions: what, how, for whom",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-019",
+   "unit": "Economics",
+   "section": "T3 Market systems",
+   "topic": "Free market/capitalist system: private ownership, freedom of choice/enterprise, consumer sovereignty, price determination",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-020",
+   "unit": "Economics",
+   "section": "T3 Market systems",
+   "topic": "Command/central planning system",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-021",
+   "unit": "Economics",
+   "section": "T3 Market systems",
+   "topic": "Mixed economic system",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "ECO-022",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Demand and supply analysis",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-023",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Quantity demanded",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-024",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Law of demand",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-025",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Elasticity of demand",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-026",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Price elasticity of demand (PED)",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-027",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "PED classifications: elastic, inelastic, unitary, perfectly inelastic, perfectly elastic",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-028",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Income elasticity of demand (YED)",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-029",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Cross elasticity of demand (XED)",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-030",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Point elasticity",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-031",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Arc elasticity",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-032",
+   "unit": "Economics",
+   "section": "T4 Demand, supply, elasticity",
+   "topic": "Percentage changes and elasticity calculations",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-033",
+   "unit": "Economics",
+   "section": "T5 Cost structure and behaviour",
+   "topic": "Cost concepts and curves",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-034",
+   "unit": "Economics",
+   "section": "T5 Cost structure and behaviour",
+   "topic": "Fixed, variable and total costs (FC, VC, TC)",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-035",
+   "unit": "Economics",
+   "section": "T5 Cost structure and behaviour",
+   "topic": "Average costs: AFC, AVC, AC",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-036",
+   "unit": "Economics",
+   "section": "T5 Cost structure and behaviour",
+   "topic": "Marginal cost (MC)",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-037",
+   "unit": "Economics",
+   "section": "T5 Cost structure and behaviour",
+   "topic": "Revenue concepts: TR, AR, MR",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-038",
+   "unit": "Economics",
+   "section": "T5 Cost structure and behaviour",
+   "topic": "Profit maximisation: MC=MR (necessary), MC cuts MR from below (sufficient)",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-039",
+   "unit": "Economics",
+   "section": "T6 Market structure and monopoly power",
+   "topic": "Definition of market structure",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-040",
+   "unit": "Economics",
+   "section": "T6 Market structure and monopoly power",
+   "topic": "Perfect competition: features, P=MR=AR, short-run supernormal profit, long-run normal profit",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-041",
+   "unit": "Economics",
+   "section": "T6 Market structure and monopoly power",
+   "topic": "Monopoly: single supplier, no close substitutes, price-making, supernormal profits",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-042",
+   "unit": "Economics",
+   "section": "T6 Market structure and monopoly power",
+   "topic": "Sources of monopoly power",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-043",
+   "unit": "Economics",
+   "section": "T6 Market structure and monopoly power",
+   "topic": "Disadvantages of monopoly",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-044",
+   "unit": "Economics",
+   "section": "T6 Market structure and monopoly power",
+   "topic": "Monopolistic competition: product differentiation, brand loyalty, long-run normal profit",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-045",
+   "unit": "Economics",
+   "section": "T6 Market structure and monopoly power",
+   "topic": "Oligopoly: interdependence, collusion/cartels, price leadership, kinked demand, price rigidity, non-price competition",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ECO-046",
+   "unit": "Economics",
+   "section": "T7 National income",
+   "topic": "Definition of national income",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-047",
+   "unit": "Economics",
+   "section": "T7 National income",
+   "topic": "Aggregate income and production",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-048",
+   "unit": "Economics",
+   "section": "T7 National income",
+   "topic": "Determinants of national income",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-049",
+   "unit": "Economics",
+   "section": "T7 National income",
+   "topic": "Limitations of international comparisons: subsistence, distribution, output mix, inflation, real vs nominal, exchange rates, PPP, work/leisure",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-050",
+   "unit": "Economics",
+   "section": "T8 Money and banking",
+   "topic": "Financial institutions",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-051",
+   "unit": "Economics",
+   "section": "T8 Money and banking",
+   "topic": "Banking functions",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-052",
+   "unit": "Economics",
+   "section": "T8 Money and banking",
+   "topic": "Money supply mechanisms",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-053",
+   "unit": "Economics",
+   "section": "T8 Money and banking",
+   "topic": "Role of money and banking in macroeconomics",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-054",
+   "unit": "Economics",
+   "section": "T9 Inflation and unemployment",
+   "topic": "Unemployment: measurement, rate, cyclical, frictional, structural",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-055",
+   "unit": "Economics",
+   "section": "T9 Inflation and unemployment",
+   "topic": "Causes of unemployment: labour force growth, education mismatch, capital shortages, land tenure, capital-intensive technology, rigid wages",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-056",
+   "unit": "Economics",
+   "section": "T9 Inflation and unemployment",
+   "topic": "Inflation: definition, purchasing power, cost-push, wage-push, profit-push, demand-pull, AD and AS",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-057",
+   "unit": "Economics",
+   "section": "T10 International trade",
+   "topic": "Definition and scope of international trade",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-058",
+   "unit": "Economics",
+   "section": "T10 International trade",
+   "topic": "Visible goods and invisible services",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-059",
+   "unit": "Economics",
+   "section": "T10 International trade",
+   "topic": "Reasons for trade: endowments, efficiency, comparative advantage, specialisation, choice, shortages",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-060",
+   "unit": "Economics",
+   "section": "T10 International trade",
+   "topic": "Protectionism",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-061",
+   "unit": "Economics",
+   "section": "T10 International trade",
+   "topic": "Arguments for protection: wages, infant industry, economies of scale, BoP deficits, over-specialisation",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ECO-062",
+   "unit": "Economics",
+   "section": "T10 International trade",
+   "topic": "Protection instruments: tariffs, quotas, exchange controls, export subsidies",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "MOB-001",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Android application compilation",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-002",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Java/Kotlin source to executable APK",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-003",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Dalvik Virtual Machine (DVM)",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-004",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Android Runtime (ART)",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-005",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "App components: compiled classes, resources, multimedia assets, libraries, AndroidManifest.xml",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-006",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Installing and configuring Android Studio",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-007",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Eclipse and ADT plugin",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-008",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Android SDK Manager",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-009",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Platform tools",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-010",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Build tools",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-011",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "API levels",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-012",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Android Virtual Devices (AVD)",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-013",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Emulator configuration",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-014",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "Testing on different device configurations",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-015",
+   "unit": "Mobile",
+   "section": "M1 Platform architecture and workbench setup",
+   "topic": "AndroidManifest.xml: package declarations (security declarations and rest of M1: add when received)",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-016",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 1 Farmer Records and Android Lifecycle - EXPLAIN: Activity lifecycle callbacks and the order they fire; saving and restoring state; farmer record model",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-017",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 1 Farmer Records and Android Lifecycle - CODE: Lifecycle overrides with Log.d; onSaveInstanceState; a simple record class and list",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "MOB-018",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 2 Input Forms and AlertDialog - EXPLAIN: How user input is captured and validated; dialogs for confirmation and date picking",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "MOB-019",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 2 Input Forms and AlertDialog - CODE: EditText getText().toString(), empty checks, OnClickListener, DatePickerDialog, AlertDialog.Builder",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "MOB-020",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 3 Options Menu and Toast - EXPLAIN: Menu resources, inflating a menu, handling item clicks, Toast feedback",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "MOB-021",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 3 Options Menu and Toast - CODE: menu XML, onCreateOptionsMenu, onOptionsItemSelected, Toast.makeText(...).show()",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "MOB-022",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 4 Spinner and ArrayAdapter - EXPLAIN: How an adapter binds a data source to a view; handling selection",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "MOB-023",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 4 Spinner and ArrayAdapter - CODE: string-array or list, ArrayAdapter, setDropDownViewResource, setAdapter, OnItemSelectedListener",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "MOB-024",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 5 Sensor Inventory - EXPLAIN: Android sensor framework, sensor types, listing device sensors",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "MOB-025",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 5 Sensor Inventory - CODE: SensorManager, getSensorList(Sensor.TYPE_ALL), displaying name/type/vendor",
+   "firstPass": "2026-12-29"
+  },
+  {
+   "id": "MOB-026",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 6 Live Sensor Readings - EXPLAIN: Why listeners are registered in onResume and unregistered in onPause; sampling rates",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "MOB-027",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 6 Live Sensor Readings - CODE: SensorEventListener, registerListener, unregisterListener, onSensorChanged reading event.values",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "MOB-028",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 7 Data Collection App Comparison - EXPLAIN: Comparing data-collection apps: offline support, sync, forms, security, cost",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "MOB-029",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 8 Persistence, APIs and Offline Recovery - EXPLAIN: SharedPreferences vs SQLite vs Room; calling an API; offline queue; sync and recovery",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "MOB-030",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 8 Persistence, APIs and Offline Recovery - CODE: Room @Entity, @Dao, @Database; an API call; retry or sync when connectivity returns",
+   "firstPass": "2027-01-03"
+  },
+  {
+   "id": "MOB-031",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 9 iOS Forms, Navigation and State (iOS, secondary) - EXPLAIN: SwiftUI forms, navigation and local state compared with Android",
+   "firstPass": "2027-01-06"
+  },
+  {
+   "id": "MOB-032",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 9 iOS Forms, Navigation and State (iOS, secondary) - CODE: TextField with @State binding, Form, NavigationStack (Swift)",
+   "firstPass": "2027-01-06"
+  },
+  {
+   "id": "MOB-033",
+   "unit": "Mobile",
+   "section": "Labs (explain + code)",
+   "topic": "Lab 10 Shared Code Quality and Release - EXPLAIN: Code quality, testing, versioning, signing and release builds, shared code across platforms",
+   "firstPass": "2027-01-06"
+  },
+  {
+   "id": "MOB-034",
+   "unit": "Mobile",
+   "section": "Platforms (secondary)",
+   "topic": "Native Android: Java, XML, Kotlin, Jetpack Compose (know what each is for)",
+   "firstPass": "2027-01-06"
+  },
+  {
+   "id": "MOB-035",
+   "unit": "Mobile",
+   "section": "Platforms (secondary)",
+   "topic": "Cross-platform: Ionic, Capacitor, TypeScript (know the basics only)",
+   "firstPass": "2027-01-06"
+  },
+  {
+   "id": "MOB-036",
+   "unit": "Mobile",
+   "section": "New lecture topics (January classes)",
+   "topic": "New lecture topic 1 (replace with the real title)",
+   "firstPass": null
+  },
+  {
+   "id": "MOB-037",
+   "unit": "Mobile",
+   "section": "New lecture topics (January classes)",
+   "topic": "New lecture topic 2 (replace with the real title)",
+   "firstPass": null
+  },
+  {
+   "id": "MOB-038",
+   "unit": "Mobile",
+   "section": "New lecture topics (January classes)",
+   "topic": "New lecture topic 3 (replace with the real title)",
+   "firstPass": null
+  },
+  {
+   "id": "MUL-001",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Multimedia fundamentals: text, graphics, audio, video, animation",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-002",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Rich and immersive user experiences",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-003",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Multimedia trade-offs: file size, compatibility",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-004",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Signal concepts: analog vs digital, continuous vs discrete",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-005",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Signal characteristics: amplitude, frequency, phase",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-006",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Periodic and non-periodic signals",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-007",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Composite signals: superposition of sine waves, bandwidth, frequency spectrum, decomposition",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-008",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Digitisation: sampling, sampling frequency, Nyquist theorem",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-009",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Quantisation: error, noise, 2-bit/3-bit, bit depth",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-010",
+   "unit": "Multimedia",
+   "section": "M1 Basics, signals, digitisation",
+   "topic": "Media types: binary, stereo, black-and-white, grayscale, 24-bit true colour images",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "MUL-011",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "Audio sampling standards: telephony, AM, FM, CD quality, DAT",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-012",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "Spatial sampling",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-013",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "Temporal sampling",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-014",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "Video frame rates: 24, 25, 30 fps",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-015",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "Pixel spatial resolution",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-016",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "Colour intensity channels",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-017",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "Uncompressed audio file-size calculations",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-018",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "CD-quality audio calculations",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-019",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "AM radio audio file-size calculations",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-020",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "Video file-size calculations",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-021",
+   "unit": "Multimedia",
+   "section": "M2 Representations, data rate, file size",
+   "topic": "Image digitisation: sampling depth, resolution, channels, colour intensity",
+   "firstPass": "2026-12-24"
+  },
+  {
+   "id": "MUL-022",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (A)",
+   "topic": "Information theory: self-information, Shannon entropy, total information, compression bounds",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "MUL-023",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (A)",
+   "topic": "Lossless compression algorithms",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "MUL-024",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (A)",
+   "topic": "Run-Length Encoding (RLE)",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "MUL-025",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (A)",
+   "topic": "Huffman coding",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "MUL-026",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (A)",
+   "topic": "Arithmetic coding",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "MUL-027",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (A)",
+   "topic": "Adaptive coding",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "MUL-028",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (A)",
+   "topic": "LZ77: sliding window, offset, length, next character",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "MUL-029",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (A)",
+   "topic": "LZ78",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "MUL-030",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (A)",
+   "topic": "LZW and Lempel-Ziv-Welch pattern dictionaries",
+   "firstPass": "2026-12-27"
+  },
+  {
+   "id": "MUL-031",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "JPEG: RGB to YCbCr conversion",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-032",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "JPEG: chroma subsampling",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-033",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "JPEG: 8x8 DCT",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-034",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "JPEG: spatial frequency decorrelation",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-035",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "JPEG: quantisation matrix scaling",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-036",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "JPEG: zig-zag ordering",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-037",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "JPEG: DPCM for DC coefficients",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-038",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "JPEG: RLE for AC coefficients",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-039",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "JPEG: Huffman entropy coding",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-040",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "MPEG: spatial redundancy removal, I-frames",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-041",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "MPEG: temporal redundancy removal, P-frames",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-042",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "MPEG: B-frames",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-043",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "MPEG: motion estimation, compensation, motion vectors",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-044",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "MPEG: machine learning and deep learning optimisation",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-045",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "CABAC",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-046",
+   "unit": "Multimedia",
+   "section": "M3 Information theory and compression (B)",
+   "topic": "Advanced codecs: H.264/AVC, H.265/HEVC",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "MUL-047",
+   "unit": "Multimedia",
+   "section": "M4 Authoring systems and metaphors",
+   "topic": "Authoring architecture: UI design, media object assembly, event logic, interactive branching",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-048",
+   "unit": "Multimedia",
+   "section": "M4 Authoring systems and metaphors",
+   "topic": "Card/page-based authoring: stacks, cards, HyperCard, ToolBook",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-049",
+   "unit": "Multimedia",
+   "section": "M4 Authoring systems and metaphors",
+   "topic": "Icon-based, event-driven authoring: flowchart logic, Authorware",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-050",
+   "unit": "Multimedia",
+   "section": "M4 Authoring systems and metaphors",
+   "topic": "Time-based authoring: frames, scores, Director, Flash",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-051",
+   "unit": "Multimedia",
+   "section": "M4 Authoring systems and metaphors",
+   "topic": "Adobe Director engine: Stage, Cast, Score",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-052",
+   "unit": "Multimedia",
+   "section": "M4 Authoring systems and metaphors",
+   "topic": "Event handlers",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-053",
+   "unit": "Multimedia",
+   "section": "M4 Authoring systems and metaphors",
+   "topic": "Lingo scripting",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-054",
+   "unit": "Multimedia",
+   "section": "M4 Authoring systems and metaphors",
+   "topic": "Mouse-click and keyboard event triggers",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-055",
+   "unit": "Multimedia",
+   "section": "M4 Authoring systems and metaphors",
+   "topic": "Classification of authoring tools by organisational metaphor",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-056",
+   "unit": "Multimedia",
+   "section": "M5 VR, VRML, multimedia databases",
+   "topic": "Virtual reality: virtual environments, simulated 3D space, 3D animation",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-057",
+   "unit": "Multimedia",
+   "section": "M5 VR, VRML, multimedia databases",
+   "topic": "Virtual Reality Modeling Language (VRML)",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-058",
+   "unit": "Multimedia",
+   "section": "M5 VR, VRML, multimedia databases",
+   "topic": "VRML code",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-059",
+   "unit": "Multimedia",
+   "section": "M5 VR, VRML, multimedia databases",
+   "topic": "Multimedia databases: BLOBs, content-based indexing and retrieval, operations, queries",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-060",
+   "unit": "Multimedia",
+   "section": "M6 Networks, streaming, QoS",
+   "topic": "Streaming challenges: bandwidth, file size, packet loss, security, delay, jitter",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "MUL-061",
+   "unit": "Multimedia",
+   "section": "M6 Networks, streaming, QoS",
+   "topic": "Mitigation: QoS, buffer management, adaptive bitrate, proxy/prefix/segment caching",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-001",
+   "unit": "OR",
+   "section": "M1 Intro to OR and linear programming",
+   "topic": "Definition of Operations Research",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "ORS-002",
+   "unit": "OR",
+   "section": "M1 Intro to OR and linear programming",
+   "topic": "Definition of Linear Programming",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "ORS-003",
+   "unit": "OR",
+   "section": "M1 Intro to OR and linear programming",
+   "topic": "LPP formulation: objective function, constraints",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "ORS-004",
+   "unit": "OR",
+   "section": "M1 Intro to OR and linear programming",
+   "topic": "Fundamental concepts: feasible, optimal, degenerate solutions; convex sets/regions; extreme points; unboundedness",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "ORS-005",
+   "unit": "OR",
+   "section": "M1 Intro to OR and linear programming",
+   "topic": "Graphical method: boundary lines, maximisation, minimisation, slope shifting, extreme point evaluation",
+   "firstPass": "2026-12-21"
+  },
+  {
+   "id": "ORS-006",
+   "unit": "OR",
+   "section": "M2 Simplex and duality",
+   "topic": "Standard form of LPP",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "ORS-007",
+   "unit": "OR",
+   "section": "M2 Simplex and duality",
+   "topic": "Slack variables",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "ORS-008",
+   "unit": "OR",
+   "section": "M2 Simplex and duality",
+   "topic": "Surplus variables",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "ORS-009",
+   "unit": "OR",
+   "section": "M2 Simplex and duality",
+   "topic": "Artificial variables",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "ORS-010",
+   "unit": "OR",
+   "section": "M2 Simplex and duality",
+   "topic": "Initial simplex tableau",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "ORS-011",
+   "unit": "OR",
+   "section": "M2 Simplex and duality",
+   "topic": "Simplex algorithm: entering/pivot column, leaving/pivot row, pivot element, Gauss-Jordan iterations",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "ORS-012",
+   "unit": "OR",
+   "section": "M2 Simplex and duality",
+   "topic": "Special cases: multiple optima, unbounded solutions, degeneracy",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "ORS-013",
+   "unit": "OR",
+   "section": "M2 Simplex and duality",
+   "topic": "Duality: primal/dual, weak and strong duality, interpretation, shadow prices",
+   "firstPass": "2026-12-23"
+  },
+  {
+   "id": "ORS-014",
+   "unit": "OR",
+   "section": "M3 Transportation problems",
+   "topic": "Transportation problem structure",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ORS-015",
+   "unit": "OR",
+   "section": "M3 Transportation problems",
+   "topic": "Supply, demand and cost matrices",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ORS-016",
+   "unit": "OR",
+   "section": "M3 Transportation problems",
+   "topic": "Initial basic feasible solutions (IBFS)",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ORS-017",
+   "unit": "OR",
+   "section": "M3 Transportation problems",
+   "topic": "North-West Corner Rule",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ORS-018",
+   "unit": "OR",
+   "section": "M3 Transportation problems",
+   "topic": "Least Cost Method",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ORS-019",
+   "unit": "OR",
+   "section": "M3 Transportation problems",
+   "topic": "Matrix Minimum Method",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ORS-020",
+   "unit": "OR",
+   "section": "M3 Transportation problems",
+   "topic": "Vogel's Approximation Method (VAM)",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ORS-021",
+   "unit": "OR",
+   "section": "M3 Transportation problems",
+   "topic": "Optimality testing: MODI (u-v) and Stepping Stone",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ORS-022",
+   "unit": "OR",
+   "section": "M3 Transportation problems",
+   "topic": "Special cases: unbalanced, dummy origins/destinations, degeneracy (m+n-1), prohibited routes, transshipment",
+   "firstPass": "2026-12-25"
+  },
+  {
+   "id": "ORS-023",
+   "unit": "OR",
+   "section": "M4 Assignment and job sequencing",
+   "topic": "Assignment model formulation and one-to-one allocation",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ORS-024",
+   "unit": "OR",
+   "section": "M4 Assignment and job sequencing",
+   "topic": "Hungarian method: row/column reduction, zero assignment, minimum line cover, optimal allocation",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ORS-025",
+   "unit": "OR",
+   "section": "M4 Assignment and job sequencing",
+   "topic": "Variations: unbalanced, dummy workers/jobs, maximisation, prohibited, infeasible, crew assignment",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ORS-026",
+   "unit": "OR",
+   "section": "M4 Assignment and job sequencing",
+   "topic": "Job sequencing terminology",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ORS-027",
+   "unit": "OR",
+   "section": "M4 Assignment and job sequencing",
+   "topic": "n jobs through two machines and m machines; Johnson's Rule",
+   "firstPass": "2026-12-28"
+  },
+  {
+   "id": "ORS-028",
+   "unit": "OR",
+   "section": "M5 Network analysis and project management",
+   "topic": "Project network construction: nodes, arcs, events, activities, dummy activities",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "ORS-029",
+   "unit": "OR",
+   "section": "M5 Network analysis and project management",
+   "topic": "CPM: EST, LCT, total float, free float, independent float",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "ORS-030",
+   "unit": "OR",
+   "section": "M5 Network analysis and project management",
+   "topic": "Crashing: normal/crash time and cost, time-cost trade-offs",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "ORS-031",
+   "unit": "OR",
+   "section": "M5 Network analysis and project management",
+   "topic": "PERT: optimistic/likely/pessimistic times, expected duration, variance, critical path, completion probability",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "ORS-032",
+   "unit": "OR",
+   "section": "M6 Inventory control",
+   "topic": "Inventory principles, reasons for holding stock, functions",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "ORS-033",
+   "unit": "OR",
+   "section": "M6 Inventory control",
+   "topic": "Inventory costs: ordering, holding, shortage, purchase price",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "ORS-034",
+   "unit": "OR",
+   "section": "M6 Inventory control",
+   "topic": "Basic EOQ",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "ORS-035",
+   "unit": "OR",
+   "section": "M6 Inventory control",
+   "topic": "EOQ with shortages (back-ordering)",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "ORS-036",
+   "unit": "OR",
+   "section": "M6 Inventory control",
+   "topic": "Economic Production Quantity (EPQ)",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "ORS-037",
+   "unit": "OR",
+   "section": "M6 Inventory control",
+   "topic": "Quantity and price discount models, including multi-tier",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "ORS-038",
+   "unit": "OR",
+   "section": "M6 Inventory control",
+   "topic": "Dynamic demand models and incremental cost method",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "ORS-039",
+   "unit": "OR",
+   "section": "M6 Inventory control",
+   "topic": "Control techniques: ABC, FNSD, MEC analysis",
+   "firstPass": "2027-01-01"
+  },
+  {
+   "id": "ORS-040",
+   "unit": "OR",
+   "section": "M7 Game theory",
+   "topic": "Game fundamentals: players, pure/mixed strategies, payoff matrices, zero-sum and non-zero-sum",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-041",
+   "unit": "OR",
+   "section": "M7 Game theory",
+   "topic": "Saddle points: minimax, maximin, optimal pure strategies, fair games",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-042",
+   "unit": "OR",
+   "section": "M7 Game theory",
+   "topic": "Games without saddle points: 2x2 mixed strategies, game value",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-043",
+   "unit": "OR",
+   "section": "M7 Game theory",
+   "topic": "Dominance and reducing payoff matrices",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-044",
+   "unit": "OR",
+   "section": "M7 Game theory",
+   "topic": "Graphical solutions: 2xn and mx2 games",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-045",
+   "unit": "OR",
+   "section": "M8 Queuing theory",
+   "topic": "Queue architecture: arrivals (Poisson), service (exponential), queue discipline (afternoon overflow)",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-046",
+   "unit": "OR",
+   "section": "M8 Queuing theory",
+   "topic": "Utility ratio and traffic intensity (afternoon overflow)",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-047",
+   "unit": "OR",
+   "section": "M8 Queuing theory",
+   "topic": "M/M/1 model and performance measures: Lq, Ls, Wq, Ws (afternoon overflow)",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-048",
+   "unit": "OR",
+   "section": "M9 Replacement, maintenance, simulation",
+   "topic": "Equipment replacement and economic life (afternoon overflow)",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-049",
+   "unit": "OR",
+   "section": "M9 Replacement, maintenance, simulation",
+   "topic": "Replacement without time value of money (afternoon overflow)",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-050",
+   "unit": "OR",
+   "section": "M9 Replacement, maintenance, simulation",
+   "topic": "Replacement with interest rate and present worth (afternoon overflow)",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-051",
+   "unit": "OR",
+   "section": "M9 Replacement, maintenance, simulation",
+   "topic": "Sudden failure: individual and group replacement (afternoon overflow)",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "ORS-052",
+   "unit": "OR",
+   "section": "M9 Replacement, maintenance, simulation",
+   "topic": "Simulation: concepts, advantages, modelling procedure, applications (afternoon overflow)",
+   "firstPass": "2027-01-02"
+  },
+  {
+   "id": "SEN-001",
+   "unit": "SE",
+   "section": "W1 Introduction",
+   "topic": "Professional software development",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-002",
+   "unit": "SE",
+   "section": "W1 Introduction",
+   "topic": "Software engineering ethics",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-003",
+   "unit": "SE",
+   "section": "W1 Introduction",
+   "topic": "Professional responsibilities",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-004",
+   "unit": "SE",
+   "section": "W1 Introduction",
+   "topic": "Project roles, practices and structures",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-005",
+   "unit": "SE",
+   "section": "W2 Software processes",
+   "topic": "Software process models",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-006",
+   "unit": "SE",
+   "section": "W2 Software processes",
+   "topic": "Generic process activities",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-007",
+   "unit": "SE",
+   "section": "W2 Software processes",
+   "topic": "Coping with system change",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-008",
+   "unit": "SE",
+   "section": "W2 Software processes",
+   "topic": "Rational Unified Process (RUP)",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-009",
+   "unit": "SE",
+   "section": "W3 Agile development",
+   "topic": "Agile methods",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-010",
+   "unit": "SE",
+   "section": "W3 Agile development",
+   "topic": "Plan-driven versus agile",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-011",
+   "unit": "SE",
+   "section": "W3 Agile development",
+   "topic": "Extreme Programming (XP)",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-012",
+   "unit": "SE",
+   "section": "W3 Agile development",
+   "topic": "Agile project management",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-013",
+   "unit": "SE",
+   "section": "W3 Agile development",
+   "topic": "Scaling agile methods",
+   "firstPass": "2026-12-22"
+  },
+  {
+   "id": "SEN-014",
+   "unit": "SE",
+   "section": "W4-5 Requirements engineering",
+   "topic": "Functional requirements",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-015",
+   "unit": "SE",
+   "section": "W4-5 Requirements engineering",
+   "topic": "Non-functional requirements",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-016",
+   "unit": "SE",
+   "section": "W4-5 Requirements engineering",
+   "topic": "Software Requirements Specification (SRS)",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-017",
+   "unit": "SE",
+   "section": "W4-5 Requirements engineering",
+   "topic": "RE processes: elicitation, analysis, negotiation, documentation, validation, change management",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-018",
+   "unit": "SE",
+   "section": "W6-7 System modelling",
+   "topic": "Context models (afternoon overflow)",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-019",
+   "unit": "SE",
+   "section": "W6-7 System modelling",
+   "topic": "Interaction models (afternoon overflow)",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-020",
+   "unit": "SE",
+   "section": "W6-7 System modelling",
+   "topic": "Structural models (afternoon overflow)",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-021",
+   "unit": "SE",
+   "section": "W6-7 System modelling",
+   "topic": "Behavioural models (afternoon overflow)",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-022",
+   "unit": "SE",
+   "section": "W6-7 System modelling",
+   "topic": "Model-driven engineering (afternoon overflow)",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-023",
+   "unit": "SE",
+   "section": "W6-7 System modelling",
+   "topic": "UML (afternoon overflow)",
+   "firstPass": "2026-12-26"
+  },
+  {
+   "id": "SEN-024",
+   "unit": "SE",
+   "section": "W8-9 Architectural design",
+   "topic": "Architectural design decisions",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-025",
+   "unit": "SE",
+   "section": "W8-9 Architectural design",
+   "topic": "Architectural views",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-026",
+   "unit": "SE",
+   "section": "W8-9 Architectural design",
+   "topic": "4+1 view model",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-027",
+   "unit": "SE",
+   "section": "W8-9 Architectural design",
+   "topic": "Architectural patterns",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-028",
+   "unit": "SE",
+   "section": "W8-9 Architectural design",
+   "topic": "Application architectures",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-029",
+   "unit": "SE",
+   "section": "W10 Design and implementation",
+   "topic": "OO design using UML (phone slot)",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-030",
+   "unit": "SE",
+   "section": "W10 Design and implementation",
+   "topic": "Software design patterns (phone slot)",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-031",
+   "unit": "SE",
+   "section": "W10 Design and implementation",
+   "topic": "Implementation issues: reuse, host-target development (phone slot)",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-032",
+   "unit": "SE",
+   "section": "W10 Design and implementation",
+   "topic": "Open-source development (phone slot)",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-033",
+   "unit": "SE",
+   "section": "W11 Software testing",
+   "topic": "Development testing",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-034",
+   "unit": "SE",
+   "section": "W11 Software testing",
+   "topic": "Test-Driven Development (TDD)",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-035",
+   "unit": "SE",
+   "section": "W11 Software testing",
+   "topic": "Release testing",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-036",
+   "unit": "SE",
+   "section": "W11 Software testing",
+   "topic": "User testing",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-037",
+   "unit": "SE",
+   "section": "W11 Software testing",
+   "topic": "Acceptance testing",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-038",
+   "unit": "SE",
+   "section": "W12 Software evolution",
+   "topic": "System evolution processes",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-039",
+   "unit": "SE",
+   "section": "W12 Software evolution",
+   "topic": "Program evolution dynamics",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-040",
+   "unit": "SE",
+   "section": "W12 Software evolution",
+   "topic": "Software maintenance",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-041",
+   "unit": "SE",
+   "section": "W12 Software evolution",
+   "topic": "Legacy system management",
+   "firstPass": "2026-12-30"
+  },
+  {
+   "id": "SEN-042",
+   "unit": "SE",
+   "section": "W13 Group projects",
+   "topic": "Final group project presentations (check with lecturer whether examinable)",
+   "firstPass": "2027-01-09"
+  }
+ ],
+ "labs": [
+  {
+   "id": "lab1",
+   "title": "Farmer Records and Android Lifecycle",
+   "planned": "2026-12-23",
+   "explain": "Activity lifecycle callbacks and the order they fire; saving and restoring state; farmer record model",
+   "code": "Lifecycle overrides with Log.d; onSaveInstanceState; a simple record class and list\nExample: Log.d(TAG, \"onCreate\");  @Override protected void onPause() { super.onPause(); }  outState.putString(\"name\", name);"
+  },
+  {
+   "id": "lab2",
+   "title": "Input Forms and AlertDialog",
+   "planned": "2026-12-26",
+   "explain": "How user input is captured and validated; dialogs for confirmation and date picking",
+   "code": "EditText getText().toString(), empty checks, OnClickListener, DatePickerDialog, AlertDialog.Builder\nExample: String name = etName.getText().toString().trim(); if (name.isEmpty()) etName.setError(\"Required\");  new AlertDialog.Builder(this).setTitle(\"Confirm\").setMessage(msg).setPositiveButton(\"OK\", (d, w) -> save()).setNegativeButton(\"Cancel\", null).show();"
+  },
+  {
+   "id": "lab3",
+   "title": "Options Menu and Toast",
+   "planned": "2026-12-26",
+   "explain": "Menu resources, inflating a menu, handling item clicks, Toast feedback",
+   "code": "menu XML, onCreateOptionsMenu, onOptionsItemSelected, Toast.makeText(...).show()\nExample: getMenuInflater().inflate(R.menu.main_menu, menu); return true;  Toast.makeText(this, \"Saved\", Toast.LENGTH_SHORT).show();"
+  },
+  {
+   "id": "lab4",
+   "title": "Spinner and ArrayAdapter",
+   "planned": "2026-12-29",
+   "explain": "How an adapter binds a data source to a view; handling selection",
+   "code": "string-array or list, ArrayAdapter, setDropDownViewResource, setAdapter, OnItemSelectedListener\nExample: ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, items); a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item); spinner.setAdapter(a);"
+  },
+  {
+   "id": "lab5",
+   "title": "Sensor Inventory",
+   "planned": "2026-12-29",
+   "explain": "Android sensor framework, sensor types, listing device sensors",
+   "code": "SensorManager, getSensorList(Sensor.TYPE_ALL), displaying name/type/vendor\nExample: SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE); List<Sensor> sensors = sm.getSensorList(Sensor.TYPE_ALL);"
+  },
+  {
+   "id": "lab6",
+   "title": "Live Sensor Readings",
+   "planned": "2027-01-01",
+   "explain": "Why listeners are registered in onResume and unregistered in onPause; sampling rates",
+   "code": "SensorEventListener, registerListener, unregisterListener, onSensorChanged reading event.values\nExample: sm.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL);  public void onSensorChanged(SensorEvent e) { float x = e.values[0]; }"
+  },
+  {
+   "id": "lab7",
+   "title": "Data Collection App Comparison",
+   "planned": "2027-01-01",
+   "explain": "Comparing data-collection apps: offline support, sync, forms, security, cost",
+   "code": "No code. Conceptual lab: be ready to explain and compare."
+  },
+  {
+   "id": "lab8",
+   "title": "Persistence, APIs and Offline Recovery",
+   "planned": "2027-01-03",
+   "explain": "SharedPreferences vs SQLite vs Room; calling an API; offline queue; sync and recovery",
+   "code": "Room @Entity, @Dao, @Database; an API call; retry or sync when connectivity returns\nExample: @Entity class Record { @PrimaryKey(autoGenerate = true) int id; String name; }  @Dao interface RecordDao { @Insert void add(Record r); @Query(\"SELECT * FROM Record\") List<Record> all(); }  @Database(entities = {Record.class}, version = 1)"
+  },
+  {
+   "id": "lab9",
+   "title": "iOS Forms, Navigation and State (iOS, secondary)",
+   "planned": "2027-01-06",
+   "explain": "SwiftUI forms, navigation and local state compared with Android",
+   "code": "TextField with @State binding, Form, NavigationStack (Swift)\nExample: @State private var name = \"\"   TextField(\"Name\", text: $name)"
+  },
+  {
+   "id": "lab10",
+   "title": "Shared Code Quality and Release",
+   "planned": "2027-01-06",
+   "explain": "Code quality, testing, versioning, signing and release builds, shared code across platforms",
+   "code": "No code. Conceptual lab: be ready to explain and compare."
+  }
+ ],
+ "openItems": [
+  {
+   "id": "open1",
+   "item": "Class timetable for 4-15 Jan (days, times, units)",
+   "why": "Tells us which morning blocks are free; clashing blocks move to the phone slot"
+  },
+  {
+   "id": "open2",
+   "item": "Outstanding coursework and deadlines (reports, assignments, CATs)",
+   "why": "Needs its own slot so it does not eat study blocks"
+  },
+  {
+   "id": "open3",
+   "item": "Official exam timetable",
+   "why": "Sets the order for 16-17 Jan mocks and the final revision"
+  },
+  {
+   "id": "open4",
+   "item": "Mobile: rest of Module 1 (security declarations) and any new lecture topics",
+   "why": "Replace the 'New lecture topic' rows on the Master Checklist"
+  },
+  {
+   "id": "open5",
+   "item": "Mobile: lab PDFs from Piazza",
+   "why": "To replace the typical snippets on the Mobile Labs sheet with the lecturer's versions"
+  },
+  {
+   "id": "open6",
+   "item": "Cloud Computing unit code",
+   "why": "For your timetable only"
+  },
+  {
+   "id": "open7",
+   "item": "Is SE Week 13 (group presentations) and iOS Lab 9 examinable?",
+   "why": "Decides how much time they get"
+  }
+ ]
+}

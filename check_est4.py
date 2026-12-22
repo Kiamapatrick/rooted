@@ -1,6 +1,0 @@
-import sqlite3
-conn = sqlite3.connect('app/src/main/assets/databases/faith_content.db')
-cursor = conn.cursor()
-cursor.execute('SELECT verse, text FROM verses WHERE bookId = (SELECT id FROM books WHERE usfmCode = "EST") AND chapter = 4 AND verse IN (12,14,15,16,23,24,25) ORDER BY verse')
-for row in cursor.fetchall():
-    print('v' + str(row[0]) + ': ' + row[1][:150])
