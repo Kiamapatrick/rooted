@@ -131,13 +131,21 @@ fun HomeScreen(
     onNavigateToNutrition: () -> Unit,
     onNavigateToJournal: () -> Unit,
     onNavigateToReadings: (LocalDate) -> Unit = {},
-    onNavigateToReader: (Long, Int, Int, Int) -> Unit
+    onNavigateToReader: (Long, Int, Int, Int) -> Unit,
+    onNavigateToAcademics: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val todayState by todayViewModel.state.collectAsStateWithLifecycle()
     OnResumeEffect {
         viewModel.refresh()
         todayViewModel.refresh()
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(30_000L)
+            viewModel.refresh()
+            todayViewModel.refresh()
+        }
     }
 
     var showDatePicker by remember { mutableStateOf(false) }
@@ -156,7 +164,8 @@ fun HomeScreen(
         onNavigateToNutrition = onNavigateToNutrition,
         onNavigateToJournal = onNavigateToJournal,
         onNavigateToReadings = onNavigateToReadings,
-        onNavigateToReader = onNavigateToReader
+        onNavigateToReader = onNavigateToReader,
+        onNavigateToAcademics = onNavigateToAcademics
     )
 
     if (showDatePicker) {
@@ -190,7 +199,8 @@ fun HomeScreenContent(
     onNavigateToNutrition: () -> Unit,
     onNavigateToJournal: () -> Unit,
     onNavigateToReadings: (LocalDate) -> Unit,
-    onNavigateToReader: (Long, Int, Int, Int) -> Unit
+    onNavigateToReader: (Long, Int, Int, Int) -> Unit,
+    onNavigateToAcademics: () -> Unit = {}
 ) {
     val reducedMotion = rememberReducedMotion()
 
@@ -308,11 +318,20 @@ fun HomeScreenContent(
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
 
         // 4. Today cards
-        val doneToday = listOf(
+        val academicSummary = todayState.academicSummary
+        val hasAcademics = academicSummary != null
+        val otherDoneCount = listOf(
             todayState.workoutStatus != null,
             todayState.breakfast + todayState.lunch + todayState.dinner > 0,
             todayState.wroteToday
-        )
+        ).count { it }
+        val totalDone = if (hasAcademics) {
+            otherDoneCount + if (academicSummary.allDone) 1 else 0
+        } else {
+            otherDoneCount
+        }
+        val totalCards = if (hasAcademics) 4 else 3
+
         Row(
             modifier = Modifier.fillMaxWidth().padding(bottom = RootedSpacing.md),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -323,38 +342,48 @@ fun HomeScreenContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "${doneToday.count { it }} of 3 done",
+                text = "$totalDone of $totalCards done",
                 style = MaterialTheme.typography.labelMedium,
                 color = RootedTheme.colors.accentText
             )
         }
 
+        var cardIndex = 4
+        if (academicSummary != null) {
+            TodayCard(
+                title = "Academics",
+                supporting = "${academicSummary.doneCount} of ${academicSummary.totalCount} · ${academicSummary.statusLine}",
+                onClick = onNavigateToAcademics,
+                modifier = Modifier.rootedEnter(cardIndex++, true),
+                done = academicSummary.allDone
+            )
+        }
         TodayCard(
             title = "Prayer",
             supporting = rosaryLine(todayState.today.dayOfWeek),
             onClick = onNavigateToFaith,
-            modifier = Modifier.rootedEnter(4, true)
+            modifier = Modifier.rootedEnter(cardIndex++, true)
         )
         TodayCard(
             title = "Fitness",
             supporting = fitnessLine(todayState.today.dayOfWeek, todayState.workoutStatus),
             onClick = onNavigateToFitness,
-            modifier = Modifier.rootedEnter(5, true),
-            done = doneToday[0]
+            modifier = Modifier.rootedEnter(cardIndex++, true),
+            done = todayState.workoutStatus != null
         )
         TodayCard(
             title = "Meals",
             supporting = mealLine(hour, todayState.breakfast, todayState.lunch, todayState.dinner),
             onClick = onNavigateToNutrition,
-            modifier = Modifier.rootedEnter(6, true),
-            done = doneToday[1]
+            modifier = Modifier.rootedEnter(cardIndex++, true),
+            done = todayState.breakfast + todayState.lunch + todayState.dinner > 0
         )
         TodayCard(
             title = "Journal",
             supporting = journalLine(hour, todayState.wroteToday),
             onClick = onNavigateToJournal,
-            modifier = Modifier.rootedEnter(7, true),
-            done = doneToday[2]
+            modifier = Modifier.rootedEnter(cardIndex++, true),
+            done = todayState.wroteToday
         )
 
         Spacer(modifier = Modifier.height(RootedSpacing.xl))
@@ -662,7 +691,9 @@ private fun TodayCard(
             Text(
                 text = supporting,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
         if (done) {

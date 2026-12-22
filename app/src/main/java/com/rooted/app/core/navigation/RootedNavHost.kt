@@ -26,6 +26,8 @@ import com.rooted.app.RootedApplication
 import com.rooted.app.core.design.RootedMotion
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.core.design.rememberReducedMotion
+import com.rooted.app.feature.academics.AcademicsScreen
+import com.rooted.app.feature.academics.AcademicsViewModel
 import com.rooted.app.feature.faith.BibleBookListScreen
 import com.rooted.app.feature.faith.ChapterPickerScreen
 import com.rooted.app.feature.faith.ChapterReaderScreen
@@ -78,6 +80,7 @@ fun RootedNavHost(
                 targetState.destination.route?.startsWith("faith/chapters") == true ||
                 targetState.destination.route?.startsWith("faith/read") == true ||
                 targetState.destination.route == SettingsDestination.route ||
+                targetState.destination.route == AcademicsDestination.route ||
                 targetState.destination.route == AppearanceDestination.route ||
                 targetState.destination.route == PrivacyDestination.route ||
                 targetState.destination.route == NutritionGoalsDestination.route
@@ -103,6 +106,7 @@ fun RootedNavHost(
                 initialState.destination.route?.startsWith("faith/chapters") == true ||
                 initialState.destination.route?.startsWith("faith/read") == true ||
                 initialState.destination.route == SettingsDestination.route ||
+                initialState.destination.route == AcademicsDestination.route ||
                 initialState.destination.route == AppearanceDestination.route ||
                 initialState.destination.route == PrivacyDestination.route ||
                 initialState.destination.route == NutritionGoalsDestination.route
@@ -131,6 +135,7 @@ fun RootedNavHost(
                     app.container.nutritionRepository,
                     app.container.workoutRepository,
                     app.container.journalRepository,
+                    app.container.academicRepository,
                     app.container.clockProvider
                 )
             )
@@ -150,7 +155,8 @@ fun RootedNavHost(
                     navController.navigate(
                         ChapterReaderDestination.createRoute(bookId, chapter, startVerse, endVerse)
                     )
-                }
+                },
+                onNavigateToAcademics = { AcademicsDestination.navigate(navController) }
             )
         }
         composable(FaithDestination.route) {
@@ -328,6 +334,20 @@ fun RootedNavHost(
             JournalEditorScreen(
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(AcademicsDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val academicsViewModel: AcademicsViewModel = viewModel(
+                factory = AcademicsViewModel.provideFactory(
+                    app.container.academicRepository,
+                    app.container.clockProvider
+                )
+            )
+            AcademicsScreen(
+                viewModel = academicsViewModel,
                 modifier = Modifier.fillMaxSize()
             )
         }
