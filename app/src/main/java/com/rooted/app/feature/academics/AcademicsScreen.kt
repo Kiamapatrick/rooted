@@ -37,6 +37,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rooted.app.R
+import com.rooted.app.core.design.ContentRow
 import com.rooted.app.core.design.Hairline
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
@@ -52,7 +53,10 @@ import kotlinx.coroutines.delay
 @Composable
 fun AcademicsScreen(
     viewModel: AcademicsViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onUnitsClick: () -> Unit = {},
+    onLabsClick: () -> Unit = {},
+    onOpenItemsClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -82,7 +86,10 @@ fun AcademicsScreen(
         onPreviousDayClick = { viewModel.selectPreviousDay() },
         onNextDayClick = { viewModel.selectNextDay() },
         onTodayClick = { viewModel.selectToday() },
-        onItemToggle = { itemId, currentDone -> viewModel.toggleItem(itemId, currentDone) }
+        onItemToggle = { itemId, currentDone -> viewModel.toggleItem(itemId, currentDone) },
+        onUnitsClick = onUnitsClick,
+        onLabsClick = onLabsClick,
+        onOpenItemsClick = onOpenItemsClick
     )
 }
 
@@ -93,7 +100,10 @@ fun AcademicsScreenContent(
     onPreviousDayClick: () -> Unit = {},
     onNextDayClick: () -> Unit = {},
     onTodayClick: () -> Unit = {},
-    onItemToggle: (String, Boolean) -> Unit = { _, _ -> }
+    onItemToggle: (String, Boolean) -> Unit = { _, _ -> },
+    onUnitsClick: () -> Unit = {},
+    onLabsClick: () -> Unit = {},
+    onOpenItemsClick: () -> Unit = {}
 ) {
     val formattedDate = remember(uiState.selectedDate) {
         uiState.selectedDate.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.getDefault())).uppercase()
@@ -226,6 +236,27 @@ fun AcademicsScreenContent(
                 modifier = Modifier.padding(vertical = RootedSpacing.lg)
             )
         }
+
+        Spacer(modifier = Modifier.height(RootedSpacing.lg))
+
+        ContentRow(
+            title = "Units",
+            supporting = "Eight units with read, recall, and practice progress",
+            showChevron = true,
+            onClick = onUnitsClick
+        )
+        ContentRow(
+            title = "Mobile labs",
+            supporting = "Explain, code from memory, and check off each lab",
+            showChevron = true,
+            onClick = onLabsClick
+        )
+        ContentRow(
+            title = "Open items",
+            supporting = "Follow-ups and practical checks to clear",
+            showChevron = true,
+            onClick = onOpenItemsClick
+        )
 
         Spacer(modifier = Modifier.height(RootedSpacing.xl))
     }

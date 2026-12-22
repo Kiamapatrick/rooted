@@ -26,6 +26,11 @@ import com.rooted.app.RootedApplication
 import com.rooted.app.core.design.RootedMotion
 import com.rooted.app.core.design.RootedTheme
 import com.rooted.app.core.design.rememberReducedMotion
+import com.rooted.app.feature.academics.AcademicLabsScreen
+import com.rooted.app.feature.academics.AcademicOpenItemsScreen
+import com.rooted.app.feature.academics.AcademicPlanViewModel
+import com.rooted.app.feature.academics.AcademicUnitScreen
+import com.rooted.app.feature.academics.AcademicUnitsScreen
 import com.rooted.app.feature.academics.AcademicsScreen
 import com.rooted.app.feature.academics.AcademicsViewModel
 import com.rooted.app.feature.faith.BibleBookListScreen
@@ -83,6 +88,10 @@ fun RootedNavHost(
                 targetState.destination.route?.startsWith("faith/read") == true ||
                 targetState.destination.route == SettingsDestination.route ||
                 targetState.destination.route == AcademicsDestination.route ||
+                targetState.destination.route == AcademicUnitsDestination.route ||
+                targetState.destination.route?.startsWith("academics/units/") == true ||
+                targetState.destination.route == AcademicLabsDestination.route ||
+                targetState.destination.route == AcademicOpenItemsDestination.route ||
                 targetState.destination.route == RemindersDestination.route ||
                 targetState.destination.route == AppearanceDestination.route ||
                 targetState.destination.route == PrivacyDestination.route ||
@@ -110,6 +119,10 @@ fun RootedNavHost(
                 initialState.destination.route?.startsWith("faith/read") == true ||
                 initialState.destination.route == SettingsDestination.route ||
                 initialState.destination.route == AcademicsDestination.route ||
+                initialState.destination.route == AcademicUnitsDestination.route ||
+                initialState.destination.route?.startsWith("academics/units/") == true ||
+                initialState.destination.route == AcademicLabsDestination.route ||
+                initialState.destination.route == AcademicOpenItemsDestination.route ||
                 initialState.destination.route == RemindersDestination.route ||
                 initialState.destination.route == AppearanceDestination.route ||
                 initialState.destination.route == PrivacyDestination.route ||
@@ -352,6 +365,61 @@ fun RootedNavHost(
             )
             AcademicsScreen(
                 viewModel = academicsViewModel,
+                modifier = Modifier.fillMaxSize(),
+                onUnitsClick = { navController.navigate(AcademicUnitsDestination.route) },
+                onLabsClick = { navController.navigate(AcademicLabsDestination.route) },
+                onOpenItemsClick = { navController.navigate(AcademicOpenItemsDestination.route) }
+            )
+        }
+        composable(AcademicUnitsDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val planViewModel: AcademicPlanViewModel = viewModel(
+                factory = AcademicPlanViewModel.provideFactory(app.container.academicRepository)
+            )
+            AcademicUnitsScreen(
+                viewModel = planViewModel,
+                onUnitClick = { unitKey ->
+                    navController.navigate(AcademicUnitDestination.createRoute(unitKey))
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(
+            route = AcademicUnitDestination.route,
+            arguments = listOf(navArgument("unitKey") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val unitKey = backStackEntry.arguments?.getString("unitKey").orEmpty()
+            val planViewModel: AcademicPlanViewModel = viewModel(
+                factory = AcademicPlanViewModel.provideFactory(app.container.academicRepository)
+            )
+            AcademicUnitScreen(
+                unitKey = unitKey,
+                viewModel = planViewModel,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(AcademicLabsDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val planViewModel: AcademicPlanViewModel = viewModel(
+                factory = AcademicPlanViewModel.provideFactory(app.container.academicRepository)
+            )
+            AcademicLabsScreen(
+                viewModel = planViewModel,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        composable(AcademicOpenItemsDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val planViewModel: AcademicPlanViewModel = viewModel(
+                factory = AcademicPlanViewModel.provideFactory(app.container.academicRepository)
+            )
+            AcademicOpenItemsScreen(
+                viewModel = planViewModel,
                 modifier = Modifier.fillMaxSize()
             )
         }

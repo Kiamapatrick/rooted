@@ -36,6 +36,10 @@ sealed interface RootedDestination {
                 route == "journal" -> JournalDestination
                 route.startsWith("journal/edit") -> JournalEditDestination
                 route == "academics" -> AcademicsDestination
+                route == "academics/units" -> AcademicUnitsDestination
+                route.startsWith("academics/units/") -> AcademicUnitDestination
+                route == "academics/labs" -> AcademicLabsDestination
+                route == "academics/open" -> AcademicOpenItemsDestination
                 route == "reminders" -> RemindersDestination
                 route == "settings" -> SettingsDestination
                 route == "appearance" -> AppearanceDestination
@@ -185,4 +189,34 @@ object RemindersDestination : RootedDestination {
     override val label = "Reminders"
     override val outlinedIconRes = com.rooted.app.R.drawable.ic_settings_outlined
     override val filledIconRes = com.rooted.app.R.drawable.ic_settings_filled
+}
+
+object AcademicUnitsDestination : RootedDestination {
+    override val route = "academics/units"
+    override val label = "Units"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_home_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_home_filled
+}
+
+object AcademicUnitDestination : RootedDestination {
+    override val route = "academics/units/{unitKey}"
+    override val label = "Unit"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_home_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_home_filled
+
+    fun createRoute(unitKey: String): String = "academics/units/$unitKey"
+}
+
+object AcademicLabsDestination : RootedDestination {
+    override val route = "academics/labs"
+    override val label = "Mobile labs"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_home_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_home_filled
+}
+
+object AcademicOpenItemsDestination : RootedDestination {
+    override val route = "academics/open"
+    override val label = "Open items"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_home_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_home_filled
 }
