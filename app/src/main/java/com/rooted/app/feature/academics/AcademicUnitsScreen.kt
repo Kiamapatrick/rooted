@@ -1,23 +1,30 @@
 package com.rooted.app.feature.academics
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.rooted.app.core.design.ContentRow
+import com.rooted.app.R
 import com.rooted.app.core.design.Hairline
 import com.rooted.app.core.design.RootedSpacing
 import com.rooted.app.core.design.RootedTheme
@@ -65,27 +72,49 @@ fun AcademicUnitsScreenContent(
                 color = RootedTheme.colors.accentText
             )
             Spacer(modifier = Modifier.height(RootedSpacing.sm))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = RootedSpacing.lg),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                ProgressMetric("Read", progress.overallRead)
-                ProgressMetric("Recalled", progress.overallRecalled)
-                ProgressMetric("Practised", progress.overallPractised)
-            }
+            AcademicProgressBars(
+                read = progress.overallRead,
+                recalled = progress.overallRecalled,
+                practised = progress.overallPractised
+            )
+            Spacer(modifier = Modifier.height(RootedSpacing.lg))
             Hairline()
-            Spacer(modifier = Modifier.height(RootedSpacing.sm))
         }
 
         items(progress.units, key = { it.unitKey }) { unit ->
-            ContentRow(
-                title = unit.unitName,
-                supporting = "Read ${unit.read.percent}% · Recalled ${unit.recalled.percent}% · Practised ${unit.practised.percent}%",
-                showChevron = true,
-                onClick = { onUnitClick(unit.unitKey) }
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .clickable { onUnitClick(unit.unitKey) }
+                    .padding(vertical = RootedSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(RootedSpacing.sm)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = unit.unitName,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_chevron_right),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                AcademicProgressBars(
+                    read = unit.read,
+                    recalled = unit.recalled,
+                    practised = unit.practised
+                )
+            }
+            Hairline()
         }
 
         item {
@@ -94,42 +123,26 @@ fun AcademicUnitsScreenContent(
     }
 }
 
-@Composable
-private fun ProgressMetric(label: String, count: ProgressCount) {
-    Column {
-        Text(
-            text = "${count.percent}%",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            text = "$label (${count.done}/${count.total})",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
 private fun sampleProgress(): AcademicProgressSummary = AcademicProgressSummary(
     units = listOf(
         UnitProgress(
-            unitKey = "CLD",
+            unitKey = "Cloud",
             unitName = "Cloud Computing",
-            read = ProgressCount(6, 10),
-            recalled = ProgressCount(4, 10),
-            practised = ProgressCount(2, 10)
+            read = ProgressCount(1, 200),
+            recalled = ProgressCount(0, 200),
+            practised = ProgressCount(0, 200)
         ),
         UnitProgress(
             unitKey = "DAA",
-            unitName = "Design & Analysis of Algorithms",
+            unitName = "Design and Analysis of Algorithms (ICS 2301)",
             read = ProgressCount(5, 12),
             recalled = ProgressCount(3, 12),
-            practised = ProgressCount(1, 12)
+            practised = ProgressCount(12, 12)
         )
     ),
-    overallRead = ProgressCount(11, 22),
-    overallRecalled = ProgressCount(7, 22),
-    overallPractised = ProgressCount(3, 22)
+    overallRead = ProgressCount(6, 212),
+    overallRecalled = ProgressCount(3, 212),
+    overallPractised = ProgressCount(12, 212)
 )
 
 @Preview(name = "Light Preview", showBackground = true)

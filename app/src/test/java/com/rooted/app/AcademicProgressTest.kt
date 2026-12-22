@@ -1,23 +1,33 @@
 package com.rooted.app
 
 import com.rooted.app.domain.model.AcademicUnit
+import com.rooted.app.domain.model.PlanItem
 import com.rooted.app.domain.model.Topic
 import com.rooted.app.domain.util.AcademicProgressCalculator
+import com.rooted.app.domain.util.ProgressCount
+import com.rooted.app.domain.util.TopicLinkKind
+import java.time.LocalDate
+import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AcademicProgressTest {
 
+    private val day1 = LocalDate.of(2026, 12, 21)
+    private val day2 = LocalDate.of(2026, 12, 22)
+
     private val units = listOf(
-        AcademicUnit(key = "CLD", name = "Cloud Computing"),
+        AcademicUnit(key = "Cloud", name = "Cloud Computing"),
         AcademicUnit(key = "DAA", name = "Design & Analysis of Algorithms")
     )
 
     private val topics = listOf(
-        Topic(id = "CLD-001", unit = "CLD", section = "M1", topic = "Intro", firstPass = null),
-        Topic(id = "CLD-002", unit = "CLD", section = "M1", topic = "Models", firstPass = null),
-        Topic(id = "DAA-001", unit = "DAA", section = "M1", topic = "Complexity", firstPass = null),
-        Topic(id = "DAA-002", unit = "DAA", section = "M2", topic = "Sorting", firstPass = null)
+        Topic(id = "CLD-001", unit = "Cloud", section = "M1", topic = "Intro", firstPass = day1),
+        Topic(id = "CLD-002", unit = "Cloud", section = "M1", topic = "Models", firstPass = day2),
+        Topic(id = "DAA-001", unit = "DAA", section = "M1", topic = "Complexity", firstPass = day1),
+        Topic(id = "DAA-002", unit = "DAA", section = "M2", topic = "Sorting", firstPass = day2)
     )
 
     @Test
@@ -47,12 +57,12 @@ class AcademicProgressTest {
         )
         val summary = AcademicProgressCalculator.calculate(units, topics, checks)
 
-        val cld = summary.units.first { it.unitKey == "CLD" }
-        assertEquals(2, cld.read.done)
-        assertEquals(100, cld.read.percent)
-        assertEquals(1, cld.recalled.done)
-        assertEquals(50, cld.recalled.percent)
-        assertEquals(0, cld.practised.done)
+        val cloud = summary.units.first { it.unitKey == "Cloud" }
+        assertEquals(2, cloud.read.done)
+        assertEquals(100, cloud.read.percent)
+        assertEquals(1, cloud.recalled.done)
+        assertEquals(50, cloud.recalled.percent)
+        assertEquals(0, cloud.practised.done)
 
         val daa = summary.units.first { it.unitKey == "DAA" }
         assertEquals(1, daa.read.done)
@@ -75,9 +85,9 @@ class AcademicProgressTest {
         )
         val summary = AcademicProgressCalculator.calculate(units, topics, checks)
 
-        val cld = summary.units.first { it.unitKey == "CLD" }
-        assertEquals(1, cld.read.done)
-        assertEquals(0, cld.recalled.done)
+        val cloud = summary.units.first { it.unitKey == "Cloud" }
+        assertEquals(1, cloud.read.done)
+        assertEquals(0, cloud.recalled.done)
 
         val daa = summary.units.first { it.unitKey == "DAA" }
         assertEquals(0, daa.read.done)
@@ -86,5 +96,52 @@ class AcademicProgressTest {
         assertEquals(1, summary.overallRead.done)
         assertEquals(0, summary.overallRecalled.done)
         assertEquals(0, summary.overallPractised.done)
+    }
+
+    @Test
+    fun percentTextFormatsBoundariesCorrectly() {
+        assertEquals("0%", ProgressCount(0, 0).percentText)
+        assertEquals("0%", ProgressCount(0, 200).percentText)
+        assertEquals("<1%", ProgressCount(1, 200).percentText)
+        assertEquals("1%", ProgressCount(1, 100).percentText)
+        assertEquals("99%", ProgressCount(199, 200).percentText)
+        assertEquals("100%", ProgressCount(200, 200).percentText)
+    }
+
+    @Test
+    fun linkedTopicsMatchesStudyAndTestByUnitAndDate() {
+        val studyItem = PlanItem(
+            id = "2026-12-21:b1",
+            kind = "study",
+            start = LocalTime.of(5, 30),
+            end = LocalTime.of(7, 30),
+            title = "DAA: M1: Complexity basics",
+            alarm = "full",
+            required = true,
+            initialDone = false
+        )
+        val testItem = studyItem.copy(
+            id = "2026-12-21:t1",
+            kind = "test",
+            title = "Cloud: closed-book questions"
+        )
+        val reviewItem = studyItem.copy(
+            id = "2026-12-21:rev",
+            kind = "review",
+            title = "DAA: quick recap"
+        )
+
+        val studyLinked = AcademicProgressCalculator.linkedTopicsForItem(studyItem, day1, topics)
+        assertNotNull(studyLinked)
+        assertEquals(TopicLinkKind.Read, studyLinked!!.kind)
+        assertEquals(listOf("DAA-001"), studyLinked.topics.map { it.id })
+
+        val testLinked = AcademicProgressCalculator.linkedTopicsForItem(testItem, day1, topics)
+        assertNotNull(testLinked)
+        assertEquals(TopicLinkKind.Recall, testLinked!!.kind)
+        assertEquals(listOf("CLD-001"), testLinked.topics.map { it.id })
+
+        assertNull(AcademicProgressCalculator.linkedTopicsForItem(reviewItem, day1, topics))
+        assertNull(AcademicProgressCalculator.linkedTopicsForItem(studyItem, LocalDate.of(2026, 12, 25), topics))
     }
 }
