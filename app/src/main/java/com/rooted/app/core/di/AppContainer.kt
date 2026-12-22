@@ -25,12 +25,12 @@ import com.rooted.app.domain.repository.WorkoutRepository
 import com.rooted.app.domain.util.AppLockState
 import com.rooted.app.domain.util.ClockProvider
 import com.rooted.app.domain.util.SystemClockProvider
+import com.rooted.app.reminders.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 interface AppContainer {
     val settingsRepository: SettingsRepository
@@ -40,6 +40,7 @@ interface AppContainer {
     val faithRepository: FaithRepository
     val workoutRepository: WorkoutRepository
     val academicRepository: AcademicRepository
+    val reminderScheduler: ReminderScheduler
     val clockProvider: ClockProvider
     val database: RootedDatabase
     val faithDatabase: FaithDatabase
@@ -98,6 +99,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         RoomAcademicRepository(context, database.academicDao())
     }
 
+    override val reminderScheduler: ReminderScheduler by lazy {
+        ReminderScheduler(context.applicationContext, academicRepository, settingsRepository)
+    }
+
     override val clockProvider: ClockProvider by lazy {
         SystemClockProvider()
     }
@@ -122,6 +127,15 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         appScope.launch {
             settingsRepository.lockTimeout.collect { timeout ->
                 currentTimeout = timeout
+            }
+        }
+
+        appScope.launch {
+            combine(
+                settingsRepository.remindersEnabled,
+                academicRepository.observeChecks()
+            ) { _, _ -> Unit }.collect {
+                reminderScheduler.sync()
             }
         }
 

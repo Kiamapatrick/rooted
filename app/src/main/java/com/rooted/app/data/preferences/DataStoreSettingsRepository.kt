@@ -22,6 +22,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")
         val LOCK_TIMEOUT = stringPreferencesKey("lock_timeout")
         val HIDE_IN_RECENTS = booleanPreferencesKey("hide_in_recents")
+        val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
     }
 
     override val themeMode: Flow<ThemeMode> = context.dataStore.data
@@ -88,5 +89,12 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
 
     override suspend fun setHideInRecents(hide: Boolean) {
         context.dataStore.edit { it[PreferencesKeys.HIDE_IN_RECENTS] = hide }
+    }
+
+    override val remindersEnabled: Flow<Boolean> = context.dataStore.data
+        .map { it[PreferencesKeys.REMINDERS_ENABLED] ?: false }
+
+    override suspend fun setRemindersEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.REMINDERS_ENABLED] = enabled }
     }
 }

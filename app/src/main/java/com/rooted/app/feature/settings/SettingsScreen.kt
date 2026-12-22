@@ -16,6 +16,7 @@ import com.rooted.app.core.design.ScreenHeader
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
+    onRemindersClick: () -> Unit = {},
     onAppearanceClick: () -> Unit = {},
     onNutritionGoalsClick: () -> Unit = {},
     onPrivacyClick: () -> Unit = {}
@@ -33,9 +34,9 @@ fun SettingsScreen(
 
         ContentRow(
             title = "Reminders",
-            supporting = "Daily prayer, workout, and journal notifications",
+            supporting = "Study alarms and reminders",
             showChevron = true,
-            onClick = {}
+            onClick = onRemindersClick
         )
         ContentRow(
             title = "Appearance",

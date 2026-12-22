@@ -53,6 +53,8 @@ import com.rooted.app.feature.nutrition.NutritionViewModel
 import com.rooted.app.feature.settings.AppearanceScreen
 import com.rooted.app.feature.settings.NutritionGoalsScreen
 import com.rooted.app.feature.settings.PrivacyScreen
+import com.rooted.app.feature.settings.RemindersScreen
+import com.rooted.app.feature.settings.RemindersViewModel
 import com.rooted.app.feature.settings.SettingsScreen
 import com.rooted.app.feature.settings.SettingsViewModel
 
@@ -81,6 +83,7 @@ fun RootedNavHost(
                 targetState.destination.route?.startsWith("faith/read") == true ||
                 targetState.destination.route == SettingsDestination.route ||
                 targetState.destination.route == AcademicsDestination.route ||
+                targetState.destination.route == RemindersDestination.route ||
                 targetState.destination.route == AppearanceDestination.route ||
                 targetState.destination.route == PrivacyDestination.route ||
                 targetState.destination.route == NutritionGoalsDestination.route
@@ -107,6 +110,7 @@ fun RootedNavHost(
                 initialState.destination.route?.startsWith("faith/read") == true ||
                 initialState.destination.route == SettingsDestination.route ||
                 initialState.destination.route == AcademicsDestination.route ||
+                initialState.destination.route == RemindersDestination.route ||
                 initialState.destination.route == AppearanceDestination.route ||
                 initialState.destination.route == PrivacyDestination.route ||
                 initialState.destination.route == NutritionGoalsDestination.route
@@ -359,9 +363,25 @@ fun RootedNavHost(
             )
             SettingsScreen(
                 modifier = Modifier.fillMaxSize(),
+                onRemindersClick = { navController.navigate(RemindersDestination.route) },
                 onAppearanceClick = { navController.navigate(AppearanceDestination.route) },
                 onNutritionGoalsClick = { navController.navigate(NutritionGoalsDestination.route) },
                 onPrivacyClick = { navController.navigate(PrivacyDestination.route) }
+            )
+        }
+        composable(RemindersDestination.route) {
+            val context = LocalContext.current
+            val app = context.applicationContext as RootedApplication
+            val remindersViewModel: RemindersViewModel = viewModel(
+                factory = RemindersViewModel.provideFactory(
+                    app.container.settingsRepository,
+                    app.container.academicRepository,
+                    app.container.reminderScheduler
+                )
+            )
+            RemindersScreen(
+                viewModel = remindersViewModel,
+                modifier = Modifier.fillMaxSize()
             )
         }
         composable(AppearanceDestination.route) {

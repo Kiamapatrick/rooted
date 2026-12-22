@@ -19,4 +19,7 @@ interface SettingsRepository {
     suspend fun setAppLockEnabled(enabled: Boolean)
     suspend fun setLockTimeout(timeout: LockTimeout)
     suspend fun setHideInRecents(hide: Boolean)
+
+    val remindersEnabled: Flow<Boolean>
+    suspend fun setRemindersEnabled(enabled: Boolean)
 }

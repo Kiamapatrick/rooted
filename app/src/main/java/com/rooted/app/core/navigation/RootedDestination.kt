@@ -36,6 +36,7 @@ sealed interface RootedDestination {
                 route == "journal" -> JournalDestination
                 route.startsWith("journal/edit") -> JournalEditDestination
                 route == "academics" -> AcademicsDestination
+                route == "reminders" -> RemindersDestination
                 route == "settings" -> SettingsDestination
                 route == "appearance" -> AppearanceDestination
                 route == "privacy" -> PrivacyDestination
@@ -177,4 +178,11 @@ object AcademicsDestination : RootedDestination {
     override val label = "Academics"
     override val outlinedIconRes = com.rooted.app.R.drawable.ic_home_outlined
     override val filledIconRes = com.rooted.app.R.drawable.ic_home_filled
+}
+
+object RemindersDestination : RootedDestination {
+    override val route = "reminders"
+    override val label = "Reminders"
+    override val outlinedIconRes = com.rooted.app.R.drawable.ic_settings_outlined
+    override val filledIconRes = com.rooted.app.R.drawable.ic_settings_filled
 }
