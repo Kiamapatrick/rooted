@@ -3,6 +3,7 @@ package com.rooted.app.feature.academics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.rooted.app.domain.model.AcademicUnit
 import com.rooted.app.domain.model.PlanDay
 import com.rooted.app.domain.model.PlanItem
 import com.rooted.app.domain.model.Topic
@@ -29,6 +30,7 @@ data class PendingTopicPrompt(
 )
 
 data class AcademicsUiState(
+    val today: LocalDate = LocalDate.now(),
     val selectedDate: LocalDate = LocalDate.now(),
     val currentTime: LocalTime = LocalTime.now(),
     val minDate: LocalDate = LocalDate.of(2026, 12, 21),
@@ -36,6 +38,8 @@ data class AcademicsUiState(
     val examsBegin: LocalDate = LocalDate.of(2027, 1, 18),
     val daysToExams: Long = 28,
     val isToday: Boolean = true,
+    val allDays: List<PlanDay> = emptyList(),
+    val allUnits: List<AcademicUnit> = emptyList(),
     val dayPlan: PlanDay? = null,
     val checks: Map<String, Boolean> = emptyMap(),
     val allTopics: List<Topic> = emptyList(),
@@ -66,20 +70,22 @@ class AcademicsViewModel(
     ) { plan, checks, userSelectedDate, _, prompt ->
         val today = clockProvider.today()
         val nowTime = LocalTime.now()
-        val minDate = plan?.days?.minOfOrNull { it.date } ?: LocalDate.of(2026, 12, 21)
-        val maxDate = plan?.days?.maxOfOrNull { it.date } ?: LocalDate.of(2027, 1, 17)
+        val allDays = plan?.days.orEmpty()
+        val minDate = allDays.minOfOrNull { it.date } ?: LocalDate.of(2026, 12, 21)
+        val maxDate = allDays.maxOfOrNull { it.date } ?: LocalDate.of(2027, 1, 17)
         val examsBegin = plan?.examsBegin ?: LocalDate.of(2027, 1, 18)
 
         val activeDate = (userSelectedDate ?: today).let { date ->
             if (date < minDate) minDate else if (date > maxDate) maxDate else date
         }
 
-        val daysToExams = ChronoUnit.DAYS.between(activeDate, examsBegin).coerceAtLeast(0)
-        val dayPlan = plan?.days?.find { it.date == activeDate }
+        val daysToExams = ChronoUnit.DAYS.between(today, examsBegin).coerceAtLeast(0)
+        val dayPlan = allDays.find { it.date == activeDate }
         val units = plan?.units.orEmpty()
         val topics = plan?.topics.orEmpty()
 
         AcademicsUiState(
+            today = today,
             selectedDate = activeDate,
             currentTime = nowTime,
             minDate = minDate,
@@ -87,6 +93,8 @@ class AcademicsViewModel(
             examsBegin = examsBegin,
             daysToExams = daysToExams,
             isToday = (activeDate == today),
+            allDays = allDays,
+            allUnits = units,
             dayPlan = dayPlan,
             checks = checks,
             allTopics = topics,
@@ -95,22 +103,8 @@ class AcademicsViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AcademicsUiState())
 
-    fun selectPreviousDay() {
-        val current = uiState.value.selectedDate
-        if (current > uiState.value.minDate) {
-            selectedDate.value = current.minusDays(1)
-        }
-    }
-
-    fun selectNextDay() {
-        val current = uiState.value.selectedDate
-        if (current < uiState.value.maxDate) {
-            selectedDate.value = current.plusDays(1)
-        }
-    }
-
-    fun selectToday() {
-        selectedDate.value = clockProvider.today()
+    fun selectDate(date: LocalDate) {
+        selectedDate.value = date
     }
 
     fun toggleItem(item: PlanItem, currentDone: Boolean) {

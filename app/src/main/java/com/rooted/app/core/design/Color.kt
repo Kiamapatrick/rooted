@@ -164,6 +164,15 @@ data class RootedColors(
     val accentText: Color,
     val textSecondary: Color,
     val surfaceRaised: Color,
+    val nowContainer: Color,
+    val nowContent: Color,
+    val nowAccent: Color,
+    val nowTrack: Color,
+    val nowButtonContainer: Color,
+    val nowButtonContent: Color,
+    val coverageRead: Color,
+    val coverageRecalled: Color,
+    val coveragePractised: Color,
 )
 
 val LightRootedColors = RootedColors(
@@ -171,6 +180,15 @@ val LightRootedColors = RootedColors(
     accentText = LightAccentText,
     textSecondary = LightTextSecondary,
     surfaceRaised = LightSurfaceRaised,
+    nowContainer = LightPrimary,
+    nowContent = LightBackground,
+    nowAccent = LightAccent,
+    nowTrack = LightSecondary,
+    nowButtonContainer = LightBackground,
+    nowButtonContent = LightPrimary,
+    coverageRead = Color(0xFFA9C9B1),
+    coverageRecalled = Color(0xFF6D9879),
+    coveragePractised = Color(0xFF172E29),
 )
 
 val DarkRootedColors = RootedColors(
@@ -178,6 +196,15 @@ val DarkRootedColors = RootedColors(
     accentText = DarkAccentText,
     textSecondary = DarkTextSecondary,
     surfaceRaised = DarkSurfaceRaised,
+    nowContainer = Color(0xFF243B32),
+    nowContent = DarkTextPrimary,
+    nowAccent = DarkAccent,
+    nowTrack = Color(0xFF172E29),
+    nowButtonContainer = DarkTextPrimary,
+    nowButtonContent = LightPrimary,
+    coverageRead = Color(0xFF4A6B57),
+    coverageRecalled = Color(0xFF7CA589),
+    coveragePractised = Color(0xFFC5DACB),
 )
 
 val LocalRootedColors = staticCompositionLocalOf { LightRootedColors }
