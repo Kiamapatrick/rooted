@@ -23,9 +23,11 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,9 +72,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rooted.app.R
 import com.rooted.app.core.design.ContentRow
+import com.rooted.app.core.design.FigtreeFontFamily
 import com.rooted.app.core.design.Hairline
 import com.rooted.app.core.design.LiterataFontFamily
 import com.rooted.app.core.design.RootedMotion
@@ -414,35 +418,30 @@ private fun TodaysReadingsBlock(
         Spacer(modifier = Modifier.height(RootedSpacing.sm))
 
         if (dayReadings != null && dayReadings.readings.isNotEmpty()) {
+            Text(
+                text = dayReadings.title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(RootedSpacing.md))
+
+            ReadingTimeline(readings = dayReadings.readings)
+
+            Spacer(modifier = Modifier.height(RootedSpacing.md))
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(RootedSpacing.xs)
-                ) {
-                    Text(
-                        text = dayReadings.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.height(RootedSpacing.xs))
-                    dayReadings.readings.forEach { reading ->
-                        Text(
-                            text = "${reading.kind.displayLabel()} - ${reading.displayReference}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(RootedSpacing.sm))
+                Text(
+                    text = "Read today's scriptures",
+                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.5.sp),
+                    color = RootedTheme.colors.accentText
+                )
+                Spacer(modifier = Modifier.width(RootedSpacing.xs))
                 Icon(
                     painter = painterResource(id = R.drawable.ic_chevron_right),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp)
+                    tint = RootedTheme.colors.accentText,
+                    modifier = Modifier.size(16.dp)
                 )
             }
         } else {
@@ -465,6 +464,136 @@ private fun TodaysReadingsBlock(
                     modifier = Modifier.size(24.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ReadingTimeline(
+    readings: List<Reading>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        readings.forEachIndexed { index, reading ->
+            ReadingTimelineItem(
+                reading = reading,
+                isFirst = index == 0,
+                isLast = index == readings.lastIndex
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReadingTimelineItem(
+    reading: Reading,
+    isFirst: Boolean,
+    isLast: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val isGospel = reading.kind == ReadingKind.GOSPEL
+    val lineColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+    val standardMarkerColor = MaterialTheme.colorScheme.tertiary
+    val gospelMarkerColor = RootedTheme.colors.accent
+    val gospelInnerColor = MaterialTheme.colorScheme.primary
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .padding(bottom = if (!isLast) RootedSpacing.md else 0.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .width(20.dp)
+                .fillMaxHeight()
+        ) {
+            Canvas(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                val centerX = size.width / 2f
+                val dotY = 8.dp.toPx()
+
+                val radius = if (isGospel) 5.dp.toPx() else 3.5.dp.toPx()
+                val gap = 3.dp.toPx()
+
+                // Connecting line segment from top of item to above marker
+                if (!isFirst) {
+                    val lineEnd = (dotY - radius - gap).coerceAtLeast(0f)
+                    if (lineEnd > 0f) {
+                        drawLine(
+                            color = lineColor,
+                            start = Offset(centerX, 0f),
+                            end = Offset(centerX, lineEnd),
+                            strokeWidth = 1.5.dp.toPx()
+                        )
+                    }
+                }
+
+                // Connecting line segment from below marker to bottom of item
+                if (!isLast) {
+                    val lineStart = dotY + radius + gap
+                    if (lineStart < size.height) {
+                        drawLine(
+                            color = lineColor,
+                            start = Offset(centerX, lineStart),
+                            end = Offset(centerX, size.height),
+                            strokeWidth = 1.5.dp.toPx()
+                        )
+                    }
+                }
+
+                // Visual marker dot (line runs between markers, not through them)
+                if (isGospel) {
+                    drawCircle(
+                        color = gospelMarkerColor,
+                        radius = radius,
+                        center = Offset(centerX, dotY)
+                    )
+                    drawCircle(
+                        color = gospelInnerColor,
+                        radius = 2.5.dp.toPx(),
+                        center = Offset(centerX, dotY)
+                    )
+                } else {
+                    drawCircle(
+                        color = standardMarkerColor,
+                        radius = radius,
+                        center = Offset(centerX, dotY)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.width(RootedSpacing.xs))
+
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(
+                text = reading.kind.displayLabel().uppercase(Locale.getDefault()),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isGospel) RootedTheme.colors.accentText else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = reading.displayReference,
+                style = if (isGospel) {
+                    MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = LiterataFontFamily,
+                        fontWeight = FontWeight.Medium
+                    )
+                } else {
+                    MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = FigtreeFontFamily,
+                        fontWeight = FontWeight.Medium
+                    )
+                },
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
@@ -926,5 +1055,69 @@ fun HomeScreenDarkPreview() {
             onNavigateToReadings = {},
             onNavigateToReader = { _, _, _, _ -> }
         )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFF5F1E7)
+@Composable
+fun TodaysReadingsBlockLightPreview() {
+    RootedTheme(darkTheme = false) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            TodaysReadingsBlock(
+                dayReadings = previewHomeUiState().dayReadings,
+                onClick = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0F1513)
+@Composable
+fun TodaysReadingsBlockDarkPreview() {
+    RootedTheme(darkTheme = true) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            TodaysReadingsBlock(
+                dayReadings = previewHomeUiState().dayReadings,
+                onClick = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFF5F1E7)
+@Composable
+fun TodaysReadingsBlockFourReadingsPreview() {
+    val fourReadings = DayReadings(
+        date = LocalDate.of(2026, 12, 13),
+        title = "Third Sunday of Advent",
+        season = "ADVENT",
+        readings = listOf(
+            Reading(ReadingKind.FIRST_READING, "Isaiah 35:1-6a, 10", emptyList(), false),
+            Reading(ReadingKind.PSALM, "Psalm 146:6-7, 8-9, 9-10", emptyList(), true),
+            Reading(ReadingKind.SECOND_READING, "James 5:7-10", emptyList(), false),
+            Reading(ReadingKind.GOSPEL, "Matthew 11:2-11", emptyList(), true)
+        ),
+        hasAlternates = false
+    )
+    RootedTheme(darkTheme = false) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            TodaysReadingsBlock(
+                dayReadings = fourReadings,
+                onClick = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFF5F1E7)
+@Composable
+fun TodaysReadingsBlockEmptyPreview() {
+    RootedTheme(darkTheme = false) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            TodaysReadingsBlock(
+                dayReadings = null,
+                onClick = {}
+            )
+        }
     }
 }
