@@ -173,6 +173,8 @@ data class RootedColors(
     val coverageRead: Color,
     val coverageRecalled: Color,
     val coveragePractised: Color,
+    val segmentSelected: Color,
+    val segmentSelectedContent: Color,
 )
 
 val LightRootedColors = RootedColors(
@@ -189,6 +191,8 @@ val LightRootedColors = RootedColors(
     coverageRead = Color(0xFFA9C9B1),
     coverageRecalled = Color(0xFF6D9879),
     coveragePractised = Color(0xFF172E29),
+    segmentSelected = Color(0xFFFFFFFF),
+    segmentSelectedContent = Color(0xFF172E29),
 )
 
 val DarkRootedColors = RootedColors(
@@ -205,6 +209,8 @@ val DarkRootedColors = RootedColors(
     coverageRead = Color(0xFF4A6B57),
     coverageRecalled = Color(0xFF7CA589),
     coveragePractised = Color(0xFFC5DACB),
+    segmentSelected = Color(0xFF29453A),
+    segmentSelectedContent = Color(0xFFD5E6D9),
 )
 
 val LocalRootedColors = staticCompositionLocalOf { LightRootedColors }

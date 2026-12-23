@@ -13,7 +13,7 @@ object RootedSpacing {
     val xxxl = 48.dp
     val xxxxl = 64.dp
 
-    val screenHorizontal = xl
+    val screenHorizontal = 20.dp
     val sectionGap = xxl
     val hairline = 1.dp
 }
