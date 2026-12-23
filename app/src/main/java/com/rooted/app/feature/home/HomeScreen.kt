@@ -308,20 +308,7 @@ fun HomeScreenContent(
         Hairline()
         Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
 
-        // 3. Compact verse of the day
-        CompactVerseOfTheDayBlock(
-            vod = uiState.verseOfTheDay,
-            onClick = { verse ->
-                onNavigateToReader(verse.bookId, verse.chapter, verse.verseStart, verse.verseEnd)
-            },
-            modifier = Modifier.rootedEnter(3, true)
-        )
-
-        Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
-        Hairline()
-        Spacer(modifier = Modifier.height(RootedSpacing.sectionGap))
-
-        // 4. Today cards
+        // 3. Today cards
         val academicSummary = todayState.academicSummary
         val hasAcademics = academicSummary != null
         val otherDoneCount = listOf(
@@ -352,7 +339,7 @@ fun HomeScreenContent(
             )
         }
 
-        var cardIndex = 4
+        var cardIndex = 3
         if (academicSummary != null) {
             TodayCard(
                 title = "Academics",
@@ -593,69 +580,6 @@ private fun ReadingTimelineItem(
                     )
                 },
                 color = MaterialTheme.colorScheme.primary
-            )
-        }
-    }
-}
-
-@Composable
-private fun CompactVerseOfTheDayBlock(
-    vod: VerseOfTheDayText?,
-    onClick: (VerseOfTheDayText) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (vod != null) {
-                    Modifier.clickable(
-                        onClickLabel = "Read ${vod.bookName} ${vod.chapter}:${vod.verseStart} in Bible reader",
-                        onClick = { onClick(vod) }
-                    )
-                } else {
-                    Modifier
-                }
-            )
-    ) {
-        if (vod != null) {
-            Text(
-                text = vod.text,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = LiterataFontFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontStyle = FontStyle.Italic,
-                    lineHeight = 30.sp
-                ),
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 8,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(RootedSpacing.sm))
-            val refStr = "${vod.bookName} ${vod.chapter}:${vod.verseStart}${if (vod.verseStart != vod.verseEnd) "-${vod.verseEnd}" else ""} - World English Bible"
-            Text(
-                text = refStr,
-                style = RootedTheme.type.scriptureReference,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            Text(
-                text = "Today's verse will appear here.",
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = LiterataFontFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontStyle = FontStyle.Italic,
-                    lineHeight = 30.sp
-                ),
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 8,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(RootedSpacing.sm))
-            Text(
-                text = "Daily scripture",
-                style = RootedTheme.type.scriptureReference,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
